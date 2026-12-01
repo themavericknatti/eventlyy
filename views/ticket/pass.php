@@ -536,6 +536,11 @@ $qrUrl = url('/ticket/qr/' . urlencode($ticketCode) . '?s=360');
     font-weight: 600;
     margin-bottom: 0.75rem;
     text-align: center;
+    transition: opacity 0.45s ease, transform 0.45s ease, max-height 0.4s ease 0.1s, margin 0.4s ease 0.1s, padding 0.4s ease 0.1s;
+    overflow: hidden;
+}
+.flyer-pin-alert.alert-dismissing {
+    opacity: 0; transform: translateY(-8px); max-height: 0; margin: 0; padding-top: 0; padding-bottom: 0; border-width: 0; pointer-events: none;
 }
 .flyer-pin-alert--error { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
 .flyer-pin-alert--success { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }

@@ -9392,7 +9392,20 @@ select::-ms-expand {
   color: rgb(var(--text));
   box-shadow: var(--shadow-sm);
   background: rgba(var(--muted), 0.05);
-  transition: transform 180ms ease;
+  transition: opacity 0.45s ease, transform 0.45s ease, max-height 0.4s ease 0.1s, margin 0.4s ease 0.1s, padding 0.4s ease 0.1s;
+  overflow: hidden;
+}
+
+.alert.alert-dismissing {
+  opacity: 0;
+  transform: translateY(-10px);
+  max-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  pointer-events: none;
 }
 
 .alert span:first-child {

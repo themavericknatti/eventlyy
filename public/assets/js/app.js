@@ -420,3 +420,48 @@ if ('serviceWorker' in navigator) {
       });
   });
 }
+
+
+/* --- Auto-Dismiss Flash Alerts --- */
+(function() {
+  var DISMISS_DELAY = 5000;   // 5 seconds visible before fade starts
+  var REMOVE_DELAY  = 600;    // time for CSS transition to finish before DOM removal
+
+  function autoDismiss(el) {
+    if (!el || el.dataset.autoDismissSet) return;
+    el.dataset.autoDismissSet = '1';
+
+    // Pause auto-dismiss while the user hovers the alert
+    var paused = false;
+    var timer = null;
+
+    function startTimer() {
+      if (paused) return;
+      timer = setTimeout(function() {
+        el.classList.add('alert-dismissing');
+        setTimeout(function() {
+          if (el.parentNode) el.remove();
+        }, REMOVE_DELAY);
+      }, DISMISS_DELAY);
+    }
+
+    el.addEventListener('mouseenter', function() { paused = true; clearTimeout(timer); });
+    el.addEventListener('mouseleave', function() { paused = false; startTimer(); });
+
+    startTimer();
+  }
+
+  function initAlertDismiss() {
+    // Layout alerts (.alert), auth alerts (.auth-alert), and pass PIN alerts (.flyer-pin-alert)
+    var alerts = document.querySelectorAll('.alert, .auth-alert, .flyer-pin-alert');
+    for (var i = 0; i < alerts.length; i++) {
+      autoDismiss(alerts[i]);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAlertDismiss);
+  } else {
+    initAlertDismiss();
+  }
+})();
