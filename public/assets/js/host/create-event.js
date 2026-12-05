@@ -427,15 +427,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function markInvalid(input, errorText) {
         if (!input) return;
-        input.classList.add('invalid');
+        input.classList.add('invalid', 'user-invalid-fallback');
+        input.setAttribute('aria-invalid', 'true');
 
         // Handle flatpickr inputs
         if (input._flatpickr && input._flatpickr.altInput) {
-            input._flatpickr.altInput.classList.add('invalid');
+            input._flatpickr.altInput.classList.add('invalid', 'user-invalid-fallback');
+            input._flatpickr.altInput.setAttribute('aria-invalid', 'true');
         }
 
         const wrapper = input.closest('.picker-wrapper') || input.closest('.event-field-group') || input.closest('label');
         if (wrapper) wrapper.classList.add('has-field-error');
+
+        // If inside a wizard step panel, switch to that step first so it's visible & focusable
+        const panel = input.closest('.wizard-step-panel');
+        if (panel && typeof window.goToEventWizardStep === 'function') {
+            const stepNum = parseInt(panel.dataset.step, 10);
+            if (stepNum) window.goToEventWizardStep(stepNum, { skipFocusHeading: true });
+        }
 
         showMessage(errorText, 'error');
 
@@ -446,22 +455,293 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Auto-clear invalid state on input / change
-    document.addEventListener('input', e => {
-        if (e.target && e.target.classList.contains('invalid')) {
-            e.target.classList.remove('invalid');
-            const wrapper = e.target.closest('.picker-wrapper') || e.target.closest('label');
-            if (wrapper) wrapper.classList.remove('has-field-error');
-        }
-    });
+    // ── Accessible :user-invalid & aria-invalid Sync ───────
+    const linkFieldError = (el, shown) => {
+        const errorId = el.dataset?.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+    };
 
-    document.addEventListener('change', e => {
-        if (e.target && e.target.classList.contains('invalid')) {
-            e.target.classList.remove('invalid');
-            const wrapper = e.target.closest('.picker-wrapper') || e.target.closest('label');
-            if (wrapper) wrapper.classList.remove('has-field-error');
+    const wizardAnnouncer = document.createElement('div');
+    wizardAnnouncer.setAttribute('aria-live', 'polite');
+    wizardAnnouncer.className = 'visually-hidden';
+    document.body.appendChild(wizardAnnouncer);
+    let announceTimer;
+
+    const syncFieldAria = (el, announce = false) => {
+        if (!el || !el.matches?.('input, select, textarea')) return;
+        if (el.type === 'hidden' || el.type === 'file') return;
+        const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+        const isInvalid = supportsUserInvalid ? el.matches(':user-invalid') : (el.classList.contains('user-invalid-fallback') || !el.validity.valid);
+
+        if (supportsUserInvalid ? isInvalid : (el.classList.contains('user-invalid-fallback') && !el.validity.valid)) {
+            el.setAttribute('aria-invalid', 'true');
+            linkFieldError(el, true);
+            if (announce && el.dataset?.error) {
+                const errEl = document.getElementById(el.dataset.error);
+                if (errEl) {
+                    clearTimeout(announceTimer);
+                    wizardAnnouncer.textContent = '';
+                    announceTimer = setTimeout(() => {
+                        wizardAnnouncer.textContent = errEl.textContent.trim();
+                    }, 400);
+                }
+            }
+        } else {
+            el.setAttribute('aria-invalid', 'false');
+            el.classList.remove('user-invalid-fallback');
+            linkFieldError(el, false);
         }
-    });
+    };
+
+    if (form) {
+        form.querySelectorAll('input, select, textarea').forEach((el) => {
+            if (el.type !== 'hidden' && el.type !== 'file' && !el.hasAttribute('aria-invalid')) {
+                el.setAttribute('aria-invalid', 'false');
+            }
+        });
+
+        form.addEventListener('blur', (e) => {
+            const el = e.target;
+            if (!el.matches?.('input, select, textarea')) return;
+            if (!CSS.supports('selector(:user-invalid)') && !el.validity.valid && el.value !== '') {
+                el.classList.add('user-invalid-fallback');
+            }
+            syncFieldAria(el, true);
+        }, true);
+
+        form.addEventListener('input', (e) => {
+            const el = e.target;
+            if (el.classList?.contains('invalid')) {
+                el.classList.remove('invalid', 'user-invalid-fallback');
+                const wrapper = el.closest('.picker-wrapper') || el.closest('.event-field-group') || el.closest('label');
+                if (wrapper) wrapper.classList.remove('has-field-error');
+            }
+            if (el.hasAttribute?.('aria-invalid')) syncFieldAria(el, false);
+        });
+
+        form.addEventListener('change', (e) => {
+            const el = e.target;
+            if (el.classList?.contains('invalid')) {
+                el.classList.remove('invalid', 'user-invalid-fallback');
+                const wrapper = el.closest('.picker-wrapper') || el.closest('.event-field-group') || el.closest('label');
+                if (wrapper) wrapper.classList.remove('has-field-error');
+            }
+            if (el.hasAttribute?.('aria-invalid')) syncFieldAria(el, true);
+        }, true);
+    }
+
+    // ── 4-Step Event Wizard Controller ─────────────────────
+    const wizardRoot = document.querySelector('[data-event-wizard]');
+    if (wizardRoot) {
+        const panels = Array.from(wizardRoot.querySelectorAll('.wizard-step-panel'));
+        const stepBtns = Array.from(wizardRoot.querySelectorAll('.wizard-step-btn'));
+        const progressBar = document.getElementById('wizard-progress-bar');
+        const mobileStepCounter = document.getElementById('wizard-mobile-counter');
+        const mobileStepTitle = document.getElementById('wizard-mobile-title');
+        const isEditMode = wizardRoot.dataset.wizardMode === 'edit';
+        const totalSteps = panels.length;
+        let currentStep = 1;
+        let highestVisited = isEditMode ? totalSteps : 1;
+
+        const stepTitles = {
+            1: 'Essentials & Story',
+            2: 'Date, Time & Venue',
+            3: 'Contacts & Staffing',
+            4: 'Settings & Review'
+        };
+
+        function validateStep(stepNum) {
+            clearInvalidErrors();
+            if (stepNum === 1) {
+                if (eventNameInput && !eventNameInput.value.trim()) {
+                    markInvalid(eventNameInput, 'Please enter an event title/name.');
+                    return false;
+                }
+                const eventCategory = document.getElementById('event-category');
+                if (eventCategory && !eventCategory.value) {
+                    markInvalid(eventCategory, 'Please select an event category.');
+                    return false;
+                }
+                const eventDesc = document.getElementById('event-description');
+                if (eventDesc && !eventDesc.value.trim()) {
+                    markInvalid(eventDesc, 'Please provide an event description.');
+                    return false;
+                }
+            } else if (stepNum === 2) {
+                const eventDate = document.getElementById('event-date');
+                const eventTime = document.getElementById('event-time');
+                if (eventDate && !eventDate.value.trim()) {
+                    markInvalid(eventDate, 'Please select an event date.');
+                    if (eventDate._flatpickr) eventDate._flatpickr.open();
+                    return false;
+                }
+                if (eventTime && !eventTime.value.trim()) {
+                    markInvalid(eventTime, 'Please select an event start time.');
+                    if (eventTime._flatpickr) eventTime._flatpickr.open();
+                    return false;
+                }
+                const eventVenue = document.getElementById('event-venue');
+                const eventCity = document.getElementById('event-city');
+                if (eventVenue && !eventVenue.value.trim()) {
+                    markInvalid(eventVenue, 'Please specify the event venue address.');
+                    return false;
+                }
+                if (eventCity && !eventCity.value.trim()) {
+                    markInvalid(eventCity, 'Please specify the event city.');
+                    return false;
+                }
+            } else if (stepNum === 3) {
+                if (organizerPhone && !validatePhone(organizerPhone.value)) {
+                    markInvalid(organizerPhone, 'Organizer phone number appears invalid. Please check the digits.');
+                    return false;
+                }
+                if (organizerSocial && !validateSocial(organizerSocial.value)) {
+                    markInvalid(organizerSocial, 'Organizer website/social link looks invalid. Use a full URL (https://...) or handle (@handle).');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function updateReviewSummary() {
+            const titleEl = document.getElementById('review-event-title');
+            const catEl = document.getElementById('review-event-category');
+            const dtEl = document.getElementById('review-event-datetime');
+            const locEl = document.getElementById('review-event-location');
+            const urlEl = document.getElementById('review-event-url');
+            const staffEl = document.getElementById('review-event-staffing');
+
+            if (titleEl) titleEl.textContent = (eventNameInput?.value || '').trim() || 'Untitled Event';
+            const catSelect = document.getElementById('event-category');
+            if (catEl) catEl.textContent = catSelect?.value || 'Not selected';
+
+            const dateInputEl = document.getElementById('event-date');
+            const timeInputEl = document.getElementById('event-time');
+            const dateDisp = dateInputEl?._flatpickr?.altInput?.value || dateInputEl?.value || 'No date';
+            const timeDisp = timeInputEl?._flatpickr?.altInput?.value || timeInputEl?.value || 'No time';
+            if (dtEl) dtEl.textContent = `${dateDisp} • ${timeDisp}`;
+
+            const venueVal = (document.getElementById('event-venue')?.value || '').trim();
+            const cityVal = (document.getElementById('event-city')?.value || '').trim();
+            if (locEl) locEl.textContent = [venueVal, cityVal].filter(Boolean).join(', ') || 'No location';
+
+            if (urlEl && customUrlInput) {
+                const slug = (customUrlInput.value || '').trim() || slugify(eventNameInput?.value || '');
+                urlEl.textContent = slug ? `/events/${slug}` : 'Auto-generated on save';
+            }
+
+            if (staffEl) {
+                const reqToggle = document.getElementById('request-staffing-toggle');
+                if (reqToggle && reqToggle.checked) {
+                    let count = 0;
+                    document.querySelectorAll('.staff-role-card').forEach(card => {
+                        const cb = card.querySelector('input[type="checkbox"]');
+                        const qty = card.querySelector('input[type="number"]');
+                        if (cb && cb.checked) count += (parseInt(qty?.value || 1, 10) || 1);
+                    });
+                    staffEl.textContent = count > 0 ? `${count} staff member${count !== 1 ? 's' : ''} requested` : 'Requested (no roles picked yet)';
+                } else {
+                    staffEl.textContent = 'Self-managed (no staffing requested)';
+                }
+            }
+        }
+
+        function goToStep(stepNum, options = {}) {
+            const target = Math.max(1, Math.min(totalSteps, stepNum));
+            currentStep = target;
+            if (target > highestVisited) highestVisited = target;
+
+            panels.forEach((panel) => {
+                const pStep = parseInt(panel.dataset.step, 10);
+                const isActive = pStep === target;
+                if (isActive) {
+                    panel.removeAttribute('hidden');
+                    panel.classList.add('is-active');
+                } else {
+                    panel.setAttribute('hidden', '');
+                    panel.classList.remove('is-active');
+                }
+            });
+
+            stepBtns.forEach((btn) => {
+                const bStep = parseInt(btn.dataset.stepTarget, 10);
+                const isActive = bStep === target;
+                const isDone = bStep < target || (isEditMode && bStep !== target);
+                btn.classList.toggle('is-active', isActive);
+                btn.classList.toggle('is-done', isDone && !isActive);
+                btn.disabled = !isEditMode && bStep > highestVisited;
+                if (isActive) {
+                    btn.setAttribute('aria-current', 'step');
+                } else {
+                    btn.removeAttribute('aria-current');
+                }
+            });
+
+            if (progressBar) {
+                progressBar.style.width = `${(target / totalSteps) * 100}%`;
+            }
+            if (mobileStepCounter) {
+                mobileStepCounter.textContent = `Step ${target} of ${totalSteps}`;
+            }
+            if (mobileStepTitle) {
+                mobileStepTitle.textContent = stepTitles[target] || '';
+            }
+
+            if (target === 4) {
+                updateReviewSummary();
+            }
+
+            if (!options.skipFocusHeading) {
+                const activePanel = panels.find((p) => parseInt(p.dataset.step, 10) === target);
+                const heading = activePanel?.querySelector('.wizard-step-heading');
+                if (heading) {
+                    heading.focus({ preventScroll: false });
+                }
+                wizardRoot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        window.goToEventWizardStep = goToStep;
+
+        wizardRoot.addEventListener('click', (e) => {
+            const nextBtn = e.target.closest('[data-wizard-next]');
+            if (nextBtn) {
+                if (validateStep(currentStep)) {
+                    goToStep(currentStep + 1);
+                }
+                return;
+            }
+
+            const prevBtn = e.target.closest('[data-wizard-prev]');
+            if (prevBtn) {
+                clearInvalidErrors();
+                goToStep(currentStep - 1);
+                return;
+            }
+
+            const stepBtn = e.target.closest('.wizard-step-btn');
+            if (stepBtn && !stepBtn.disabled) {
+                const target = parseInt(stepBtn.dataset.stepTarget, 10);
+                if (target > currentStep && !isEditMode) {
+                    // Validate current step before jumping forward
+                    if (!validateStep(currentStep)) return;
+                }
+                goToStep(target);
+            }
+
+            const editJumpBtn = e.target.closest('[data-wizard-jump]');
+            if (editJumpBtn) {
+                const target = parseInt(editJumpBtn.dataset.wizardJump, 10);
+                if (target) goToStep(target);
+            }
+        });
+
+        goToStep(1, { skipFocusHeading: true });
+    }
 
     // ── Client-side validation before native form submit ───
     if (form) {

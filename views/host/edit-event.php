@@ -3,15 +3,26 @@
 /**
  * Host Edit Event View
  *
- * Provides a responsive, multi-section event management editing interface.
+ * Provides a responsive, 4-step event management editing wizard.
  *
  * @package Evently
  * @subpackage Views/Host
  * @author Celio Natti
- * @version 2.0.0
+ * @version 3.0.0
  */
 
 $siteName = site_setting('site_title', 'Eventlyy');
+$platformFee = get_setting('platform_fee', 5);
+$categoryList = !empty($categories) ? $categories : [
+    'Concerts', 'Tech', 'Comedy', 'Sports', 'Theater', 'Family', 'Art & Wine',
+    'Parties & Festivals', 'Workshops & Classes', 'Networking', 'Business & Finance',
+    'Conferences & Summits', 'Food & Drink', 'Health & Wellness', 'Fashion & Beauty',
+    'Film & Media', 'Gaming & Esports', 'Education & Academia', 'Charity & Fundraising',
+    'Religion & Spirituality', 'Travel & Outdoor', 'Nightlife & Clubbing',
+    'Cultural & Heritage', 'Exhibitions & Trade Shows', 'Other'
+];
+$hasStaffReq = !empty($staffRequest) || !empty(old('request_staffing'));
+$rolesReqData = $staffRolesData ?? [];
 ?>
 
 @extends('layouts/host')
@@ -23,13 +34,26 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 @section('content')
 <style>
 /* ═══════════════════════════════════════════════════════════
-   Host Edit Event — Responsive Form Polish & System Tokens
+   Host Edit Event — 4-Step Responsive Wizard & System Tokens
    ═══════════════════════════════════════════════════════════ */
 
 .edit-event-wrapper {
-    max-width: 900px;
-    margin: 0 auto 3rem;
+    max-width: 920px;
+    margin: 0 auto 3.5rem;
     width: 100%;
+    accent-color: rgb(var(--brand));
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
 }
 
 /* Page Top Nav & Admin Banner */
@@ -39,7 +63,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     align-items: center;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.15rem;
 }
 
 .edit-back-link {
@@ -47,7 +71,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     align-items: center;
     gap: 0.45rem;
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     color: rgb(var(--text));
     text-decoration: none;
     transition: color 0.2s ease;
@@ -81,14 +105,14 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 /* Page Hero */
 .edit-event-hero {
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
 }
 
 .edit-event-hero .panel-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -101,19 +125,58 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 }
 
 .edit-event-hero h1 {
-    font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+    font-size: clamp(1.55rem, 3vw, 2.25rem);
     font-weight: 900;
     color: rgb(var(--text));
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.4rem;
     letter-spacing: -0.025em;
     line-height: 1.2;
 }
 
 .edit-event-hero .lede {
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     color: rgb(var(--muted));
     margin: 0;
     line-height: 1.5;
+}
+
+/* Recurring Occurrence Switcher Banner */
+.occurrence-switcher-banner {
+    background: rgba(99, 102, 241, 0.06);
+    border: 1.5px solid rgba(99, 102, 241, 0.26);
+    border-radius: 18px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.occurrence-switcher-header {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.occurrence-switcher-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.edit-series-dates-select {
+    min-height: 42px;
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    background: rgb(var(--card));
+    color: rgb(var(--text));
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 
 /* Main Form Card */
@@ -121,8 +184,220 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     background: rgb(var(--card));
     border: 1px solid rgba(var(--muted), 0.16);
     border-radius: 24px;
-    padding: 2.25rem;
+    padding: 2rem;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+}
+
+/* ── Wizard Stepper Header ── */
+.wizard-stepper-shell {
+    background: rgba(var(--muted), 0.04);
+    border: 1px solid rgba(var(--muted), 0.14);
+    border-radius: 18px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.75rem;
+}
+
+.wizard-mobile-bar {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+}
+
+.wizard-mobile-counter {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgb(var(--brand));
+    background: rgba(var(--brand), 0.12);
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+}
+
+.wizard-mobile-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: rgb(var(--text));
+}
+
+.wizard-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(var(--muted), 0.16);
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.wizard-progress-fill {
+    height: 100%;
+    width: 25%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgb(var(--brand)), #6366f1);
+    transition: width 0.28s ease;
+}
+
+.wizard-steps-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.wizard-step-btn {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--muted), 0.16);
+    background: rgb(var(--card));
+    color: rgb(var(--text));
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.wizard-step-btn:hover {
+    border-color: rgba(var(--brand), 0.45);
+    transform: translateY(-1px);
+}
+
+.wizard-step-btn:focus-visible {
+    outline: 3px solid rgb(var(--brand));
+    outline-offset: 2px;
+}
+
+.wizard-step-btn.is-active {
+    border-color: rgb(var(--brand));
+    background: rgba(var(--brand), 0.08);
+    box-shadow: 0 4px 14px rgba(var(--brand), 0.12);
+}
+
+.wizard-step-btn.is-done {
+    border-color: rgba(16, 185, 129, 0.3);
+    background: rgba(16, 185, 129, 0.04);
+}
+
+.wizard-step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(var(--muted), 0.16);
+    color: rgb(var(--muted));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.wizard-step-btn.is-active .wizard-step-num {
+    background: rgb(var(--brand));
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(var(--brand), 0.2);
+}
+
+.wizard-step-btn.is-done .wizard-step-num {
+    background: rgba(16, 185, 129, 0.16);
+    color: #10b981;
+}
+
+.wizard-step-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.wizard-step-kicker {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgb(var(--muted));
+}
+
+.wizard-step-btn.is-active .wizard-step-kicker {
+    color: rgb(var(--brand));
+}
+
+.wizard-step-name {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: rgb(var(--text));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wizard-next-studio-pill {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed rgba(var(--muted), 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: rgb(var(--muted));
+}
+
+.studio-quick-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.28);
+    color: #6366f1;
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.studio-quick-link:hover {
+    background: #6366f1;
+    color: #ffffff;
+}
+
+/* ── Wizard Step Panels ── */
+.wizard-step-panel[hidden] {
+    display: none !important;
+}
+
+.wizard-step-heading-bar {
+    margin-bottom: 1.35rem;
+}
+
+.wizard-step-heading {
+    margin: 0 0 0.3rem;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: rgb(var(--text));
+    letter-spacing: -0.015em;
+}
+
+.wizard-step-heading:focus {
+    outline: none;
+}
+
+.wizard-step-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgb(var(--muted));
+    line-height: 1.5;
 }
 
 /* Section Cards */
@@ -130,9 +405,9 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     background: rgba(var(--muted), 0.03);
     border: 1px solid rgba(var(--muted), 0.13);
     border-radius: 18px;
-    padding: 1.5rem;
-    margin-bottom: 1.75rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    padding: 1.4rem;
+    margin-bottom: 1.35rem;
+    transition: border-color 0.2s ease;
 }
 
 .event-form-section:focus-within {
@@ -144,9 +419,9 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.15rem;
     flex-wrap: wrap;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.7rem;
     border-bottom: 1px solid rgba(var(--muted), 0.1);
 }
 
@@ -171,14 +446,14 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 .event-section-title {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: 1.08rem;
     font-weight: 800;
     color: rgb(var(--text));
 }
 
 .event-section-subtitle {
-    margin: 0.2rem 0 0;
-    font-size: 0.83rem;
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
     color: rgb(var(--muted));
     line-height: 1.4;
 }
@@ -187,7 +462,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 .event-field-group {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.35rem;
     margin-bottom: 1.15rem;
 }
 
@@ -196,12 +471,12 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 }
 
 .event-label {
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     font-weight: 700;
     color: rgb(var(--text));
     display: flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.35rem;
 }
 
 .event-label .required-star {
@@ -209,60 +484,105 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 }
 
 .event-label .optional-tag {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: rgb(var(--muted));
-    font-weight: 500;
+    font-weight: 600;
+    background: rgba(var(--muted), 0.1);
+    padding: 0.1rem 0.45rem;
+    border-radius: 99px;
 }
 
 .event-input,
 .event-select,
-.event-textarea,
-.ticket-tier-grid input,
-.guest-row-grid input {
+.event-textarea {
     width: 100%;
     min-height: 48px;
     padding: 0.75rem 1rem;
     border-radius: 12px;
-    border: 1px solid rgba(var(--muted), 0.22);
+    border: 1px solid rgba(var(--muted), 0.25);
     background: rgba(var(--bg), 0.85);
     color: rgb(var(--text));
-    font-size: 0.95rem;
-    font-family: inherit;
+    font: inherit;
+    font-size: max(1rem, 1em);
     box-sizing: border-box;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.event-select option {
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+:root[data-theme='dark'] .event-select option {
+    background-color: #1e293b;
+    color: #f8fafc;
 }
 
 .event-textarea {
-    min-height: 120px;
+    min-height: 130px;
     resize: vertical;
     line-height: 1.5;
 }
 
-.event-input:focus,
-.event-select:focus,
-.event-textarea:focus,
-.ticket-tier-grid input:focus,
-.guest-row-grid input:focus {
+.event-input:focus-visible,
+.event-select:focus-visible,
+.event-textarea:focus-visible {
     outline: none;
     border-color: rgb(var(--brand));
     background: rgb(var(--card));
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.14);
+    box-shadow: 0 0 0 3px rgba(var(--brand), 0.16);
+}
+
+:is(.event-input, .event-select, .event-textarea):is(:user-invalid, .user-invalid-fallback, .invalid) {
+    border-color: #dc2626 !important;
+    background: rgba(239, 68, 68, 0.06) !important;
+}
+
+.field-error-msg {
+    display: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #dc2626;
+    margin-top: 0.2rem;
+}
+
+:is(.event-input, .event-select, .event-textarea):is(:user-invalid, .user-invalid-fallback, .invalid) ~ .field-error-msg {
+    display: block;
 }
 
 .event-help-text {
     font-size: 0.8rem;
     color: rgb(var(--muted));
-    margin-top: 0.3rem;
-    line-height: 1.4;
+    margin-top: 0.15rem;
+    line-height: 1.45;
+}
+
+/* Current Cover Bar */
+.current-cover-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 1rem;
+    border-radius: 14px;
+    background: rgba(var(--muted), 0.06);
+    border: 1px solid rgba(var(--muted), 0.18);
+    margin-bottom: 0.75rem;
+}
+
+.current-cover-thumb {
+    width: 72px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
 }
 
 /* Custom URL Input Prefix */
 .url-slug-wrapper {
     display: flex;
     align-items: center;
-    gap: 0;
     border-radius: 12px;
-    border: 1px solid rgba(var(--muted), 0.22);
+    border: 1px solid rgba(var(--muted), 0.25);
     background: rgba(var(--bg), 0.85);
     overflow: hidden;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -271,11 +591,11 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 .url-slug-wrapper:focus-within {
     border-color: rgb(var(--brand));
     background: rgb(var(--card));
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.14);
+    box-shadow: 0 0 0 3px rgba(var(--brand), 0.16);
 }
 
 .url-prefix-badge {
-    padding: 0.75rem 0.85rem;
+    padding: 0.75rem 0.9rem;
     font-size: 0.88rem;
     font-weight: 700;
     color: rgb(var(--muted));
@@ -293,8 +613,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     padding: 0.75rem 1rem;
     width: 100%;
     color: rgb(var(--text));
-    font-size: 0.95rem;
-    font-family: inherit;
+    font: inherit;
+    font-size: max(1rem, 1em);
     box-sizing: border-box;
 }
 
@@ -302,7 +622,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     outline: none !important;
 }
 
-/* Responsive Grid Rows */
+/* Responsive Grids */
 .event-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -312,14 +632,35 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 .event-grid-3 {
     display: grid;
-    grid-template-columns: 1.1fr 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 1.15rem;
     margin-bottom: 1.15rem;
 }
 
-/* Image Upload & Existing Thumbnail */
+/* Picker Wrapper */
+.picker-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.picker-icon {
+    position: absolute;
+    left: 0.9rem;
+    color: rgb(var(--muted));
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.picker-wrapper .event-input {
+    padding-left: 2.65rem;
+    cursor: pointer;
+}
+
+/* Image Upload Card */
 .image-upload-card {
-    border: 2px dashed rgba(var(--muted), 0.25);
+    border: 2px dashed rgba(var(--muted), 0.28);
     border-radius: 16px;
     padding: 1.25rem;
     background: rgba(var(--muted), 0.02);
@@ -329,27 +670,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 .image-upload-card:hover {
     border-color: rgb(var(--brand));
-    background: rgba(var(--brand), 0.02);
-}
-
-.current-cover-bar {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.16);
-    border-radius: 14px;
-    padding: 0.75rem 1rem;
-    margin-bottom: 0.85rem;
-}
-
-.current-cover-thumb {
-    width: 100px;
-    height: 60px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid rgba(var(--muted), 0.2);
-    flex-shrink: 0;
+    background: rgba(var(--brand), 0.03);
 }
 
 .preview-container {
@@ -360,6 +681,10 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     overflow: hidden;
     margin-top: 0.85rem;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.preview-container.hidden {
+    display: none;
 }
 
 .preview-container img {
@@ -378,431 +703,120 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     color: #ffffff;
     border: none;
     border-radius: 50%;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
     font-weight: 700;
-    transition: background 0.2s ease;
 }
 
 .preview-close-btn:hover {
     background: #ef4444;
 }
 
-/* Special Guests & Performer Cards */
-.guest-list {
+/* Scope Radio Cards */
+.scope-radio-card {
     display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--muted), 0.2);
+    background: rgb(var(--card));
+    cursor: pointer;
+    transition: border-color 0.2s ease;
 }
 
-.guest-card,
-.guest-row {
+.scope-radio-card:has(input:checked) {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.05);
+}
+
+/* Optional Step Callout */
+.optional-step-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.15rem;
+    border-radius: 14px;
+    background: rgba(99, 102, 241, 0.07);
+    border: 1px solid rgba(99, 102, 241, 0.22);
+    color: rgb(var(--text));
+    font-size: 0.86rem;
+    margin-bottom: 1.25rem;
+    line-height: 1.45;
+}
+
+/* Setting Tiles */
+.setting-tile {
     background: rgb(var(--card));
     border: 1px solid rgba(var(--muted), 0.18);
     border-radius: 16px;
-    padding: 1.25rem 1.35rem;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.guest-card:focus-within,
-.guest-row:focus-within {
+.setting-tile:has(input[type="checkbox"]:checked) {
     border-color: rgba(var(--brand), 0.45);
-    box-shadow: 0 4px 16px rgba(var(--brand), 0.06);
+    background: rgba(var(--brand), 0.03);
 }
 
-.guest-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 0.75rem;
-    margin-bottom: 0.95rem;
-    border-bottom: 1px solid rgba(var(--muted), 0.1);
-    gap: 0.75rem;
+.setting-tile--flyer:has(input[type="checkbox"]:checked) {
+    border-color: rgba(99, 102, 241, 0.45);
+    background: rgba(99, 102, 241, 0.04);
 }
 
-.guest-card-avatar {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-size: 0.88rem;
-    font-weight: 800;
-    color: rgb(var(--text));
-}
-
-.guest-card-avatar-circle {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: rgba(var(--brand), 0.12);
-    color: rgb(var(--brand));
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.95rem;
-}
-
-.guest-card-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-}
-
-.guest-remove,
-.guest-card-remove-btn {
-    background: rgba(239, 68, 68, 0.08);
-    color: #ef4444 !important;
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-radius: 9px;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    transition: all 0.2s ease;
-    font-family: inherit;
-    min-height: 38px;
-}
-
-.guest-remove:hover,
-.guest-card-remove-btn:hover {
-    background: #ef4444;
-    color: #ffffff !important;
-    border-color: #ef4444;
-    transform: translateY(-1px);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Executive Ticket Package Cards (Bento Style)
-   ═══════════════════════════════════════════════════════════ */
-.ticket-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-}
-
-.ticket-card,
-.ticket-row-item {
-    background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.2);
-    border-radius: 18px;
-    padding: 1.35rem 1.45rem;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    position: relative;
-}
-
-.ticket-card:focus-within,
-.ticket-row-item:focus-within {
-    border-color: rgba(var(--brand), 0.45);
-    box-shadow: 0 6px 20px rgba(var(--brand), 0.08);
-}
-
-.ticket-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 0.85rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid rgba(var(--muted), 0.12);
-    gap: 0.75rem;
-}
-
-.ticket-card-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.82rem;
-    font-weight: 800;
-    color: rgb(var(--brand));
-    background: rgba(var(--brand), 0.08);
-    padding: 0.3rem 0.75rem;
-    border-radius: 99px;
-    border: 1px solid rgba(var(--brand), 0.2);
-}
-
-.ticket-card-remove-btn,
-.ticket-remove-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    padding: 0.45rem 0.95rem;
-    border-radius: 10px;
-    background: rgba(239, 68, 68, 0.08);
-    color: #ef4444 !important;
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    min-height: 38px;
-    font-family: inherit;
-}
-
-.ticket-card-remove-btn:hover:not(:disabled),
-.ticket-remove-btn:hover:not(:disabled) {
-    background: #ef4444;
-    color: #ffffff !important;
-    border-color: #ef4444;
-    transform: translateY(-1px);
-}
-
-.ticket-card-remove-btn:disabled,
-.ticket-remove-btn:disabled {
-    background: rgba(var(--muted), 0.08);
-    color: rgba(var(--text), 0.4) !important;
-    border-color: rgba(var(--muted), 0.2);
-    cursor: not-allowed;
-}
-
-.ticket-primary-grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 1rem;
-    margin-bottom: 1.15rem;
-}
-
-.ticket-access-shelf {
-    background: rgba(var(--muted), 0.035);
-    border: 1px solid rgba(var(--muted), 0.14);
-    border-radius: 14px;
-    padding: 1rem 1.15rem;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-}
-
-.ticket-subfield {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-}
-
-.ticket-subfield-header {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: rgb(var(--text));
-}
-
-.ticket-subfield-hint {
-    font-size: 0.74rem;
-    color: rgb(var(--muted));
-    line-height: 1.35;
-    margin-top: 0.25rem;
-}
-
-/* Add-Ons & Merchandise Section */
-.addon-card,
-.addon-row-item {
-    background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.2);
-    border-radius: 18px;
-    padding: 1.35rem 1.45rem;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    position: relative;
-    margin-bottom: 1.15rem;
-}
-
-.addon-card:focus-within,
-.addon-row-item:focus-within {
-    border-color: rgba(13, 148, 136, 0.55);
-    box-shadow: 0 6px 20px rgba(13, 148, 136, 0.09);
-}
-
-.addon-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 0.85rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid rgba(var(--muted), 0.12);
-    gap: 0.75rem;
-}
-
-.addon-card-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.82rem;
-    font-weight: 800;
-    color: #0d9488;
-    background: rgba(13, 148, 136, 0.1);
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    border: 1px solid rgba(13, 148, 136, 0.2);
-}
-
-.addon-card-remove-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    padding: 0.45rem 0.95rem;
-    border-radius: 10px;
-    background: rgba(239, 68, 68, 0.08);
-    color: #ef4444;
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.addon-card-remove-btn:hover:not(:disabled) {
-    background: #ef4444;
-    color: #ffffff !important;
-    border-color: #ef4444;
-    transform: translateY(-1px);
-}
-
-.addon-card-remove-btn:disabled {
-    background: rgba(var(--muted), 0.08);
-    color: rgba(var(--text), 0.4) !important;
-    border-color: rgba(var(--muted), 0.2);
-    cursor: not-allowed;
-}
-
-.addon-primary-grid {
-    display: grid;
-    grid-template-columns: 2fr 1.2fr 1fr;
-    gap: 1rem;
-    margin-bottom: 1rem;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Staffing Assistance Section
-   ═══════════════════════════════════════════════════════════ */
-.staff-roles-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-}
-
-.staff-role-card {
-    background: rgb(var(--card));
-    border: 1.5px solid rgba(var(--muted), 0.18);
-    border-radius: 14px;
-    padding: 1.1rem 1.15rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    transition: all 0.2s ease;
-}
-
-.staff-role-card:hover {
-    border-color: rgba(var(--brand), 0.4);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
-}
-
-.staff-role-card:has(input[type="checkbox"]:checked) {
-    border-color: rgba(var(--brand), 0.55);
-    background: rgba(var(--brand), 0.025);
-}
-
-.staff-role-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.staff-role-qty-wrap {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.staff-qty-input {
-    width: 58px;
-    height: 38px;
-    border-radius: 8px;
-    border: 1px solid rgba(var(--muted), 0.25);
-    background: rgba(var(--bg), 0.9);
-    color: rgb(var(--text));
-    text-align: center;
-    font-weight: 700;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Modern Interactive Settings Tiles (Checkboxes)
-   ═══════════════════════════════════════════════════════════ */
-.setting-tile,
-.setting-card {
-    background: rgb(var(--card));
-    border: 1.5px solid rgba(var(--muted), 0.18);
-    border-radius: 16px;
-    padding: 1.25rem 1.35rem;
-    margin-bottom: 1.15rem;
-    transition: all 0.2s ease;
-    position: relative;
-}
-
-.setting-tile:hover,
-.setting-card:hover {
-    border-color: rgba(var(--brand), 0.4);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-}
-
-.setting-tile:has(input[type="checkbox"]:checked),
-.setting-card:has(input[type="checkbox"]:checked) {
-    border-color: rgba(var(--brand), 0.55);
-    background: rgba(var(--brand), 0.025);
-}
-
-.setting-tile--flyer,
-.setting-card--flyer {
-    background: rgba(99, 102, 241, 0.03);
-    border-color: rgba(99, 102, 241, 0.25);
-}
-
-.setting-tile--flyer:hover,
-.setting-card--flyer:hover {
-    border-color: rgba(99, 102, 241, 0.5);
-}
-
-.setting-tile--flyer:has(input[type="checkbox"]:checked),
-.setting-card--flyer:has(input[type="checkbox"]:checked) {
-    border-color: #6366f1;
-    background: rgba(99, 102, 241, 0.06);
-}
-
-.setting-tile-label,
-.setting-card-label {
+.setting-tile-label {
     display: flex;
     align-items: flex-start;
-    gap: 1rem;
+    gap: 0.9rem;
     cursor: pointer;
-    user-select: none;
-    margin: 0;
-    width: 100%;
 }
 
 .setting-tile-checkbox-wrap {
+    padding-top: 0.15rem;
     flex-shrink: 0;
-    margin-top: 0.2rem;
 }
 
-.setting-tile-checkbox,
-.setting-checkbox {
+.setting-tile-checkbox {
     width: 22px;
     height: 22px;
-    border-radius: 6px;
-    accent-color: rgb(var(--brand));
     cursor: pointer;
-    flex-shrink: 0;
+    accent-color: rgb(var(--brand));
+}
+
+.setting-tile-checkbox:focus-visible {
+    outline: 3px solid rgb(var(--brand));
+    outline-offset: 2px;
+}
+
+@supports not (accent-color: auto) {
+    .setting-tile-checkbox {
+        appearance: none;
+        border: 2px solid rgb(var(--muted));
+        border-radius: 6px;
+        background: rgb(var(--card));
+        position: relative;
+    }
+    .setting-tile-checkbox:checked {
+        background: rgb(var(--brand));
+        border-color: rgb(var(--brand));
+    }
+    .setting-tile-checkbox:checked::after {
+        content: "✓";
+        color: #fff;
+        font-size: 14px;
+        font-weight: 800;
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 }
 
 .setting-tile-content {
@@ -811,567 +825,344 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 }
 
 .setting-tile-title {
-    font-size: 0.98rem;
-    font-weight: 800;
-    color: rgb(var(--text));
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.45rem;
-    line-height: 1.35;
+    font-weight: 800;
+    font-size: 0.96rem;
+    color: rgb(var(--text));
+    margin-bottom: 0.3rem;
 }
 
 .setting-tile-desc {
-    font-size: 0.83rem;
+    font-size: 0.84rem;
     color: rgb(var(--muted));
-    line-height: 1.48;
-    margin-top: 0.35rem;
+    line-height: 1.5;
 }
 
-.setting-badge-recommended {
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: #10b981;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    padding: 0.2rem 0.55rem;
-    border-radius: 99px;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-}
-
-.setting-badge-promo {
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: #6366f1;
-    background: rgba(99, 102, 241, 0.12);
-    border: 1px solid rgba(99, 102, 241, 0.25);
-    padding: 0.2rem 0.55rem;
-    border-radius: 99px;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-}
-
+.setting-badge-recommended,
+.setting-badge-promo,
 .setting-badge-flexible {
     font-size: 0.7rem;
     font-weight: 800;
-    color: #f59e0b;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.25);
-    padding: 0.2rem 0.55rem;
-    border-radius: 99px;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.55rem;
+    border-radius: 99px;
 }
 
-/* Primary Action Buttons */
-.form-submit-row {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    margin-top: 2rem;
+.setting-badge-recommended {
+    background: rgba(16, 185, 129, 0.14);
+    color: #10b981;
 }
 
-.form-publish-btn {
-    flex: 1;
-    min-height: 52px;
-    background: rgb(var(--brand));
-    color: #ffffff !important;
-    font-size: 1.05rem;
-    font-weight: 800;
+.setting-badge-promo {
+    background: rgba(99, 102, 241, 0.14);
+    color: #6366f1;
+}
+
+.setting-badge-flexible {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+}
+
+/* Staffing Roles Grid */
+.staff-roles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.15rem;
+}
+
+.staff-role-card {
+    background: rgb(var(--card));
+    border: 1px solid rgba(var(--muted), 0.18);
     border-radius: 14px;
-    border: none;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    box-shadow: 0 4px 18px rgba(var(--brand), 0.35);
-    transition: all 0.2s ease;
-    font-family: inherit;
+    padding: 0.95rem;
+    transition: border-color 0.2s ease;
 }
 
-.form-publish-btn:hover {
-    filter: brightness(1.08);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 22px rgba(var(--brand), 0.42);
+.staff-role-card:has(input[type="checkbox"]:checked) {
+    border-color: rgb(var(--brand));
+    background: rgba(var(--brand), 0.03);
 }
 
-.form-cancel-btn {
-    min-height: 52px;
-    padding: 0 1.75rem;
-    background: rgba(var(--muted), 0.08);
-    color: rgb(var(--text));
-    border: 1px solid rgba(var(--muted), 0.2);
-    border-radius: 14px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    font-family: inherit;
-}
-
-.form-cancel-btn:hover {
-    background: rgba(var(--muted), 0.15);
-    color: rgb(var(--text));
-}
-
-.form-secondary-btn {
-    min-height: 40px;
-    padding: 0.45rem 1rem;
-    background: rgba(var(--brand), 0.08);
-    color: rgb(var(--brand));
-    border: 1px solid rgba(var(--brand), 0.25);
-    border-radius: 10px;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    transition: all 0.2s ease;
-    font-family: inherit;
-}
-
-.form-secondary-btn:hover {
-    background: rgba(var(--brand), 0.15);
-    transform: translateY(-1px);
-}
-/* ════════════════════════════════════════════════════════════════
-   HIGH-CONTRAST ACCESSIBLE SELECT & DROPDOWNS IN EDIT EVENT
-   ════════════════════════════════════════════════════════════════ */
-.event-select,
-.edit-series-dates-select {
-    width: 100%;
-    min-height: 46px;
-    padding: 0.6rem 2.2rem 0.6rem 0.95rem;
-    border-radius: 10px;
-    border: 1.5px solid rgba(99, 102, 241, 0.45);
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    font-size: 0.9rem;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    outline: none;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.75rem center;
-    background-size: 15px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease;
-}
-
-.event-select:hover,
-.edit-series-dates-select:hover {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-}
-
-.event-select:focus,
-.edit-series-dates-select:focus {
-    border-color: #4f46e5;
-    background-color: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
-}
-
-.event-select option,
-.edit-series-dates-select option {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    font-weight: 600;
-    padding: 10px 14px;
-}
-
-:root[data-theme='dark'] .event-select,
-:root[data-theme='dark'] .edit-series-dates-select {
-    background-color: #1e293b !important;
-    color: #f8fafc !important;
-    border-color: rgba(129, 140, 248, 0.5) !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23818cf8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-}
-
-:root[data-theme='dark'] .event-select option,
-:root[data-theme='dark'] .edit-series-dates-select option {
-    background-color: #1e293b !important;
-    color: #f8fafc !important;
-}
-
-/* ══ Occurrence Switcher & Recurrence Scope Polish ══ */
-.occurrence-switcher-banner {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.06));
-    border: 1.5px solid rgba(99, 102, 241, 0.35);
-    border-radius: 16px;
-    padding: 1.15rem 1.4rem;
-    margin-bottom: 1.75rem;
+.staff-role-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-}
-
-.occurrence-switcher-header {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-}
-
-.occurrence-switcher-controls {
-    display: flex;
-    align-items: center;
     gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.staff-role-qty-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.staff-qty-input {
+    width: 64px;
+    min-height: 38px;
+    padding: 0.3rem 0.5rem;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--muted), 0.25);
+    background: rgba(var(--bg), 0.9);
+    color: rgb(var(--text));
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Step 4 Review Card */
+.wizard-review-card {
+    background: rgba(var(--brand), 0.04);
+    border: 1px solid rgba(var(--brand), 0.22);
+    border-radius: 18px;
+    padding: 1.25rem 1.35rem;
+    margin-bottom: 1.35rem;
+}
+
+.wizard-review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+    margin-top: 0.85rem;
+}
+
+.wizard-review-item {
+    background: rgb(var(--card));
+    border: 1px solid rgba(var(--muted), 0.14);
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.wizard-review-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgb(var(--muted));
+    display: block;
+}
+
+.wizard-review-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: rgb(var(--text));
+    word-break: break-word;
+}
+
+.wizard-review-edit-btn {
+    background: transparent;
+    border: 1px solid rgba(var(--brand), 0.3);
+    color: rgb(var(--brand));
+    border-radius: 8px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* Wizard Action Bar */
+.wizard-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(var(--muted), 0.14);
     flex-wrap: wrap;
 }
 
-.scope-radio-card {
+.wizard-submit-group {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.75rem;
-    padding: 0.95rem 1.15rem;
+    flex-wrap: wrap;
+}
+
+.wizard-btn-secondary,
+.form-cancel-btn {
+    min-height: 48px;
+    padding: 0.75rem 1.35rem;
     border-radius: 12px;
-    border: 1.5px solid rgba(99, 102, 241, 0.22);
-    background: rgba(99, 102, 241, 0.03);
+    border: 1px solid rgba(var(--muted), 0.28);
+    background: rgb(var(--card));
+    color: rgb(var(--text));
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
     transition: all 0.2s ease;
 }
 
-.scope-radio-card:hover {
-    border-color: rgba(99, 102, 241, 0.45);
-    background: rgba(99, 102, 241, 0.06);
+.wizard-btn-secondary:hover,
+.form-cancel-btn:hover {
+    border-color: rgb(var(--text));
 }
 
-.scope-radio-card:has(input:checked) {
-    border-color: #6366f1;
-    background: rgba(99, 102, 241, 0.09);
-    box-shadow: 0 0 0 1px #6366f1;
+.wizard-btn-primary,
+.form-publish-btn {
+    min-height: 48px;
+    padding: 0.8rem 1.5rem;
+    border-radius: 12px;
+    border: none;
+    background: rgb(var(--brand));
+    color: #ffffff;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 6px 18px rgba(var(--brand), 0.26);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-/* ══ Tablet Breakpoint (601px - 960px) ══ */
-@media (max-width: 960px) {
+.wizard-btn-primary:hover,
+.form-publish-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(var(--brand), 0.32);
+}
+
+.wizard-btn-studio {
+    background: #6366f1 !important;
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.28) !important;
+}
+
+.wizard-btn-primary:focus-visible,
+.wizard-btn-secondary:focus-visible,
+.form-publish-btn:focus-visible,
+.form-cancel-btn:focus-visible {
+    outline: 3px solid rgb(var(--brand));
+    outline-offset: 2px;
+}
+
+.auth-message {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.auth-message.error {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+}
+
+.auth-message.success {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+}
+
+/* ── Tablet Breakpoint (<= 900px) ── */
+@media (max-width: 900px) {
     .form-card {
-        padding: 1.75rem;
+        padding: 1.4rem;
         border-radius: 20px;
     }
 
-    .event-form-section {
-        padding: 1.25rem;
+    .wizard-steps-list {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .event-grid-3 {
         grid-template-columns: 1fr 1fr;
     }
-
-    .event-grid-3 .event-field-group:first-child {
-        grid-column: 1 / -1;
-    }
-
-    .staff-roles-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    /* Tablet ticket primary grid */
-    .ticket-primary-grid {
-        grid-template-columns: 1fr 1fr !important;
-        gap: 0.85rem !important;
-    }
-
-    .ticket-primary-grid .event-field-group:first-child {
-        grid-column: 1 / -1 !important;
-    }
-
-    .ticket-access-shelf {
-        grid-template-columns: 1fr 1fr !important;
-        gap: 1rem !important;
-    }
-
-    .guest-card-grid {
-        grid-template-columns: 1fr 1fr !important;
-        gap: 0.85rem !important;
-    }
-
-    .occurrence-switcher-banner {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 1rem !important;
-    }
-
-    .occurrence-switcher-controls {
-        width: 100% !important;
-        justify-content: space-between !important;
-    }
-
-    .occurrence-switcher-controls .series-date-select-wrap {
-        flex: 1 !important;
-    }
-
-    .occurrence-switcher-controls select {
-        width: 100% !important;
-    }
 }
 
-/* ══ Mobile Breakpoint (<= 768px & Full-Width Display) ══ */
-@media (max-width: 768px) {
+/* ── Mobile Breakpoint (<= 600px) ── */
+@media (max-width: 600px) {
     .edit-event-wrapper {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding: 0 !important;
-    }
-
-    .edit-event-hero,
-    .edit-top-nav {
-        padding: 0 0.35rem;
-        margin-bottom: 1.25rem;
+        margin-bottom: 5.5rem;
     }
 
     .form-card {
-        padding: 1.25rem 0.75rem !important;
-        border-radius: 16px !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
+        padding: 1rem 0.85rem;
+        border-radius: 16px;
+    }
+
+    .wizard-stepper-shell {
+        padding: 0.9rem;
+    }
+
+    .wizard-mobile-bar {
+        display: flex;
+    }
+
+    .wizard-steps-list {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.4rem;
+    }
+
+    .wizard-step-btn {
+        justify-content: center;
+        padding: 0.45rem 0.25rem;
+        min-height: 44px;
+    }
+
+    .wizard-step-meta {
+        display: none;
     }
 
     .event-form-section {
-        padding: 1.15rem 0.65rem !important;
-        border-radius: 12px !important;
-        margin-bottom: 1.25rem !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    .event-section-header {
-        margin-bottom: 1rem;
-    }
-
-    .event-section-title {
-        font-size: 1.05rem;
-    }
-
-    .event-section-subtitle {
-        font-size: 0.78rem;
-    }
-
-    .staff-roles-grid {
-        grid-template-columns: 1fr !important;
+        padding: 1rem 0.85rem;
+        border-radius: 14px;
     }
 
     .event-grid-2,
-    .event-grid-3 {
-        grid-template-columns: 1fr !important;
-        gap: 0;
+    .event-grid-3,
+    .wizard-review-grid {
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
     }
 
-    .event-input,
-    .event-select,
-    .event-textarea,
-    .ticket-primary-grid input,
-    .ticket-access-shelf input,
-    .guest-card-grid input {
-        font-size: 16px !important; /* Prevents auto-zoom on iOS */
-        min-height: 48px;
+    .wizard-nav-bar {
+        flex-direction: column-reverse;
+        align-items: stretch;
     }
 
-    /* URL Slug wrapper stacks gracefully on small phones */
-    .url-slug-wrapper {
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
-
-    .url-prefix-badge {
-        border-right: none !important;
-        border-bottom: 1px solid rgba(var(--muted), 0.15) !important;
-        font-size: 0.82rem !important;
-        padding: 0.55rem 0.85rem !important;
-    }
-
-    /* Occurrence Switcher Banner Mobile Layout */
-    .occurrence-switcher-banner {
-        padding: 1.1rem 1rem !important;
-        border-radius: 14px !important;
-    }
-
-    .occurrence-switcher-controls {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 0.5rem !important;
-    }
-
-    .occurrence-switcher-controls .series-date-select-wrap {
-        grid-column: 1 / -1 !important;
-        width: 100% !important;
-    }
-
-    .occurrence-switcher-controls select {
-        width: 100% !important;
-        min-height: 46px !important;
-    }
-
-    .occurrence-switcher-controls .admin-action-btn {
-        min-height: 44px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-    }
-
-    .scope-date-jump-row {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 0.6rem !important;
-    }
-
-    .scope-select-wrapper {
-        width: 100% !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
-
-    .scope-select-wrapper select {
-        width: 100% !important;
-        min-width: 0 !important;
-    }
-
-    /* Guest cards stack cleanly on mobile */
-    .guest-card-grid {
-        grid-template-columns: 1fr !important;
-        gap: 0.75rem;
-    }
-
-    .guest-remove,
-    .guest-card-remove-btn {
-        min-height: 40px;
-        padding: 0.45rem 0.75rem;
-        font-size: 0.82rem;
-    }
-
-    /* Ticket cards stack vertically on mobile */
-    .ticket-card {
-        padding: 1.15rem 0.95rem !important;
-        border-radius: 16px !important;
-    }
-
-    .ticket-primary-grid {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 0.85rem !important;
-    }
-
-    .ticket-access-shelf {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 0.95rem !important;
-        padding: 0.95rem !important;
-    }
-
-    .ticket-card-remove-btn,
-    .ticket-remove-btn,
-    .addon-card-remove-btn {
-        min-height: 40px !important;
-        padding: 0.45rem 0.75rem !important;
-        font-size: 0.82rem !important;
-    }
-
-    .addon-card {
-        padding: 1.15rem 0.95rem !important;
-        border-radius: 16px !important;
-    }
-
-    .addon-primary-grid {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 0.85rem !important;
-    }
-
-    /* Setting tiles on mobile */
-    .setting-tile,
-    .setting-card {
-        padding: 1.1rem 0.95rem !important;
-        border-radius: 14px !important;
-    }
-
-    .setting-tile-label {
-        gap: 0.75rem !important;
-    }
-
-    .setting-tile-checkbox,
-    .setting-checkbox {
-        width: 20px !important;
-        height: 20px !important;
-    }
-
-    .setting-tile-title {
-        font-size: 0.92rem !important;
-    }
-
-    .form-submit-row {
+    .wizard-submit-group {
         flex-direction: column;
-        gap: 0.75rem;
+        width: 100%;
     }
 
+    .wizard-btn-secondary,
+    .wizard-btn-primary,
     .form-publish-btn,
     .form-cancel-btn {
         width: 100%;
-        min-height: 52px;
-    }
-}
-
-/* ══ Small Screen Phones (<= 480px Full-Edge Optimization) ══ */
-@media (max-width: 480px) {
-    .edit-event-hero,
-    .edit-top-nav {
-        padding: 0 0.15rem;
-        margin-bottom: 1rem;
     }
 
-    .form-card {
-        padding: 0.95rem 0.45rem !important;
-        border-radius: 12px !important;
+    .edit-series-dates-select {
+        min-width: 0 !important;
+        width: 100%;
     }
 
-    .event-form-section {
-        padding: 0.85rem 0.45rem !important;
-        border-radius: 10px !important;
-        margin-bottom: 0.95rem !important;
-    }
-
-    .ticket-card,
-    .addon-card,
-    .guest-card {
-        padding: 0.85rem 0.45rem !important;
-        border-radius: 10px !important;
-    }
-
-    .ticket-access-shelf {
-        padding: 0.65rem 0.45rem !important;
-        border-radius: 8px !important;
-    }
-
-    .setting-tile,
-    .setting-card {
-        padding: 0.85rem 0.5rem !important;
-        border-radius: 10px !important;
-    }
-
-    .event-section-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.45rem;
-    }
-
-    .event-input,
-    .event-select,
-    .event-textarea {
-        padding: 0.65rem 0.65rem !important;
+    .url-prefix-badge {
+        padding: 0.75rem 0.6rem;
+        font-size: 0.8rem;
     }
 }
 
@@ -1389,7 +1180,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     font-family: var(--vn-font-serif) !important;
     color: var(--vn-ink) !important;
 }
-.form-publish-btn {
+.form-publish-btn,
+.wizard-btn-primary {
     background: var(--vn-brass) !important;
     box-shadow: 0 4px 14px var(--vn-brass-glow) !important;
 }
@@ -1418,7 +1210,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
         <span class="panel-badge">✏️ Editing Mode</span>
         <h1>Edit Event: <?= e($event->name) ?></h1>
         <p class="lede">
-            Update your event schedule, venue address, ticket tiers, special guests, or custom marketing URLs.
+            Jump to any step below to update your event details, schedule, staffing, or checkout settings.
         </p>
     </header>
 
@@ -1435,7 +1227,6 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
             $prevOcc = $currentIndex > 0 ? $recurringOccurrences[$currentIndex - 1] : null;
             $nextOcc = $currentIndex < $totalOcc - 1 ? $recurringOccurrences[$currentIndex + 1] : null;
         ?>
-        <!-- Occurrence Quick Switcher Banner -->
         <div class="occurrence-switcher-banner">
             <div class="occurrence-switcher-header">
                 <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.18); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;">
@@ -1446,28 +1237,28 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: #6366f1; color: #fff; padding: 0.15rem 0.55rem; border-radius: 6px;">
                             Recurring Event Series
                         </span>
-                        <strong style="color: rgb(var(--text)); font-size: 1rem;">
+                        <strong style="color: rgb(var(--text)); font-size: 0.98rem;">
                             Editing Occurrence #<?= e($event->recurrence_sequence ?? ($currentIndex + 1)) ?> of <?= $totalOcc ?>
                         </strong>
                     </div>
-                    <div style="font-size: 0.85rem; color: rgb(var(--muted)); margin-top: 0.25rem;">
-                        This Occurrence Date: <strong style="color: rgb(var(--text));"><?= date('D, M j, Y • g:i A', strtotime($event->date)) ?></strong>
+                    <div style="font-size: 0.84rem; color: rgb(var(--muted)); margin-top: 0.2rem;">
+                        Date: <strong style="color: rgb(var(--text));"><?= date('D, M j, Y • g:i A', strtotime($event->date)) ?></strong>
                     </div>
                 </div>
             </div>
 
             <div class="occurrence-switcher-controls">
                 <?php if ($prevOcc): ?>
-                    <a href="{{ route('host/event/edit/' . $prevOcc['id']) }}" class="admin-action-btn" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; background: rgba(var(--text), 0.06); text-decoration: none; border-radius: 8px; font-weight: 600;" title="Go to Previous Occurrence (<?= date('M j', strtotime($prevOcc['date'])) ?>)">
+                    <a href="{{ route('host/event/edit/' . $prevOcc['id']) }}" class="admin-action-btn" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; background: rgba(var(--text), 0.06); text-decoration: none; border-radius: 8px; font-weight: 600;">
                         ← Prev
                     </a>
                 <?php endif; ?>
 
-                <div class="series-date-select-wrap" style="display: flex; align-items: center; gap: 0.4rem;">
-                    <label for="series-date-jump" style="font-size: 0.82rem; font-weight: 700; color: #818cf8; white-space: nowrap;">
+                <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                    <label for="series-date-jump" style="font-size: 0.82rem; font-weight: 700; color: #6366f1; white-space: nowrap;">
                         Switch Date:
                     </label>
-                    <select id="series-date-jump" class="edit-series-dates-select" style="min-width: 260px;" onchange="if(this.value && this.value != '<?= $event->id ?>') window.location.href = '<?= route('host/event/edit/') ?>' + this.value;" aria-label="Switch occurrence date">
+                    <select id="series-date-jump" class="edit-series-dates-select" style="min-width: 240px;" onchange="if(this.value && this.value != '<?= $event->id ?>') window.location.href = '<?= route('host/event/edit/') ?>' + this.value;" aria-label="Switch occurrence date">
                         <?php foreach ($recurringOccurrences as $occ): ?>
                             <?php
                                 $occTime = strtotime($occ['date']);
@@ -1475,14 +1266,14 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                                 $isPast = $occTime < time();
                             ?>
                             <option value="<?= $occ['id'] ?>" <?= $isCur ? 'selected' : '' ?>>
-                                #<?= e($occ['recurrence_sequence'] ?? '?') ?>  —  <?= date('D, M d, Y • g:i A', $occTime) ?> <?= $isCur ? '★ (Current Editing)' : ($isPast ? '(Past)' : '(Upcoming)') ?>
+                                #<?= e($occ['recurrence_sequence'] ?? '?') ?> — <?= date('D, M d, Y • g:i A', $occTime) ?> <?= $isCur ? '★ (Current)' : ($isPast ? '(Past)' : '(Upcoming)') ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
                 <?php if ($nextOcc): ?>
-                    <a href="{{ route('host/event/edit/' . $nextOcc['id']) }}" class="admin-action-btn" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; background: rgba(var(--text), 0.06); text-decoration: none; border-radius: 8px; font-weight: 600;" title="Go to Next Occurrence (<?= date('M j', strtotime($nextOcc['date'])) ?>)">
+                    <a href="{{ route('host/event/edit/' . $nextOcc['id']) }}" class="admin-action-btn" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; background: rgba(var(--text), 0.06); text-decoration: none; border-radius: 8px; font-weight: 600;">
                         Next →
                     </a>
                 <?php endif; ?>
@@ -1490,7 +1281,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
         </div>
     <?php endif; ?>
 
-    <div class="form-card">
+    <div class="form-card" data-event-wizard data-wizard-mode="edit">
         <!-- Error / Feedback Messages -->
         <div class="auth-message" aria-live="polite" style="display: none;"></div>
 
@@ -1508,137 +1299,252 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
             </div>
         <?php endif; ?>
 
-        <!-- Flow Stepper Banner -->
-        <div class="studio-stepper-card" style="background:rgba(var(--card),0.9); border:1px solid rgba(var(--muted),0.2); border-radius:16px; padding:1.15rem 1.4rem; margin-bottom:1.75rem; box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
-                <div style="display:flex; align-items:center; gap:0.75rem;">
-                    <div style="width:36px; height:36px; border-radius:50%; background:rgb(var(--brand)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.9rem; box-shadow:0 0 0 4px rgba(var(--brand),0.2);">1</div>
-                    <div>
-                        <span style="font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:rgb(var(--brand));">Step 1 of 2 (Active Form)</span>
-                        <strong style="display:block; font-size:0.95rem; color:rgb(var(--text));">Event Essentials &amp; Venue</strong>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:0.75rem;">
-                    <a href="{{ route('host/event/' . $event->id . '/tickets-setup') }}" style="display:flex; align-items:center; gap:0.75rem; text-decoration:none; color:inherit; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.25); padding:0.45rem 1rem; border-radius:12px; transition:all 0.2s ease;">
-                        <div style="width:32px; height:32px; border-radius:50%; background:#6366f1; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.85rem;">2</div>
-                        <div>
-                            <span style="font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#6366f1;">Step 2 Studio ➔</span>
-                            <strong style="display:block; font-size:0.88rem; color:rgb(var(--text));">Tickets, Seating &amp; Lineup</strong>
-                        </div>
-                    </a>
-                </div>
+        <!-- 4-Step Progress Navigation (all steps unlocked in Edit Mode) -->
+        <nav class="wizard-stepper-shell" aria-label="Event editing steps">
+            <div class="wizard-mobile-bar">
+                <span id="wizard-mobile-counter" class="wizard-mobile-counter">Step 1 of 4</span>
+                <span id="wizard-mobile-title" class="wizard-mobile-title">Essentials &amp; Story</span>
             </div>
-        </div>
+            <div class="wizard-progress-track" aria-hidden="true">
+                <div id="wizard-progress-bar" class="wizard-progress-fill"></div>
+            </div>
+            <ol class="wizard-steps-list">
+                <li>
+                    <button type="button" class="wizard-step-btn is-active" data-step-target="1" aria-current="step">
+                        <span class="wizard-step-num">1</span>
+                        <span class="wizard-step-meta">
+                            <span class="wizard-step-kicker">Step 1</span>
+                            <span class="wizard-step-name">Essentials &amp; Story</span>
+                        </span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="wizard-step-btn" data-step-target="2">
+                        <span class="wizard-step-num">2</span>
+                        <span class="wizard-step-meta">
+                            <span class="wizard-step-kicker">Step 2</span>
+                            <span class="wizard-step-name">Date &amp; Venue</span>
+                        </span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="wizard-step-btn" data-step-target="3">
+                        <span class="wizard-step-num">3</span>
+                        <span class="wizard-step-meta">
+                            <span class="wizard-step-kicker">Step 3</span>
+                            <span class="wizard-step-name">Contacts &amp; Staff</span>
+                        </span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="wizard-step-btn" data-step-target="4">
+                        <span class="wizard-step-num">4</span>
+                        <span class="wizard-step-meta">
+                            <span class="wizard-step-kicker">Step 4</span>
+                            <span class="wizard-step-name">Settings &amp; Save</span>
+                        </span>
+                    </button>
+                </li>
+            </ol>
+            <div class="wizard-next-studio-pill">
+                <span>Need to edit ticket tiers, seat maps, or guest lineup?</span>
+                <a href="{{ route('host/event/' . $event->id . '/tickets-setup') }}" class="studio-quick-link">
+                    <span>✨ Open Tickets &amp; Seating Studio</span>
+                    <span>➔</span>
+                </a>
+            </div>
+        </nav>
 
         <form id="edit-event-form" method="POST" action="{{ route('host/event/edit/' . $event->id) }}" enctype="multipart/form-data" novalidate>
             <?= csrf_field() ?>
 
-            <!-- Section 1: General Event Details -->
-            <div class="event-form-section">
-                <div class="event-section-header">
-                    <div class="event-section-title-wrap">
-                        <span class="event-section-icon">🎉</span>
-                        <div>
-                            <h3 class="event-section-title">General Event Information</h3>
-                            <p class="event-section-subtitle">Event title, cover image, and short URL slug.</p>
-                        </div>
-                    </div>
+            <!-- ═══════════════════════════════════════════════════
+                 STEP 1: ESSENTIALS & STORY
+                 ═══════════════════════════════════════════════════ -->
+            <section class="wizard-step-panel is-active" data-step="1" aria-labelledby="step-1-heading">
+                <div class="wizard-step-heading-bar">
+                    <h2 id="step-1-heading" class="wizard-step-heading" tabindex="-1">1. Event Essentials &amp; Story</h2>
+                    <p class="wizard-step-desc">Update your event title, category, cover banner, custom URL, and description.</p>
                 </div>
 
-                <div class="event-field-group">
-                    <label class="event-label" for="event-name">
-                        Event Title / Name <span class="required-star">*</span>
-                    </label>
-                    <input type="text" id="event-name" name="event_name" class="event-input" required value="<?= e($event->name) ?>" placeholder="e.g. Summer Beats Festival 2026">
-                </div>
-
-                <div class="event-field-group">
-                    <label class="event-label" for="event-image">
-                        Event Cover Banner <span class="optional-tag">(Optional)</span>
-                    </label>
-
-                    <?php if (!empty($event->image)): ?>
-                        <div id="current-image-wrapper" class="current-cover-bar">
-                            <img src="<?= e($event->image) ?>" alt="Current Event Cover" class="current-cover-thumb">
+                <div class="event-form-section">
+                    <div class="event-section-header">
+                        <div class="event-section-title-wrap">
+                            <span class="event-section-icon">🎉</span>
                             <div>
-                                <strong style="font-size:0.88rem; color:rgb(var(--text)); display:block;">Current Cover Banner</strong>
-                                <span style="font-size:0.78rem; color:rgb(var(--muted));">Upload a new image below if you wish to replace it.</span>
+                                <h3 class="event-section-title">Identity &amp; Branding</h3>
+                                <p class="event-section-subtitle">Required fields are marked with an asterisk (*).</p>
                             </div>
                         </div>
-                    <?php endif; ?>
+                    </div>
 
-                    <div class="image-upload-card">
-                        <input type="file" id="event-image" name="event_image" accept="image/jpeg,image/png,image/webp,image/gif" style="width:100%; font-size:0.9rem;">
-                        <div id="image-preview-container" class="hidden preview-container">
-                            <img id="image-preview" src="" alt="Event Image Preview">
-                            <button type="button" id="remove-image-btn" class="preview-close-btn" title="Remove image">✕</button>
+                    <div class="event-grid-2">
+                        <div class="event-field-group">
+                            <label class="event-label" for="event-name">
+                                Event Title / Name <span class="required-star">*</span>
+                            </label>
+                            <input type="text" id="event-name" name="event_name" class="event-input" required value="<?= e($event->name) ?>" placeholder="e.g. Summer Beats Festival 2026" enterkeyhint="next" data-error="err-event-name">
+                            <div id="err-event-name" class="field-error-msg">Please enter an event title.</div>
                         </div>
-                        <small class="event-help-text" style="display:block; margin-top:0.5rem;">
-                            Upload to replace the current banner (JPG, PNG, WEBP, GIF. Max: 5MB). Leave blank to keep current image.
+
+                        <div class="event-field-group">
+                            <label class="event-label" for="event-category">
+                                Category <span class="required-star">*</span>
+                            </label>
+                            <select id="event-category" name="event_category" class="event-select" required data-error="err-event-category">
+                                <?php foreach ($categoryList as $cat): ?>
+                                    <option value="<?= e($cat) ?>" <?= ($event->category ?? 'Concerts') === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <div id="err-event-category" class="field-error-msg">Please select an event category.</div>
+                        </div>
+                    </div>
+
+                    <div class="event-field-group">
+                        <label class="event-label" for="event-image">
+                            Event Cover Banner <span class="optional-tag">Optional</span>
+                        </label>
+
+                        <?php if (!empty($event->image)): ?>
+                            <div id="current-image-wrapper" class="current-cover-bar">
+                                <img src="<?= e($event->image) ?>" alt="Current Event Cover" class="current-cover-thumb">
+                                <div>
+                                    <strong style="font-size:0.88rem; color:rgb(var(--text)); display:block;">Current Cover Banner</strong>
+                                    <span style="font-size:0.78rem; color:rgb(var(--muted));">Upload a new image below if you wish to replace it.</span>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <div class="image-upload-card">
+                            <input type="file" id="event-image" name="event_image" accept="image/jpeg,image/png,image/webp,image/gif" style="width:100%; font-size:0.9rem;">
+                            <div id="image-preview-container" class="hidden preview-container">
+                                <img id="image-preview" src="" alt="Event Image Preview">
+                                <button type="button" id="remove-image-btn" class="preview-close-btn" title="Remove image" aria-label="Remove selected image">✕</button>
+                            </div>
+                            <small class="event-help-text" style="display:block; margin-top:0.5rem;">
+                                Upload to replace the current banner (JPG, PNG, WEBP, GIF. Max 5MB). Leave blank to keep current image.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="event-field-group">
+                        <label class="event-label" for="custom-url">
+                            Custom Event URL <span class="optional-tag">Optional</span>
+                        </label>
+                        <div class="url-slug-wrapper">
+                            <span class="url-prefix-badge">/events/</span>
+                            <?php $cleanCustomUrl = preg_replace('/-\d{4}-\d{2}-\d{2}$/', '', $event->custom_url ?? ''); ?>
+                            <input type="text" id="custom-url" name="custom_url" class="url-slug-input" value="<?= e($cleanCustomUrl) ?>" placeholder="summer-beats-festival" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+                        </div>
+                        <small class="event-help-text">
+                            Short link for your event page. Leave empty to auto-generate from the event title.
                         </small>
                     </div>
                 </div>
 
-                <div class="event-field-group">
-                    <label class="event-label" for="custom-url">
-                        Custom Event URL <span class="optional-tag">(Optional)</span>
-                    </label>
-                    <div class="url-slug-wrapper">
-                        <span class="url-prefix-badge">/events/</span>
-                        <?php $cleanCustomUrl = preg_replace('/-\d{4}-\d{2}-\d{2}$/', '', $event->custom_url ?? ''); ?>
-                        <input type="text" id="custom-url" name="custom_url" class="url-slug-input" value="<?= e($cleanCustomUrl) ?>" placeholder="summer-beats-festival" aria-label="Custom URL slug">
-                    </div>
-                    <small class="event-help-text">
-                        Short link for your event page. Leave empty to automatically generate from event title.
-                    </small>
-                </div>
-            </div>
-
-            <!-- Section 2: Date, Time & Venue -->
-            <div class="event-form-section">
-                <div class="event-section-header">
-                    <div class="event-section-title-wrap">
-                        <span class="event-section-icon">📅</span>
-                        <div>
-                            <h3 class="event-section-title">Schedule &amp; Location</h3>
-                            <p class="event-section-subtitle">Updated dates, timings, category, and venue coordinates.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="event-grid-2">
-                    <div class="event-field-group">
-                        <label class="event-label" for="event-date">
-                            Event Date <span class="required-star">*</span>
-                        </label>
-                        <div class="picker-wrapper">
-                            <svg class="picker-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                                <line x1="16" y1="2" x2="16" y2="6" />
-                                <line x1="8" y1="2" x2="8" y2="6" />
-                                <line x1="3" y1="10" x2="21" y2="10" />
-                            </svg>
-                            <input type="text" id="event-date" name="event_date" class="event-input" required value="<?= e($eventDate ?? '') ?>" placeholder="Select a date" readonly>
+                <div class="event-form-section">
+                    <div class="event-section-header">
+                        <div class="event-section-title-wrap">
+                            <span class="event-section-icon">📝</span>
+                            <div>
+                                <h3 class="event-section-title">Event Story &amp; Highlights</h3>
+                                <p class="event-section-subtitle">Share what makes this experience memorable.</p>
+                            </div>
                         </div>
                     </div>
 
                     <div class="event-field-group">
-                        <label class="event-label" for="event-time">
-                            Start Time <span class="required-star">*</span>
+                        <label class="event-label" for="event-description">
+                            Description &amp; Highlights <span class="required-star">*</span>
                         </label>
-                        <div class="picker-wrapper">
-                            <svg class="picker-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10" />
-                                <polyline points="12 6 12 12 16 14" />
-                            </svg>
-                            <input type="text" id="event-time" name="event_time" class="event-input" required value="<?= e($eventTime ?? '') ?>" placeholder="Select a time" readonly>
+                        <textarea id="event-description" name="event_description" class="event-textarea" rows="5" required placeholder="Describe the program schedule, age restrictions, dress code, and what attendees should expect." data-error="err-event-description"><?= e(old('event_description', $event->description ?? '')) ?></textarea>
+                        <div id="err-event-description" class="field-error-msg">Please provide an event description.</div>
+                    </div>
+                </div>
+
+                <div class="wizard-nav-bar">
+                    <a href="{{ route('host/event/management/' . $event->id) }}" class="form-cancel-btn">Cancel</a>
+                    <button type="button" class="wizard-btn-primary" data-wizard-next enterkeyhint="next">
+                        <span>Continue to Date &amp; Venue</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════
+                 STEP 2: DATE, TIME & VENUE
+                 ═══════════════════════════════════════════════════ -->
+            <section class="wizard-step-panel" data-step="2" aria-labelledby="step-2-heading" hidden>
+                <div class="wizard-step-heading-bar">
+                    <h2 id="step-2-heading" class="wizard-step-heading" tabindex="-1">2. Date, Time &amp; Venue</h2>
+                    <p class="wizard-step-desc">Update schedule, location, and recurring series options.</p>
+                </div>
+
+                <div class="event-form-section">
+                    <div class="event-section-header">
+                        <div class="event-section-title-wrap">
+                            <span class="event-section-icon">📅</span>
+                            <div>
+                                <h3 class="event-section-title">Schedule &amp; Location</h3>
+                                <p class="event-section-subtitle">All fields below are required.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="event-grid-2">
+                        <div class="event-field-group">
+                            <label class="event-label" for="event-date">
+                                Event Date <span class="required-star">*</span>
+                            </label>
+                            <div class="picker-wrapper">
+                                <svg class="picker-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg>
+                                <input type="text" id="event-date" name="event_date" class="event-input" required value="<?= e($eventDate ?? '') ?>" placeholder="Select a date" readonly data-error="err-event-date">
+                            </div>
+                            <div id="err-event-date" class="field-error-msg">Please select an event date.</div>
+                        </div>
+
+                        <div class="event-field-group">
+                            <label class="event-label" for="event-time">
+                                Start Time <span class="required-star">*</span>
+                            </label>
+                            <div class="picker-wrapper">
+                                <svg class="picker-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <polyline points="12 6 12 12 16 14" />
+                                </svg>
+                                <input type="text" id="event-time" name="event_time" class="event-input" required value="<?= e($eventTime ?? '') ?>" placeholder="Select a time" readonly data-error="err-event-time">
+                            </div>
+                            <div id="err-event-time" class="field-error-msg">Please select a start time.</div>
+                        </div>
+                    </div>
+
+                    <div class="event-grid-2">
+                        <div class="event-field-group">
+                            <label class="event-label" for="event-venue">
+                                Venue Address <span class="required-star">*</span>
+                            </label>
+                            <input type="text" id="event-venue" name="event_venue" class="event-input" required value="<?= e($eventVenue ?? '') ?>" placeholder="e.g. Central Park" autocomplete="street-address" enterkeyhint="next" data-error="err-event-venue">
+                            <div id="err-event-venue" class="field-error-msg">Please specify the venue address.</div>
+                        </div>
+
+                        <div class="event-field-group">
+                            <label class="event-label" for="event-city">
+                                City <span class="required-star">*</span>
+                            </label>
+                            <input type="text" id="event-city" name="event_city" class="event-input" required value="<?= e($eventCity ?? '') ?>" placeholder="e.g. New York" autocomplete="address-level2" enterkeyhint="next" data-error="err-event-city">
+                            <div id="err-event-city" class="field-error-msg">Please specify the city.</div>
                         </div>
                     </div>
                 </div>
 
                 <?php if (!empty($event->is_recurring) && !empty($event->recurrence_group_id)): ?>
                 <!-- Recurring Series Scope Box -->
-                <div class="setting-card" style="margin-bottom: 1.5rem; border: 1.5px solid rgba(99, 102, 241, 0.35); background: rgba(99, 102, 241, 0.04); border-radius: 16px; padding: 1.25rem 1.35rem;">
+                <div class="setting-card" style="border: 1.5px solid rgba(99, 102, 241, 0.35); background: rgba(99, 102, 241, 0.04); border-radius: 16px; padding: 1.25rem;">
                     <div style="display: flex; align-items: flex-start; gap: 0.85rem;">
                         <span style="font-size: 1.35rem; flex-shrink: 0; margin-top: 2px;">🔄</span>
                         <div style="flex: 1; min-width: 0;">
@@ -1646,36 +1552,50 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                                 Recurring Event Series (Occurrence #<?= e($event->recurrence_sequence ?? 1) ?> of <?= e($event->recurrence_count ?? 'multiple') ?> &bull; <?= ucfirst(e($event->recurrence_type ?? 'recurring')) ?>)
                             </strong>
                             <p style="margin: 0.25rem 0 0.85rem; font-size: 0.82rem; color: rgb(var(--muted));">
-                                Choose how you want edits to apply across occurrences in this series:
+                                Choose how your edits apply across occurrences in this series:
                             </p>
-                            
-                            <div class="scope-options-group" style="display: flex; flex-direction: column; gap: 0.65rem;">
+
+                            <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                                 <label class="scope-radio-card">
                                     <input type="radio" name="recurrence_update_scope" value="this_only" checked style="margin-top: 3px; accent-color: #6366f1;">
                                     <div>
                                         <strong style="color: rgb(var(--text)); font-size: 0.92rem; display: block;">Update this occurrence only</strong>
-                                        <span style="font-size: 0.8rem; color: rgb(var(--muted)); display: block; margin-top: 2px;">Modifications will apply strictly to #<?= e($event->recurrence_sequence ?? 1) ?> (<?= date('M j, Y', strtotime($event->date)) ?>). Other occurrences remain untouched.</span>
+                                        <span style="font-size: 0.8rem; color: rgb(var(--muted)); display: block; margin-top: 2px;">Applies strictly to #<?= e($event->recurrence_sequence ?? 1) ?> (<?= date('M j, Y', strtotime($event->date)) ?>). Other occurrences stay untouched.</span>
                                     </div>
                                 </label>
                                 <label class="scope-radio-card">
                                     <input type="radio" name="recurrence_update_scope" value="all_future" style="margin-top: 3px; accent-color: #6366f1;">
                                     <div>
                                         <strong style="color: rgb(var(--text)); font-size: 0.92rem; display: block;">Update this and all future occurrences</strong>
-                                        <span style="font-size: 0.8rem; color: rgb(var(--muted)); display: block; margin-top: 2px;">Propagates changes (title, description, venue, artwork, custom slug) to this and all upcoming occurrences in this series.</span>
+                                        <span style="font-size: 0.8rem; color: rgb(var(--muted)); display: block; margin-top: 2px;">Propagates title, description, venue, artwork, and custom slug to this and all upcoming occurrences.</span>
+                                    </div>
+                                </label>
+                                <label class="scope-radio-card">
+                                    <input type="radio" name="recurrence_update_scope" value="detach_single" style="margin-top: 3px; accent-color: #6366f1;">
+                                    <div>
+                                        <strong style="color: rgb(var(--text)); font-size: 0.92rem; display: block;">Change this occurrence to a normal (standalone) event</strong>
+                                        <span style="font-size: 0.8rem; color: rgb(var(--muted)); display: block; margin-top: 2px;">Removes this date from the recurring series so it becomes an independent single event. Other dates stay in the series.</span>
+                                    </div>
+                                </label>
+                                <label class="scope-radio-card">
+                                    <input type="radio" name="recurrence_update_scope" value="convert_to_single" style="margin-top: 3px; accent-color: #ef4444;">
+                                    <div>
+                                        <strong style="color: rgb(var(--text)); font-size: 0.92rem; display: block;">Convert entire series back to a single normal event</strong>
+                                        <span style="font-size: 0.8rem; color: rgb(var(--muted)); display: block; margin-top: 2px;">Keeps only this date as a normal event and deletes all other occurrences in the series (only allowed if no tickets were sold on those other dates).</span>
                                     </div>
                                 </label>
                             </div>
 
                             <?php if (!empty($recurringOccurrences) && count($recurringOccurrences) > 1): ?>
-                            <div class="scope-date-jump-row" style="margin-top: 1.15rem; padding-top: 1rem; border-top: 1px dashed rgba(99, 102, 241, 0.25); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.65rem;">
+                            <div style="margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed rgba(99, 102, 241, 0.25); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.65rem;">
                                 <span style="font-size: 0.82rem; color: rgb(var(--muted)); font-weight: 600;">
                                     Need to edit a different date?
                                 </span>
-                                <div class="scope-select-wrapper" style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <label for="scope-date-jump" style="font-size: 0.8rem; font-weight: 700; color: #818cf8; white-space: nowrap;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                    <label for="scope-date-jump" style="font-size: 0.8rem; font-weight: 700; color: #6366f1; white-space: nowrap;">
                                         Select Date:
                                     </label>
-                                    <select id="scope-date-jump" class="edit-series-dates-select" style="min-width: 260px;" onchange="if(this.value && this.value != '<?= $event->id ?>') window.location.href = '<?= route('host/event/edit/') ?>' + this.value;" aria-label="Select date to edit">
+                                    <select id="scope-date-jump" class="edit-series-dates-select" style="min-width: 240px;" onchange="if(this.value && this.value != '<?= $event->id ?>') window.location.href = '<?= route('host/event/edit/') ?>' + this.value;" aria-label="Select date to edit">
                                         <?php foreach ($recurringOccurrences as $occ): ?>
                                             <option value="<?= $occ['id'] ?>" <?= $occ['id'] == $event->id ? 'selected' : '' ?>>
                                                 #<?= e($occ['recurrence_sequence'] ?? '?') ?>: <?= date('D, M j, Y @ g:i A', strtotime($occ['date'])) ?> <?= $occ['id'] == $event->id ? '★ (Current)' : '' ?>
@@ -1690,7 +1610,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                 </div>
                 <?php else: ?>
                 <!-- Option to convert this single event into a recurring series -->
-                <div class="setting-tile" style="margin-bottom: 1.5rem; border: 1.5px dashed rgba(var(--brand), 0.35); background: rgba(var(--brand), 0.03);">
+                <div class="setting-tile" style="border-style: dashed;">
                     <label class="setting-tile-label" for="is-recurring-toggle">
                         <div class="setting-tile-checkbox-wrap">
                             <input type="checkbox" id="is-recurring-toggle" name="is_recurring" value="1" <?= !empty(old('is_recurring')) ? 'checked' : '' ?> class="setting-tile-checkbox">
@@ -1698,15 +1618,16 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         <div class="setting-tile-content">
                             <div class="setting-tile-title">
                                 <span>🔄</span> Convert to Recurring Event Series
+                                <span class="optional-tag" style="font-size:0.7rem; background:rgba(var(--muted),0.12); padding:0.15rem 0.5rem; border-radius:99px; color:rgb(var(--muted));">Optional</span>
                             </div>
                             <div class="setting-tile-desc">
-                                Want this event to repeat? Turn this on to automatically generate upcoming occurrences with independent ticket pools starting from this event's date.
+                                Want this event to repeat? Turn this on to automatically generate upcoming occurrences starting from this event's date.
                             </div>
                         </div>
                     </label>
 
                     <div id="recurrence-options-panel" style="display: <?= !empty(old('is_recurring')) ? 'block' : 'none' ?>; margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid rgba(var(--brand), 0.15);">
-                        <div class="event-grid-3" style="margin-bottom: 1rem;">
+                        <div class="event-grid-3">
                             <div class="event-field-group">
                                 <label class="event-label" for="recurrence-type">Frequency</label>
                                 <select id="recurrence-type" name="recurrence_type" class="event-select">
@@ -1720,7 +1641,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                             <div class="event-field-group">
                                 <label class="event-label" for="recurrence-interval">Repeat Every</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="recurrence-interval" name="recurrence_interval" class="event-input" min="1" max="52" value="<?= e(old('recurrence_interval', '1')) ?>" style="width: 80px;">
+                                    <input type="number" id="recurrence-interval" name="recurrence_interval" class="event-input" min="1" max="52" value="<?= e(old('recurrence_interval', '1')) ?>" style="width: 84px;">
                                     <span id="recurrence-interval-unit" style="font-size: 0.85rem; color: rgb(var(--muted));">week(s)</span>
                                 </div>
                             </div>
@@ -1734,7 +1655,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                             </div>
                         </div>
 
-                        <div class="event-grid-2" style="align-items: flex-end; margin-bottom: 1rem;">
+                        <div class="event-grid-2" style="align-items: flex-end;">
                             <div class="event-field-group" id="group-recurrence-count">
                                 <label class="event-label" for="recurrence-count">Total Occurrences (2 to 52)</label>
                                 <input type="number" id="recurrence-count" name="recurrence_count" class="event-input" min="2" max="52" value="<?= e(old('recurrence_count', '4')) ?>" placeholder="e.g. 4">
@@ -1743,7 +1664,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                             <div class="event-field-group" id="group-recurrence-end-date" style="display: <?= old('recurrence_end_type') === 'date' ? 'block' : 'none' ?>;">
                                 <label class="event-label" for="recurrence-end-date">Repeat Until Date</label>
                                 <div class="picker-wrapper">
-                                    <svg class="picker-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg class="picker-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                                         <line x1="16" y1="2" x2="16" y2="6" />
                                         <line x1="8" y1="2" x2="8" y2="6" />
@@ -1754,7 +1675,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                             </div>
                         </div>
 
-                        <div id="recurrence-preview-box" style="padding: 0.75rem 1rem; background: rgba(var(--brand), 0.08); border-radius: 10px; font-size: 0.82rem; color: rgb(var(--text)); display: flex; align-items: center; gap: 0.6rem;">
+                        <div id="recurrence-preview-box" style="padding: 0.75rem 1rem; background: rgba(var(--brand), 0.08); border-radius: 10px; font-size: 0.84rem; color: rgb(var(--text)); display: flex; align-items: center; gap: 0.6rem;">
                             <span style="font-size: 1.1rem;">🗓️</span>
                             <span id="recurrence-preview-text">Configure schedule above to preview recurring occurrences.</span>
                         </div>
@@ -1762,349 +1683,360 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                 </div>
                 <?php endif; ?>
 
-                <div class="event-grid-3">
-                    <div class="event-field-group">
-                        <label class="event-label" for="event-category">
-                            Category <span class="required-star">*</span>
-                        </label>
-                        <select id="event-category" name="event_category" class="event-select" required>
-                            <?php
-                            $categoryList = !empty($categories) ? $categories : [
-                                'Concerts', 'Tech', 'Comedy', 'Sports', 'Theater', 'Family', 'Art & Wine',
-                                'Parties & Festivals', 'Workshops & Classes', 'Networking', 'Business & Finance',
-                                'Conferences & Summits', 'Food & Drink', 'Health & Wellness', 'Fashion & Beauty',
-                                'Film & Media', 'Gaming & Esports', 'Education & Academia', 'Charity & Fundraising',
-                                'Religion & Spirituality', 'Travel & Outdoor', 'Nightlife & Clubbing',
-                                'Cultural & Heritage', 'Exhibitions & Trade Shows', 'Other'
-                            ];
-                            foreach ($categoryList as $cat): ?>
-                                <option value="<?= e($cat) ?>" <?= ($event->category ?? 'Concerts') === $cat ? 'selected' : '' ?>><?= e($cat) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-
-                    <div class="event-field-group">
-                        <label class="event-label" for="event-venue">
-                            Venue Address <span class="required-star">*</span>
-                        </label>
-                        <input type="text" id="event-venue" name="event_venue" class="event-input" required value="<?= e($eventVenue ?? '') ?>" placeholder="e.g. Central Park">
-                    </div>
-
-                    <div class="event-field-group">
-                        <label class="event-label" for="event-city">
-                            City <span class="required-star">*</span>
-                        </label>
-                        <input type="text" id="event-city" name="event_city" class="event-input" required value="<?= e($eventCity ?? '') ?>" placeholder="e.g. New York">
-                    </div>
+                <div class="wizard-nav-bar">
+                    <button type="button" class="wizard-btn-secondary" data-wizard-prev enterkeyhint="previous">
+                        <span>←</span>
+                        <span>Back</span>
+                    </button>
+                    <button type="button" class="wizard-btn-primary" data-wizard-next enterkeyhint="next">
+                        <span>Continue to Contacts &amp; Staffing</span>
+                        <span>➔</span>
+                    </button>
                 </div>
-            </div>
+            </section>
 
-            <!-- Section 3: Contact Details -->
-            <div class="event-form-section">
-                <div class="event-section-header">
-                    <div class="event-section-title-wrap">
-                        <span class="event-section-icon">📞</span>
-                        <div>
-                            <h3 class="event-section-title">Organizer Contacts</h3>
-                            <p class="event-section-subtitle">How attendees and staff can reach you for inquiries.</p>
-                        </div>
-                    </div>
+            <!-- ═══════════════════════════════════════════════════
+                 STEP 3: CONTACTS & STAFFING (OPTIONAL)
+                 ═══════════════════════════════════════════════════ -->
+            <section class="wizard-step-panel" data-step="3" aria-labelledby="step-3-heading" hidden>
+                <div class="wizard-step-heading-bar">
+                    <h2 id="step-3-heading" class="wizard-step-heading" tabindex="-1">3. Organizer Contacts &amp; Staffing</h2>
+                    <p class="wizard-step-desc">Update public contact details or request on-site event personnel.</p>
                 </div>
 
-                <div class="event-grid-2">
-                    <div class="event-field-group">
-                        <label class="event-label" for="organizer-phone">
-                            Phone Number <span class="optional-tag">(Optional)</span>
-                        </label>
-                        <input type="tel" id="organizer-phone" name="organizer_phone" class="event-input" value="<?= e(old('organizer_phone', $event->organizer_phone ?? '')) ?>" placeholder="+1 555 555 5555">
-                    </div>
-
-                    <div class="event-field-group">
-                        <label class="event-label" for="organizer-social">
-                            Website or Social Link <span class="optional-tag">(Optional)</span>
-                        </label>
-                        <input type="url" id="organizer-social" name="organizer_social" class="event-input" value="<?= e(old('organizer_social', $event->organizer_social ?? '')) ?>" placeholder="https://... or @instagram">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section 4: Description -->
-            <div class="event-form-section">
-                <div class="event-section-header">
-                    <div class="event-section-title-wrap">
-                        <span class="event-section-icon">📝</span>
-                        <div>
-                            <h3 class="event-section-title">Event Story &amp; Details</h3>
-                            <p class="event-section-subtitle">Share what makes this experience memorable and unique.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="event-field-group">
-                    <label class="event-label" for="event-description">
-                        Description &amp; Highlights <span class="required-star">*</span>
-                    </label>
-                    <textarea id="event-description" name="event_description" class="event-textarea" rows="5" required placeholder="Describe the program schedule, age restrictions, dress code, and what attendees should expect."><?= e(old('event_description', $event->description ?? '')) ?></textarea>
-                </div>
-            </div>
-
-            <!-- Step 2 Studio Banner: Tickets, Seating & Lineup Studio -->
-            <div class="event-form-section" style="background: linear-gradient(135deg, rgba(99,102,241,0.06), rgba(16,185,129,0.04)); border: 1.5px dashed rgba(99,102,241,0.3); text-align: center; padding: 2.5rem 1.5rem;">
-                <div style="display:flex; flex-direction:column; align-items:center; gap:1rem;">
-                    <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap; justify-content:center;">
-                        <span style="font-size:2rem;">🎟️</span>
-                        <span style="font-size:2rem;">🌟</span>
-                        <span style="font-size:2rem;">🛍️</span>
-                    </div>
+                <div class="optional-step-banner">
+                    <span style="font-size:1.25rem;">💡</span>
                     <div>
-                        <h3 style="margin:0 0 0.4rem; font-size:1.1rem; font-weight:800; color:rgb(var(--text));">Tickets, Seating &amp; Guest Lineup</h3>
-                        <p style="margin:0; font-size:0.88rem; color:rgb(var(--muted)); line-height:1.55; max-width:540px;">
-                            Configure ticket packages (Standard, Duo/Couples, Group, Stadium Seated rows), assigned seat picker, special guests lineup, and add-on merchandise in the dedicated studio.
-                        </p>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; justify-content:center; margin-top:0.35rem;">
-                        <a href="{{ route('host/event/' . $event->id . '/tickets-setup') }}" style="display:inline-flex; align-items:center; gap:0.5rem; background:#6366f1; color:#ffffff; padding:0.7rem 1.35rem; border-radius:12px; font-size:0.9rem; font-weight:700; text-decoration:none; box-shadow:0 4px 12px rgba(99,102,241,0.3); transition:all 0.2s ease;">
-                            <span>✨ Open Step 2 Studio: Edit Tickets &amp; Seating</span>
-                            <span>➔</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section 5: Organization Staffing Assistance Request -->
-            <div class="event-form-section staffing-request-section">
-                <div class="event-section-header">
-                    <div class="event-section-title-wrap">
-                        <span class="event-section-icon">🤝</span>
-                        <div>
-                            <h3 class="event-section-title">Organization Staffing Support</h3>
-                            <p class="event-section-subtitle">
-                                Need on-site assistance? Request trained gate scanners, ushers, support leads, or box office staff.
-                            </p>
-                        </div>
+                        <strong>Everything on this step is optional.</strong> Update only what you need, or skip ahead to Step 4.
                     </div>
                 </div>
 
-                <?php 
-                    $hasStaffReq = !empty($staffRequest) || !empty(old('request_staffing'));
-                    $rolesReqData = $staffRolesData ?? [];
-                ?>
-                <div class="setting-tile" style="margin-bottom: 1.25rem;">
-                    <label class="setting-tile-label" for="request-staffing-toggle">
-                        <div class="setting-tile-checkbox-wrap">
-                            <input type="checkbox" id="request-staffing-toggle" name="request_staffing" value="1" <?= $hasStaffReq ? 'checked' : '' ?> onchange="toggleStaffingOptions(this.checked)" class="setting-tile-checkbox">
-                        </div>
-                        <div class="setting-tile-content">
-                            <div class="setting-tile-title">
-                                <span>🤝</span> Request On-Site Event Staffing Assistance
-                                <span class="setting-badge-promo">Staff On-Demand</span>
+                <div class="event-form-section">
+                    <div class="event-section-header">
+                        <div class="event-section-title-wrap">
+                            <span class="event-section-icon">📞</span>
+                            <div>
+                                <h3 class="event-section-title">Organizer Contacts</h3>
+                                <p class="event-section-subtitle">How attendees and staff can reach you for inquiries.</p>
                             </div>
-                            <div class="setting-tile-desc">
-                                Request vetted personnel to manage ticket scanning, ushering, customer support, or gate cashiers.
-                            </div>
-                        </div>
-                    </label>
-                </div>
-
-                <div id="staffing-options-container" style="display: <?= $hasStaffReq ? 'block' : 'none' ?>; margin-top: 1rem; border-top: 1px dashed rgba(var(--muted), 0.2); padding-top: 1.25rem;">
-                    <p style="margin:0 0 1rem 0; font-size:0.88rem; font-weight:700; color:rgb(var(--text));">
-                        Select the specialized personnel roles and quantities needed:
-                    </p>
-
-                    <div class="staff-roles-grid">
-                        <!-- Role 1: Ticket Scanner -->
-                        <div class="staff-role-card">
-                            <div class="staff-role-header">
-                                <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.92rem; cursor:pointer;">
-                                    <input type="checkbox" name="staff_roles[ticket-scanner][selected]" value="1" <?= (!empty($rolesReqData['ticket-scanner']['selected']) || old('staff_roles.ticket-scanner.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
-                                    <span>🎫 Ticket Scanner</span>
-                                </label>
-                                <div class="staff-role-qty-wrap">
-                                    <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
-                                    <input type="number" name="staff_roles[ticket-scanner][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.ticket-scanner.qty', $rolesReqData['ticket-scanner']['qty'] ?? '1')) ?>" min="1" max="20" onchange="updateStaffSummary()">
-                                </div>
-                            </div>
-                            <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
-                                Operates gate scanners, validates QR codes, and keeps attendee check-in queues moving rapidly.
-                            </p>
-                        </div>
-
-                        <!-- Role 2: Organizer Staff / Usher -->
-                        <div class="staff-role-card">
-                            <div class="staff-role-header">
-                                <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.92rem; cursor:pointer;">
-                                    <input type="checkbox" name="staff_roles[organizer-staff][selected]" value="1" <?= (!empty($rolesReqData['organizer-staff']['selected']) || old('staff_roles.organizer-staff.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
-                                    <span>🏷️ Usher / Coordination</span>
-                                </label>
-                                <div class="staff-role-qty-wrap">
-                                    <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
-                                    <input type="number" name="staff_roles[organizer-staff][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.organizer-staff.qty', $rolesReqData['organizer-staff']['qty'] ?? '1')) ?>" min="1" max="20" onchange="updateStaffSummary()">
-                                </div>
-                            </div>
-                            <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
-                                Floor directions, VIP seating guidance, wristband verification, and crowd flow management.
-                            </p>
-                        </div>
-
-                        <!-- Role 3: Customer Support -->
-                        <div class="staff-role-card">
-                            <div class="staff-role-header">
-                                <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.92rem; cursor:pointer;">
-                                    <input type="checkbox" name="staff_roles[customer-support][selected]" value="1" <?= (!empty($rolesReqData['customer-support']['selected']) || old('staff_roles.customer-support.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
-                                    <span>🎧 Support Lead</span>
-                                </label>
-                                <div class="staff-role-qty-wrap">
-                                    <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
-                                    <input type="number" name="staff_roles[customer-support][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.customer-support.qty', $rolesReqData['customer-support']['qty'] ?? '1')) ?>" min="1" max="10" onchange="updateStaffSummary()">
-                                </div>
-                            </div>
-                            <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
-                                Info desk operations, attendee assistance, email receipt lookup, and lost &amp; found management.
-                            </p>
-                        </div>
-
-                        <!-- Role 4: Technical Operations -->
-                        <div class="staff-role-card">
-                            <div class="staff-role-header">
-                                <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.92rem; cursor:pointer;">
-                                    <input type="checkbox" name="staff_roles[technical-ops][selected]" value="1" <?= (!empty($rolesReqData['technical-ops']['selected']) || old('staff_roles.technical-ops.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
-                                    <span>⚙️ Technical Ops</span>
-                                </label>
-                                <div class="staff-role-qty-wrap">
-                                    <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
-                                    <input type="number" name="staff_roles[technical-ops][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.technical-ops.qty', $rolesReqData['technical-ops']['qty'] ?? '1')) ?>" min="1" max="10" onchange="updateStaffSummary()">
-                                </div>
-                            </div>
-                            <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
-                                Scanner hardware provisioning, entrance WiFi sync, power stations, and stage AV liaison.
-                            </p>
-                        </div>
-
-                        <!-- Role 5: Finance & Box Office -->
-                        <div class="staff-role-card">
-                            <div class="staff-role-header">
-                                <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.92rem; cursor:pointer;">
-                                    <input type="checkbox" name="staff_roles[finance-manager][selected]" value="1" <?= (!empty($rolesReqData['finance-manager']['selected']) || old('staff_roles.finance-manager.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
-                                    <span>💼 Box Office Cashier</span>
-                                </label>
-                                <div class="staff-role-qty-wrap">
-                                    <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
-                                    <input type="number" name="staff_roles[finance-manager][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.finance-manager.qty', $rolesReqData['finance-manager']['qty'] ?? '1')) ?>" min="1" max="5" onchange="updateStaffSummary()">
-                                </div>
-                            </div>
-                            <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
-                                Door cash &amp; card ticket purchases, physical receipts, gate reconciliation, and refund handling.
-                            </p>
                         </div>
                     </div>
 
-                    <div class="event-field-group">
-                        <label class="event-label" for="staff-notes">
-                            Special Instructions / Requirements for Team Staff:
+                    <div class="event-grid-2">
+                        <div class="event-field-group">
+                            <label class="event-label" for="organizer-phone">
+                                Phone Number <span class="optional-tag">Optional</span>
+                            </label>
+                            <input type="tel" id="organizer-phone" name="organizer_phone" class="event-input" value="<?= e(old('organizer_phone', $event->organizer_phone ?? '')) ?>" placeholder="+1 555 555 5555" autocomplete="tel" enterkeyhint="next">
+                        </div>
+
+                        <div class="event-field-group">
+                            <label class="event-label" for="organizer-social">
+                                Website or Social Link <span class="optional-tag">Optional</span>
+                            </label>
+                            <input type="url" id="organizer-social" name="organizer_social" class="event-input" value="<?= e(old('organizer_social', $event->organizer_social ?? '')) ?>" placeholder="https://... or @instagram" autocomplete="url" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="event-form-section staffing-request-section">
+                    <div class="event-section-header">
+                        <div class="event-section-title-wrap">
+                            <span class="event-section-icon">🤝</span>
+                            <div>
+                                <h3 class="event-section-title">Organization Staffing Support</h3>
+                                <p class="event-section-subtitle">Request trained gate scanners, ushers, support leads, or box office staff.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-tile" style="margin-bottom: 1rem;">
+                        <label class="setting-tile-label" for="request-staffing-toggle">
+                            <div class="setting-tile-checkbox-wrap">
+                                <input type="checkbox" id="request-staffing-toggle" name="request_staffing" value="1" <?= $hasStaffReq ? 'checked' : '' ?> onchange="toggleStaffingOptions(this.checked)" class="setting-tile-checkbox">
+                            </div>
+                            <div class="setting-tile-content">
+                                <div class="setting-tile-title">
+                                    <span>🤝</span> Request On-Site Event Staffing Assistance
+                                    <span class="setting-badge-promo">Staff On-Demand</span>
+                                </div>
+                                <div class="setting-tile-desc">
+                                    Check this box if you want vetted personnel to manage ticket scanning, ushering, customer support, or gate cashiers.
+                                </div>
+                            </div>
                         </label>
-                        <textarea id="staff-notes" name="staff_notes" class="event-textarea" rows="2" placeholder="e.g. Report by 4:00 PM for gate briefing at Gate 2. Dress code: Black polo shirt."><?= e(old('staff_notes', $staffNotes ?? '')) ?></textarea>
                     </div>
 
-                    <div id="staffing-summary-box" style="background:rgba(var(--brand),0.06); border:1px solid rgba(var(--brand),0.2); border-radius:12px; padding:0.85rem 1.15rem; font-size:0.85rem;">
-                        <div style="font-weight:700; color:rgb(var(--brand)); margin-bottom:0.25rem; display:flex; align-items:center; gap:0.4rem;">
-                            <span>📋</span> Staffing Request Summary: <span id="staffing-total-count" style="background:rgb(var(--brand)); color:#fff; padding:1px 8px; border-radius:99px; font-size:0.75rem;">0 Staff</span>
+                    <div id="staffing-options-container" style="display: <?= $hasStaffReq ? 'block' : 'none' ?>; margin-top: 1rem; border-top: 1px dashed rgba(var(--muted), 0.2); padding-top: 1.15rem;">
+                        <p style="margin:0 0 0.9rem 0; font-size:0.88rem; font-weight:700; color:rgb(var(--text));">
+                            Select the roles and quantities you need:
+                        </p>
+
+                        <div class="staff-roles-grid">
+                            <div class="staff-role-card">
+                                <div class="staff-role-header">
+                                    <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.9rem; cursor:pointer;">
+                                        <input type="checkbox" name="staff_roles[ticket-scanner][selected]" value="1" <?= (!empty($rolesReqData['ticket-scanner']['selected']) || old('staff_roles.ticket-scanner.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
+                                        <span>🎫 Ticket Scanner</span>
+                                    </label>
+                                    <div class="staff-role-qty-wrap">
+                                        <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
+                                        <input type="number" name="staff_roles[ticket-scanner][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.ticket-scanner.qty', $rolesReqData['ticket-scanner']['qty'] ?? '1')) ?>" min="1" max="20" onchange="updateStaffSummary()" aria-label="Ticket Scanner quantity">
+                                    </div>
+                                </div>
+                                <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
+                                    Operates gate scanners, validates QR codes, and keeps check-in queues moving.
+                                </p>
+                            </div>
+
+                            <div class="staff-role-card">
+                                <div class="staff-role-header">
+                                    <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.9rem; cursor:pointer;">
+                                        <input type="checkbox" name="staff_roles[organizer-staff][selected]" value="1" <?= (!empty($rolesReqData['organizer-staff']['selected']) || old('staff_roles.organizer-staff.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
+                                        <span>🏷️ Usher / Coordination</span>
+                                    </label>
+                                    <div class="staff-role-qty-wrap">
+                                        <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
+                                        <input type="number" name="staff_roles[organizer-staff][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.organizer-staff.qty', $rolesReqData['organizer-staff']['qty'] ?? '1')) ?>" min="1" max="20" onchange="updateStaffSummary()" aria-label="Usher quantity">
+                                    </div>
+                                </div>
+                                <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
+                                    Floor directions, VIP seating guidance, wristband checks, and crowd flow.
+                                </p>
+                            </div>
+
+                            <div class="staff-role-card">
+                                <div class="staff-role-header">
+                                    <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.9rem; cursor:pointer;">
+                                        <input type="checkbox" name="staff_roles[customer-support][selected]" value="1" <?= (!empty($rolesReqData['customer-support']['selected']) || old('staff_roles.customer-support.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
+                                        <span>🎧 Support Lead</span>
+                                    </label>
+                                    <div class="staff-role-qty-wrap">
+                                        <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
+                                        <input type="number" name="staff_roles[customer-support][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.customer-support.qty', $rolesReqData['customer-support']['qty'] ?? '1')) ?>" min="1" max="10" onchange="updateStaffSummary()" aria-label="Support Lead quantity">
+                                    </div>
+                                </div>
+                                <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
+                                    Info desk operations, attendee assistance, receipt lookup, and lost &amp; found.
+                                </p>
+                            </div>
+
+                            <div class="staff-role-card">
+                                <div class="staff-role-header">
+                                    <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.9rem; cursor:pointer;">
+                                        <input type="checkbox" name="staff_roles[technical-ops][selected]" value="1" <?= (!empty($rolesReqData['technical-ops']['selected']) || old('staff_roles.technical-ops.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
+                                        <span>⚙️ Technical Ops</span>
+                                    </label>
+                                    <div class="staff-role-qty-wrap">
+                                        <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
+                                        <input type="number" name="staff_roles[technical-ops][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.technical-ops.qty', $rolesReqData['technical-ops']['qty'] ?? '1')) ?>" min="1" max="10" onchange="updateStaffSummary()" aria-label="Technical Ops quantity">
+                                    </div>
+                                </div>
+                                <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
+                                    Scanner hardware setup, WiFi sync, power stations, and stage AV liaison.
+                                </p>
+                            </div>
+
+                            <div class="staff-role-card">
+                                <div class="staff-role-header">
+                                    <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.9rem; cursor:pointer;">
+                                        <input type="checkbox" name="staff_roles[finance-manager][selected]" value="1" <?= (!empty($rolesReqData['finance-manager']['selected']) || old('staff_roles.finance-manager.selected')) ? 'checked' : '' ?> onchange="updateStaffSummary()" class="setting-tile-checkbox">
+                                        <span>💼 Box Office Cashier</span>
+                                    </label>
+                                    <div class="staff-role-qty-wrap">
+                                        <span style="font-size:0.75rem; color:rgb(var(--muted));">Qty:</span>
+                                        <input type="number" name="staff_roles[finance-manager][qty]" class="staff-qty-input" value="<?= e(old('staff_roles.finance-manager.qty', $rolesReqData['finance-manager']['qty'] ?? '1')) ?>" min="1" max="5" onchange="updateStaffSummary()" aria-label="Box Office Cashier quantity">
+                                    </div>
+                                </div>
+                                <p style="margin:0; font-size:0.8rem; color:rgb(var(--muted)); line-height:1.4;">
+                                    Door ticket purchases, physical receipts, gate reconciliation, and refunds.
+                                </p>
+                            </div>
                         </div>
-                        <div id="staffing-roles-summary" style="color:rgb(var(--muted)); font-size:0.82rem;">
-                            Select one or more roles above to generate your staffing assistance package.
+
+                        <div class="event-field-group">
+                            <label class="event-label" for="staff-notes">
+                                Special Instructions for Team Staff
+                            </label>
+                            <textarea id="staff-notes" name="staff_notes" class="event-textarea" rows="2" placeholder="e.g. Report by 4:00 PM for gate briefing at Gate 2. Dress code: Black polo shirt."><?= e(old('staff_notes', $staffNotes ?? '')) ?></textarea>
+                        </div>
+
+                        <div id="staffing-summary-box" style="background:rgba(var(--brand),0.06); border:1px solid rgba(var(--brand),0.2); border-radius:12px; padding:0.85rem 1.15rem; font-size:0.85rem;">
+                            <div style="font-weight:700; color:rgb(var(--brand)); margin-bottom:0.25rem; display:flex; align-items:center; gap:0.4rem;">
+                                <span>📋</span> Staffing Request Summary: <span id="staffing-total-count" style="background:rgb(var(--brand)); color:#fff; padding:1px 8px; border-radius:99px; font-size:0.75rem;">0 Staff</span>
+                            </div>
+                            <div id="staffing-roles-summary" style="color:rgb(var(--muted)); font-size:0.82rem;">
+                                Select one or more roles above to generate your staffing assistance package.
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Section 6: Ticketing & Marketing Settings -->
-            <div class="event-form-section">
-                <div class="event-section-header">
-                    <div class="event-section-title-wrap">
-                        <span class="event-section-icon">⚙️</span>
-                        <div>
-                            <h3 class="event-section-title">Ticketing &amp; Marketing Settings</h3>
-                            <p class="event-section-subtitle">Configure fee absorption, landing pages, and flexible payments.</p>
+                <div class="wizard-nav-bar">
+                    <button type="button" class="wizard-btn-secondary" data-wizard-prev enterkeyhint="previous">
+                        <span>←</span>
+                        <span>Back</span>
+                    </button>
+                    <button type="button" class="wizard-btn-primary" data-wizard-next enterkeyhint="next">
+                        <span>Continue to Settings &amp; Save</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════
+                 STEP 4: TICKETING SETTINGS, REVIEW & SAVE
+                 ═══════════════════════════════════════════════════ -->
+            <section class="wizard-step-panel" data-step="4" aria-labelledby="step-4-heading" hidden>
+                <div class="wizard-step-heading-bar">
+                    <h2 id="step-4-heading" class="wizard-step-heading" tabindex="-1">4. Ticketing Settings &amp; Save</h2>
+                    <p class="wizard-step-desc">Configure fee pass-through, flyer landing page, and layaway options, then save your changes.</p>
+                </div>
+
+                <div class="event-form-section">
+                    <div class="event-section-header">
+                        <div class="event-section-title-wrap">
+                            <span class="event-section-icon">⚙️</span>
+                            <div>
+                                <h3 class="event-section-title">Checkout &amp; Marketing Options</h3>
+                                <p class="event-section-subtitle">Toggle the features you want enabled for this event.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fee Settings -->
+                    <div class="setting-tile">
+                        <label class="setting-tile-label" for="pass-fee">
+                            <div class="setting-tile-checkbox-wrap">
+                                <input type="checkbox" id="pass-fee" name="pass_fee" value="1" <?= !empty($event->pass_fee) ? 'checked' : '' ?> class="setting-tile-checkbox">
+                            </div>
+                            <div class="setting-tile-content">
+                                <div class="setting-tile-title">
+                                    <span>💸</span> Pass <?= e($platformFee) ?>% Platform Fee to Attendees
+                                    <span class="setting-badge-recommended">Recommended</span>
+                                </div>
+                                <div class="setting-tile-desc">
+                                    <strong>ON:</strong> Attendees pay the <?= e($platformFee) ?>% ticketing fee at checkout.<br>
+                                    <strong>OFF:</strong> You absorb the fee from your ticket payout so attendees see flat prices.
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Dedicated Flyer Page -->
+                    <div class="setting-tile setting-tile--flyer">
+                        <input type="hidden" name="flyer_page_enabled" value="0">
+                        <label class="setting-tile-label" for="flyer-page-enabled">
+                            <div class="setting-tile-checkbox-wrap">
+                                <input type="checkbox" id="flyer-page-enabled" name="flyer_page_enabled" value="1" <?= !empty(old('flyer_page_enabled', $event->flyer_page_enabled ?? 0)) ? 'checked' : '' ?> class="setting-tile-checkbox">
+                            </div>
+                            <div class="setting-tile-content">
+                                <div class="setting-tile-title" style="color: #6366f1;">
+                                    <span>🎨</span> Dedicated Visual Flyer Landing Page (<code><?= e(event_flyer_url($event)) ?></code>)
+                                    <span class="setting-badge-promo">Social Ready</span>
+                                </div>
+                                <div class="setting-tile-desc">
+                                    Provides an immersive artwork-background ticket booth with a short link — ideal for Instagram bios, TikTok, and WhatsApp broadcasts.
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Partial Payment (Layaway Plan) Setting -->
+                    <div class="setting-tile">
+                        <input type="hidden" name="allow_partial_payment" value="0">
+                        <label class="setting-tile-label" for="allow-partial-payment">
+                            <div class="setting-tile-checkbox-wrap">
+                                <input type="checkbox" id="allow-partial-payment" name="allow_partial_payment" value="1" <?= !empty(old('allow_partial_payment', $event->allow_partial_payment ?? 0)) ? 'checked' : '' ?> class="setting-tile-checkbox" onchange="document.getElementById('partial-payment-options').style.display = this.checked ? 'block' : 'none'">
+                            </div>
+                            <div class="setting-tile-content">
+                                <div class="setting-tile-title">
+                                    <span>💳</span> Allow Partial Payment (Layaway Plan)
+                                    <span class="setting-badge-flexible">Flexible Checkout</span>
+                                </div>
+                                <div class="setting-tile-desc">
+                                    Let attendees reserve tickets with an upfront deposit and pay the remaining balance in installments before the event.
+                                </div>
+                            </div>
+                        </label>
+                        <div id="partial-payment-options" style="display:<?= !empty(old('allow_partial_payment', $event->allow_partial_payment ?? 0)) ? 'block' : 'none' ?>; margin-top:1rem; padding-top:1rem; border-top:1px dashed rgba(var(--muted),0.2);">
+                            <label class="event-label" for="partial-payment-min-percent" style="font-size:0.85rem;">Minimum Deposit Percentage</label>
+                            <div style="display:flex; align-items:center; gap:0.6rem; margin-top:0.35rem; flex-wrap:wrap;">
+                                <input type="number" id="partial-payment-min-percent" name="partial_payment_min_percent" class="event-input" value="<?= e(old('partial_payment_min_percent', $event->partial_payment_min_percent ?? 25)) ?>" min="10" max="90" step="5" style="width:110px;">
+                                <span style="font-size:0.85rem; color:rgb(var(--muted)); font-weight:600;">% of ticket total (default 25%)</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Fee Settings -->
-                <div class="setting-tile">
-                    <label class="setting-tile-label" for="pass-fee">
-                        <div class="setting-tile-checkbox-wrap">
-                            <input type="checkbox" id="pass-fee" name="pass_fee" value="1" <?= !empty($event->pass_fee) ? 'checked' : '' ?> class="setting-tile-checkbox">
-                        </div>
-                        <div class="setting-tile-content">
-                            <div class="setting-tile-title">
-                                <span>💸</span> Pass <?= e(get_setting('platform_fee', 5)) ?>% Platform Fee to Attendees
-                                <span class="setting-badge-recommended">Recommended</span>
+                <!-- Quick Summary Review Card -->
+                <div class="wizard-review-card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+                        <h3 style="margin:0; font-size:1.05rem; font-weight:800; color:rgb(var(--text));">📋 Quick Event Summary</h3>
+                        <span style="font-size:0.8rem; color:rgb(var(--muted));">Review your updated details</span>
+                    </div>
+                    <div class="wizard-review-grid">
+                        <div class="wizard-review-item">
+                            <div>
+                                <span class="wizard-review-label">Event Title</span>
+                                <span id="review-event-title" class="wizard-review-value"><?= e($event->name) ?></span>
                             </div>
-                            <div class="setting-tile-desc">
-                                <strong>Checked:</strong> Attendees pay the <?= e(get_setting('platform_fee', 5)) ?>% ticketing fee on checkout.<br>
-                                <strong>Unchecked:</strong> You absorb the fee, which is deducted before payout on ticket sales.
-                            </div>
+                            <button type="button" class="wizard-review-edit-btn" data-wizard-jump="1">Edit</button>
                         </div>
-                    </label>
-                </div>
-
-                <!-- Dedicated Flyer Page -->
-                <div class="setting-tile setting-tile--flyer">
-                    <input type="hidden" name="flyer_page_enabled" value="0">
-                    <label class="setting-tile-label" for="flyer-page-enabled">
-                        <div class="setting-tile-checkbox-wrap">
-                            <input type="checkbox" id="flyer-page-enabled" name="flyer_page_enabled" value="1" <?= !empty(old('flyer_page_enabled', $event->flyer_page_enabled ?? 0)) ? 'checked' : '' ?> class="setting-tile-checkbox">
-                        </div>
-                        <div class="setting-tile-content">
-                            <div class="setting-tile-title" style="color: #6366f1;">
-                                <span>🎨</span> Dedicated Visual Flyer Landing Page Enabled (<code><?= e(event_flyer_url($event)) ?></code>)
-                                <span class="setting-badge-promo">Social Ready</span>
+                        <div class="wizard-review-item">
+                            <div>
+                                <span class="wizard-review-label">Category</span>
+                                <span id="review-event-category" class="wizard-review-value"><?= e($event->category ?? 'Concerts') ?></span>
                             </div>
-                            <div class="setting-tile-desc">
-                                Provides an immersive artwork-background ticket booth with a short link. Perfect for linking directly in Instagram bio, TikTok, and WhatsApp broadcasts.
-                            </div>
+                            <button type="button" class="wizard-review-edit-btn" data-wizard-jump="1">Edit</button>
                         </div>
-                    </label>
-                </div>
-
-                <!-- Partial Payment (Layaway Plan) Setting -->
-                <div class="setting-tile">
-                    <input type="hidden" name="allow_partial_payment" value="0">
-                    <label class="setting-tile-label" for="allow-partial-payment">
-                        <div class="setting-tile-checkbox-wrap">
-                            <input type="checkbox" id="allow-partial-payment" name="allow_partial_payment" value="1" <?= !empty(old('allow_partial_payment', $event->allow_partial_payment ?? 0)) ? 'checked' : '' ?> class="setting-tile-checkbox" onchange="document.getElementById('partial-payment-options').style.display = this.checked ? 'block' : 'none'">
-                        </div>
-                        <div class="setting-tile-content">
-                            <div class="setting-tile-title">
-                                <span>💳</span> Allow Partial Payment (Layaway Plan)
-                                <span class="setting-badge-flexible">Flexible Checkout</span>
+                        <div class="wizard-review-item">
+                            <div>
+                                <span class="wizard-review-label">Date &amp; Time</span>
+                                <span id="review-event-datetime" class="wizard-review-value">—</span>
                             </div>
-                            <div class="setting-tile-desc">
-                                Let attendees reserve tickets with an initial deposit and pay the remaining balance bit-by-bit before the event starts.
-                            </div>
+                            <button type="button" class="wizard-review-edit-btn" data-wizard-jump="2">Edit</button>
                         </div>
-                    </label>
-                    <div id="partial-payment-options" style="display:<?= !empty(old('allow_partial_payment', $event->allow_partial_payment ?? 0)) ? 'block' : 'none' ?>; margin-top:1rem; padding-top:1rem; border-top:1px dashed rgba(var(--muted),0.2);">
-                        <label class="event-label" style="font-size:0.85rem; font-weight:700;">Minimum Deposit Percentage</label>
-                        <div style="display:flex; align-items:center; gap:0.6rem; margin-top:0.35rem;">
-                            <input type="number" name="partial_payment_min_percent" class="event-input" value="<?= e(old('partial_payment_min_percent', $event->partial_payment_min_percent ?? 25)) ?>" min="10" max="90" step="5" style="width:110px;">
-                            <span style="font-size:0.85rem; color:rgb(var(--muted)); font-weight:600;">% of ticket total (default 25%)</span>
+                        <div class="wizard-review-item">
+                            <div>
+                                <span class="wizard-review-label">Venue &amp; City</span>
+                                <span id="review-event-location" class="wizard-review-value">—</span>
+                            </div>
+                            <button type="button" class="wizard-review-edit-btn" data-wizard-jump="2">Edit</button>
+                        </div>
+                        <div class="wizard-review-item">
+                            <div>
+                                <span class="wizard-review-label">Custom URL</span>
+                                <span id="review-event-url" class="wizard-review-value">—</span>
+                            </div>
+                            <button type="button" class="wizard-review-edit-btn" data-wizard-jump="1">Edit</button>
+                        </div>
+                        <div class="wizard-review-item">
+                            <div>
+                                <span class="wizard-review-label">On-Site Staffing</span>
+                                <span id="review-event-staffing" class="wizard-review-value">—</span>
+                            </div>
+                            <button type="button" class="wizard-review-edit-btn" data-wizard-jump="3">Edit</button>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Submit Row -->
-            <div class="form-submit-row">
-                <button type="submit" class="form-publish-btn">
-                    <span>💾</span> Save Changes
-                </button>
-                <button type="submit" name="save_and_tickets" value="1" class="form-publish-btn" style="background:#6366f1; border-color:#6366f1;">
-                    <span>✨</span> Save &amp; Edit Tickets Studio ➔
-                </button>
-                <a href="{{ route('host/event/management/' . $event->id) }}" class="form-cancel-btn">
-                    Cancel
-                </a>
-            </div>
+                <div class="wizard-nav-bar">
+                    <button type="button" class="wizard-btn-secondary" data-wizard-prev enterkeyhint="previous">
+                        <span>←</span>
+                        <span>Back</span>
+                    </button>
+                    <div class="wizard-submit-group">
+                        <a href="{{ route('host/event/management/' . $event->id) }}" class="form-cancel-btn">Cancel</a>
+                        <button type="submit" class="form-publish-btn" enterkeyhint="done">
+                            <span>💾</span> Save Changes
+                        </button>
+                        <button type="submit" name="save_and_tickets" value="1" class="form-publish-btn wizard-btn-studio">
+                            <span>✨</span> Save &amp; Edit Tickets Studio ➔
+                        </button>
+                    </div>
+                </div>
+            </section>
         </form>
     </div>
 </div>

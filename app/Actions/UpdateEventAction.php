@@ -60,10 +60,14 @@ class UpdateEventAction
 
         // Recurrence parameters & conversion check
         $wasRecurring = !empty($event->is_recurring) && !empty($event->recurrence_group_id);
+        $recurrenceUpdateScope = $data['recurrence_update_scope'] ?? 'this_only';
         $convertRecurring = !$wasRecurring && !empty($data['is_recurring']);
+        $detachSingle = $wasRecurring && $recurrenceUpdateScope === 'detach_single';
+        $convertToSingle = $wasRecurring && $recurrenceUpdateScope === 'convert_to_single';
 
         $occurrences = [];
-        $recurrenceGroupId = $event->recurrence_group_id ?? null;
+        $originalGroupId = $event->recurrence_group_id ?? null;
+        $recurrenceGroupId = $originalGroupId;
         $totalOccurrences = $event->recurrence_count ?? null;
         $recurrenceType = $event->recurrence_type ?? 'none';
         $recurrenceInterval = $event->recurrence_interval ?? 1;
@@ -71,7 +75,31 @@ class UpdateEventAction
         $isRecurring = $event->is_recurring ?? 0;
         $recurrenceSequence = $event->recurrence_sequence ?? 1;
 
-        if ($convertRecurring) {
+        if ($detachSingle || $convertToSingle) {
+            if ($convertToSingle && !empty($originalGroupId)) {
+                $paidSiblingsStmt = $db->prepare("
+                    SELECT COUNT(*) FROM tickets t
+                    INNER JOIN events e ON t.event_id = e.id
+                    WHERE e.recurrence_group_id = :gid AND e.id != :id AND t.status IN ('Paid', 'Comped')
+                ");
+                $paidSiblingsStmt->execute([
+                    'gid' => $originalGroupId,
+                    'id' => $event->id
+                ]);
+                if ((int)$paidSiblingsStmt->fetchColumn() > 0) {
+                    $event->addError('recurrence_update_scope', 'Cannot convert the entire series to a single event because ticket payments already exist on other dates. Choose "Detach this occurrence only" instead.');
+                    return false;
+                }
+            }
+
+            $isRecurring = 0;
+            $recurrenceType = 'none';
+            $recurrenceInterval = 1;
+            $recurrenceEndDate = null;
+            $totalOccurrences = null;
+            $recurrenceGroupId = null;
+            $recurrenceSequence = null;
+        } elseif ($convertRecurring) {
             $recType = in_array($data['recurrence_type'] ?? '', ['daily', 'weekly', 'biweekly', 'monthly']) 
                 ? $data['recurrence_type'] 
                 : 'weekly';
@@ -264,9 +292,29 @@ class UpdateEventAction
                 return false;
             }
 
+            // If converting the entire series back to a single normal event, delete sibling occurrences
+            if ($convertToSingle && !empty($originalGroupId)) {
+                $sibStmt = $db->prepare("SELECT id FROM events WHERE recurrence_group_id = :gid AND id != :current_id");
+                $sibStmt->execute([
+                    'gid' => $originalGroupId,
+                    'current_id' => $event->id
+                ]);
+                $siblingIds = $sibStmt->fetchAll(\PDO::FETCH_COLUMN) ?: [];
+                foreach ($siblingIds as $sibId) {
+                    $db->prepare("DELETE FROM ticket_types WHERE event_id = :event_id")->execute(['event_id' => $sibId]);
+                    $db->prepare("DELETE FROM tickets WHERE event_id = :event_id")->execute(['event_id' => $sibId]);
+                    $db->prepare("DELETE FROM event_staff_assignments WHERE event_id = :event_id")->execute(['event_id' => $sibId]);
+                    $db->prepare("DELETE FROM promo_codes WHERE event_id = :event_id")->execute(['event_id' => $sibId]);
+                    $db->prepare("DELETE FROM event_reviews WHERE event_id = :event_id")->execute(['event_id' => $sibId]);
+                    $db->prepare("DELETE FROM event_guests WHERE event_id = :event_id")->execute(['event_id' => $sibId]);
+                    $db->prepare("DELETE FROM event_referrals WHERE event_id = :event_id")->execute(['event_id' => $sibId]);
+                    $db->prepare("DELETE FROM payouts WHERE event_id = :event_id AND status = 'pending'")->execute(['event_id' => $sibId]);
+                    $db->prepare("DELETE FROM events WHERE id = :id")->execute(['id' => $sibId]);
+                }
+            }
+
             // Propagate changes to future occurrences if requested
-            $recurrenceUpdateScope = $data['recurrence_update_scope'] ?? 'this_only';
-            if ($wasRecurring && $recurrenceUpdateScope === 'all_future' && !empty($event->recurrence_group_id)) {
+            if ($wasRecurring && $recurrenceUpdateScope === 'all_future' && !empty($originalGroupId)) {
                 $futureStmt = $db->prepare("
                     UPDATE events 
                     SET name = :name, 
