@@ -29,6 +29,13 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
    and Mobile Single-Column Cards (<= 600px). Light & Dark mode native.
    ═══════════════════════════════════════════════════════════════════════ */
 
+main.container:has(.au-page) {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: clamp(16px, 2.2vw, 32px) clamp(16px, 2.8vw, 40px) 3.5rem !important;
+    box-sizing: border-box;
+}
+
 .au-page {
     display: flex;
     flex-direction: column;
@@ -405,8 +412,18 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     line-height: 1.25;
+    min-width: 0;
+}
+
+.au-truncate-name {
+    display: inline-block;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
 }
 
 .au-you-tag {
@@ -436,7 +453,23 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
 .au-email-addr {
     font-weight: 600;
     color: rgb(var(--text));
-    word-break: break-word;
+    display: block;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.au-cards-list .au-truncate-name,
+.au-cards-list .au-email-addr {
+    max-width: 100%;
+}
+
+.au-modal-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
 }
 
 .au-verify-tag {
@@ -745,7 +778,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
     font-weight: 700;
 }
 
-/* ─── Modals ───────────────────────────────────────────────────────────── */
+/* ─── Modals & Native User Detail Dialog ──────────────────────────────── */
 .modal-card {
     width: 100%;
     max-width: min(92vw, 520px);
@@ -756,6 +789,155 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
     padding: 1.5rem;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
     box-sizing: border-box;
+}
+
+dialog.au-dialog {
+    border: 1px solid rgba(var(--muted), 0.22);
+    border-radius: 22px;
+    background: rgb(var(--card));
+    color: rgb(var(--text));
+    padding: 0;
+    width: min(95vw, 840px);
+    max-width: 95vw;
+    max-height: min(90dvh, 840px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+    box-sizing: border-box;
+    margin: auto;
+}
+
+dialog.au-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.au-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+dialog.au-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.au-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 1.25rem 1.5rem 1rem;
+    border-bottom: 1px solid rgba(var(--muted), 0.15);
+    flex-shrink: 0;
+}
+
+.au-dialog-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.au-dialog-close-x {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(var(--muted), 0.2);
+    background: rgba(var(--muted), 0.08);
+    color: rgb(var(--text));
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.au-dialog-close-x:hover {
+    background: rgba(var(--muted), 0.16);
+}
+
+.au-modal-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 1.5rem 0;
+    border-bottom: 1px solid rgba(var(--muted), 0.14);
+    background: rgba(var(--muted), 0.03);
+    flex-shrink: 0;
+    overflow-x: auto;
+}
+
+.au-modal-tab {
+    min-height: 42px;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: rgb(var(--muted));
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.au-modal-tab[aria-selected="true"] {
+    color: rgb(var(--brand));
+    border-bottom-color: rgb(var(--brand));
+}
+
+.au-dialog-body {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    padding: 1.35rem 1.5rem;
+}
+
+.au-dialog-footer {
+    padding: 0.9rem 1.5rem;
+    border-top: 1px solid rgba(var(--muted), 0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    background: rgba(var(--muted), 0.03);
+}
+
+@media (max-width: 600px) {
+    dialog.au-dialog {
+        width: 96vw;
+        max-width: 96vw;
+        max-height: 92dvh;
+        border-radius: 18px;
+    }
+    .au-dialog-header,
+    .au-dialog-body,
+    .au-dialog-footer {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .au-modal-tabs {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .au-dialog-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .au-dialog-footer .admin-action-btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
 }
 
 /* ─── Responsive Breakpoints ───────────────────────────────────────────── */
@@ -1006,9 +1188,9 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
                         <td>
                             <div class="au-user-cell">
                                 <span class="au-avatar" style="--avatar-hue:<?= $hue ?>"><?= e($initials) ?></span>
-                                <div>
-                                    <span class="au-user-name">
-                                        <?= e($user['name']) ?>
+                                <div style="min-width:0;">
+                                    <span class="au-user-name" title="<?= e($user['name']) ?>">
+                                        <span class="au-truncate-name"><?= e($user['name']) ?></span>
                                         <?php if ($isSelf): ?><span class="au-you-tag">You</span><?php endif; ?>
                                     </span>
                                     <span class="au-user-id">#<?= (int)$user['id'] ?></span>
@@ -1017,7 +1199,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
                         </td>
                         <td class="au-email-cell" style="font-size:0.86rem;">
                             <div class="au-email-stack">
-                                <span class="au-email-addr"><?= e($user['email']) ?></span>
+                                <span class="au-email-addr" title="<?= e($user['email']) ?>"><?= e($user['email']) ?></span>
                                 <?php if ($isUnverifiedHost): ?>
                                     <span class="au-verify-tag au-verify-tag--warn">⚠️ Unverified Host</span>
                                 <?php elseif ($isEmailVerified): ?>
@@ -1042,7 +1224,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
                         </td>
                         <td style="text-align: right;">
                             <div class="admin-actions" style="justify-content: flex-end;">
-                                <button type="button" class="au-view-btn" data-user-id="<?= $user['id'] ?>" data-detail-url="<?= route('admin/users/detail', ['id' => $user['id']]) ?>" title="View user profile">
+                                <button type="button" class="au-view-btn" data-user-id="<?= $user['id'] ?>" data-user-name="<?= e($user['name']) ?>" data-user-email="<?= e($user['email']) ?>" data-can-purge="<?= !empty($canPurge) ? '1' : '0' ?>" data-detail-url="<?= route('admin/users/detail', ['id' => $user['id']]) ?>" data-dossier-url="<?= route('admin/users/dossier', ['id' => $user['id']]) ?>" data-export-url="<?= route('admin/users/export-data', ['id' => $user['id']]) ?>" title="View user profile, data dossier, JSON export & delete">
                                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5">
                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                                         <circle cx="12" cy="12" r="3" />
@@ -1073,17 +1255,6 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
                                             <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
                                         </svg>
                                         Suspend
-                                    </button>
-                                <?php endif; ?>
-                                <button type="button" class="au-dossier-btn" data-user-id="<?= $user['id'] ?>" data-user-name="<?= e($user['name']) ?>" data-dossier-url="<?= route('admin/users/dossier', ['id' => $user['id']]) ?>" data-export-url="<?= route('admin/users/export-data', ['id' => $user['id']]) ?>" title="View Full Data Dossier (NDPA 2023)">
-                                    🗂️ Data
-                                </button>
-                                <a href="<?= route('admin/users/export-data', ['id' => $user['id']]) ?>" class="au-export-btn" title="Download NDPA Data Export (JSON)" download>
-                                    📥
-                                </a>
-                                <?php if (!empty($canPurge)): ?>
-                                    <button type="button" class="au-purge-btn" data-user-id="<?= $user['id'] ?>" data-user-name="<?= e($user['name']) ?>" data-user-email="<?= e($user['email']) ?>" title="Permanently Delete All User Records (NDPA Erasure)">
-                                        🗑️
                                     </button>
                                 <?php endif; ?>
                             </div>
@@ -1130,14 +1301,14 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
             ?>
             <article class="au-user-card <?= $isUnverifiedHost ? 'au-user-card--flagged' : '' ?>">
                 <div class="au-card-top">
-                    <div class="au-user-cell">
+                    <div class="au-user-cell" style="flex:1; min-width:0;">
                         <span class="au-avatar" style="--avatar-hue:<?= $hue ?>"><?= e($initials) ?></span>
-                        <div style="min-width:0;">
-                            <span class="au-user-name">
-                                <?= e($user['name']) ?>
+                        <div style="min-width:0; flex:1; overflow:hidden;">
+                            <span class="au-user-name" title="<?= e($user['name']) ?>">
+                                <span class="au-truncate-name"><?= e($user['name']) ?></span>
                                 <?php if ($isSelf): ?><span class="au-you-tag">You</span><?php endif; ?>
                             </span>
-                            <span class="au-email-addr" style="font-size:0.78rem; color:rgb(var(--muted));"><?= e($user['email']) ?></span>
+                            <span class="au-email-addr" style="font-size:0.78rem; color:rgb(var(--muted));" title="<?= e($user['email']) ?>"><?= e($user['email']) ?></span>
                         </div>
                     </div>
                     <div class="au-card-badges">
@@ -1158,7 +1329,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
                 </div>
 
                 <div class="au-card-actions">
-                    <button type="button" class="au-view-btn" data-user-id="<?= $user['id'] ?>" data-detail-url="<?= route('admin/users/detail', ['id' => $user['id']]) ?>">👁️ View</button>
+                    <button type="button" class="au-view-btn" data-user-id="<?= $user['id'] ?>" data-user-name="<?= e($user['name']) ?>" data-user-email="<?= e($user['email']) ?>" data-can-purge="<?= !empty($canPurge) ? '1' : '0' ?>" data-detail-url="<?= route('admin/users/detail', ['id' => $user['id']]) ?>" data-dossier-url="<?= route('admin/users/dossier', ['id' => $user['id']]) ?>" data-export-url="<?= route('admin/users/export-data', ['id' => $user['id']]) ?>">👁️ View</button>
                     <?php if ($isSelf): ?>
                         <span class="au-btn-disabled">Self</span>
                     <?php elseif (!$canModify): ?>
@@ -1172,20 +1343,6 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
                     <?php if ($isUnverifiedHost && $canModify): ?>
                         <button type="button" class="au-verify-btn" style="grid-column: 1 / -1;" data-user-id="<?= $user['id'] ?>" data-user-name="<?= e($user['name']) ?>">✓ Manually Verify Host</button>
                     <?php endif; ?>
-
-                    <div class="au-card-ndpa">
-                        <button type="button" class="au-dossier-btn" data-user-id="<?= $user['id'] ?>" data-user-name="<?= e($user['name']) ?>" data-dossier-url="<?= route('admin/users/dossier', ['id' => $user['id']]) ?>" data-export-url="<?= route('admin/users/export-data', ['id' => $user['id']]) ?>">
-                            🗂️ Dossier
-                        </button>
-                        <a href="<?= route('admin/users/export-data', ['id' => $user['id']]) ?>" class="au-export-btn" download>
-                            📥 Export
-                        </a>
-                        <?php if (!empty($canPurge)): ?>
-                            <button type="button" class="au-purge-btn" data-user-id="<?= $user['id'] ?>" data-user-name="<?= e($user['name']) ?>" data-user-email="<?= e($user['email']) ?>">
-                                🗑️ Purge
-                            </button>
-                        <?php endif; ?>
-                    </div>
                 </div>
             </article>
             <?php endforeach; ?>
@@ -1257,7 +1414,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="suspend" />
             <input type="hidden" name="user_id" id="suspend-user-id" value="" />
-            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap;">
                 <button type="button" class="admin-action-btn" id="suspend-cancel-btn" style="padding: 0.55rem 1.15rem; border-radius: 11px;">Cancel</button>
                 <button type="submit" class="admin-action-btn danger" style="padding: 0.55rem 1.15rem; border-radius: 11px; font-weight: 800;">Yes, Suspend</button>
             </div>
@@ -1276,7 +1433,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="reactivate" />
             <input type="hidden" name="user_id" id="reactivate-user-id" value="" />
-            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap;">
                 <button type="button" class="admin-action-btn" id="reactivate-cancel-btn" style="padding: 0.55rem 1.15rem; border-radius: 11px;">Cancel</button>
                 <button type="submit" class="admin-action-btn primary" style="padding: 0.55rem 1.15rem; border-radius: 11px; font-weight: 800;">Yes, Reactivate</button>
             </div>
@@ -1295,7 +1452,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="verify_email" />
             <input type="hidden" name="user_id" id="verify-user-id" value="" />
-            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap;">
                 <button type="button" class="admin-action-btn" id="verify-cancel-btn" style="padding: 0.55rem 1.15rem; border-radius: 11px;">Cancel</button>
                 <button type="submit" class="admin-action-btn primary" style="background:#f59e0b; border-color:#f59e0b; padding: 0.55rem 1.15rem; border-radius: 11px; font-weight: 800;">Yes, Verify Email</button>
             </div>
@@ -1314,7 +1471,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="resend_verification" />
             <input type="hidden" name="user_id" id="resend-user-id" value="" />
-            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap;">
                 <button type="button" class="admin-action-btn" id="resend-cancel-btn" style="padding: 0.55rem 1.15rem; border-radius: 11px;">Cancel</button>
                 <button type="submit" class="admin-action-btn primary" style="padding: 0.55rem 1.15rem; border-radius: 11px; font-weight: 800;">Yes, Resend</button>
             </div>
@@ -1363,7 +1520,7 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
                 </label>
             </div>
 
-            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+            <div class="modal-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap;">
                 <button type="button" class="admin-action-btn" id="purge-cancel-btn" style="padding: 0.55rem 1.15rem; border-radius: 11px;">Cancel</button>
                 <button type="submit" id="purge-submit-btn" class="admin-action-btn danger" disabled style="padding: 0.55rem 1.35rem; border-radius: 11px; font-weight: 800; opacity:0.5; cursor:not-allowed;">Permanently Delete Records</button>
             </div>
@@ -1371,58 +1528,37 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
     </div>
 </div>
 
-<!-- Full Compliance Data Dossier Modal (NDPA 2023) -->
-<div class="modal-overlay hidden" id="dossier-modal" role="dialog" aria-modal="true" aria-labelledby="dossier-modal-title">
-    <div class="modal-card" style="max-width: min(94vw, 920px); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; padding: 1.75rem;">
-        <!-- Header -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(var(--muted),0.15); padding-bottom:0.85rem; flex-shrink:0;">
-            <div>
-                <span style="font-size:0.75rem; color:rgb(var(--brand)); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">NDPA 2023 &bull; Data Subject Access Request (DSAR)</span>
-                <h3 id="dossier-modal-title" style="margin:0.2rem 0 0; font-size:1.35rem;">Complete User Data Dossier</h3>
-            </div>
-            <div style="display:flex; align-items:center; gap:0.75rem;">
-                <a id="dossier-download-link" href="#" class="au-export-btn" download style="padding:0.45rem 0.85rem; font-size:0.82rem;">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    Download JSON
-                </a>
-                <button type="button" id="dossier-close-x-btn" style="background:none; border:none; font-size:1.6rem; line-height:1; cursor:pointer; color:rgb(var(--muted)); padding:0 0.4rem;">&times;</button>
-            </div>
+<!-- Unified User Profile, Data Dossier & JSON Export Dialog -->
+<dialog id="view-modal" class="au-dialog" closedby="any" aria-labelledby="view-modal-title">
+    <!-- Header -->
+    <div class="au-dialog-header">
+        <div style="min-width:0; flex:1;">
+            <span style="font-size:0.72rem; color:rgb(var(--brand)); font-weight:800; text-transform:uppercase; letter-spacing:0.05em; display:block;">Admin User Inspector &bull; NDPA 2023</span>
+            <h1 id="view-modal-title" class="au-modal-truncate" style="margin:0.15rem 0 0; font-size:1.25rem; font-weight:900; color:rgb(var(--text));">User Profile Detail</h1>
         </div>
-
-        <!-- Scrollable Body -->
-        <div style="overflow-y:auto; flex-grow:1; padding-right:0.5rem;" id="dossier-scroll-area">
-            <div id="dossier-modal-loading" style="text-align:center; padding:3rem 0;">
-                <svg class="animate-spin" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" style="margin:0 auto 1rem; color:rgb(var(--brand));">
-                    <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
-                    <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                <p style="margin:0; color:rgb(var(--muted)); font-size:0.95rem;">Compiling comprehensive data dossier from all database tables...</p>
-            </div>
-
-            <div id="dossier-modal-content" class="hidden" style="display:flex; flex-direction:column; gap:1.25rem;">
-                <!-- Dynamically populated via JS -->
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="modal-actions" style="margin-top:1rem; border-top:1px solid rgba(var(--muted), 0.15); padding-top:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
-            <span style="font-size:0.78rem; color:rgb(var(--muted));">Legal Standard: NDPA 2023 § 24–36 &bull; Data Subject Portability &amp; Access</span>
-            <button type="button" class="admin-action-btn primary" id="dossier-close-btn" style="padding: 0.55rem 1.35rem; border-radius: 11px; font-weight: 800;">Close</button>
+        <div class="au-dialog-header-actions">
+            <a id="dossier-download-link" href="#" class="au-export-btn" download style="padding:0.45rem 0.9rem; font-size:0.82rem; min-height:38px; text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download JSON
+            </a>
+            <button type="button" id="view-close-x-btn" class="au-dialog-close-x" aria-label="Close user detail dialog">&times;</button>
         </div>
     </div>
-</div>
 
-<!-- Profile Detail View Modal -->
-<div class="modal-overlay hidden" id="view-modal" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
-    <div class="modal-card" style="max-width: min(92vw, 720px); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; padding: 1.75rem;">
-        <!-- Header (Fixed) -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; border-bottom:1px solid rgba(var(--muted),0.15); padding-bottom:0.85rem; flex-shrink:0;">
-            <h3 id="view-modal-title" style="margin:0; font-size:1.3rem;">User Profile Detail</h3>
-            <button type="button" id="view-close-x-btn" style="background:none; border:none; font-size:1.6rem; line-height:1; cursor:pointer; color:rgb(var(--muted)); padding:0 0.4rem; transition:color 0.2s ease;">&times;</button>
-        </div>
-        
-        <!-- Scrollable content area -->
-        <div style="overflow-y:auto; flex-grow:1; padding-right:0.5rem;">
+    <!-- Modal Tabs -->
+    <div class="au-modal-tabs" role="tablist" aria-label="User detail sections">
+        <button type="button" class="au-modal-tab" id="view-tab-btn-profile" data-modal-tab="profile" role="tab" aria-selected="true" aria-controls="view-tab-profile">
+            <span>👤</span> Profile &amp; Metrics
+        </button>
+        <button type="button" class="au-modal-tab" id="view-tab-btn-dossier" data-modal-tab="dossier" role="tab" aria-selected="false" aria-controls="view-tab-dossier">
+            <span>🗂️</span> Full Data Dossier (NDPA)
+        </button>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="au-dialog-body">
+        <!-- Tab 1: Profile & Metrics -->
+        <div id="view-tab-profile" role="tabpanel" aria-labelledby="view-tab-btn-profile">
             <div id="view-modal-loading" style="text-align:center; padding:3rem 0;">
                 <svg class="animate-spin" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" style="margin:0 auto 1rem; color:rgb(var(--brand));">
                     <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
@@ -1434,13 +1570,13 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
             <div id="view-modal-content" class="hidden">
                 <!-- Basic Details -->
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:1.25rem; margin-bottom:1.5rem;">
-                    <div>
+                    <div style="min-width:0;">
                         <label style="font-size:0.75rem; color:rgb(var(--muted)); text-transform:uppercase; font-weight:700; letter-spacing:0.03em;">Full Name</label>
-                        <p id="vd-name" style="margin:0.25rem 0 0; font-weight:800; font-size:1.05rem; color:rgb(var(--text));"></p>
+                        <p id="vd-name" class="au-modal-truncate" style="margin:0.25rem 0 0; font-weight:800; font-size:1.05rem; color:rgb(var(--text));"></p>
                     </div>
-                    <div>
+                    <div style="min-width:0;">
                         <label style="font-size:0.75rem; color:rgb(var(--muted)); text-transform:uppercase; font-weight:700; letter-spacing:0.03em;">Email Address</label>
-                        <p id="vd-email" style="margin:0.25rem 0 0; font-weight:600; color:rgb(var(--text));"></p>
+                        <p id="vd-email" class="au-modal-truncate" style="margin:0.25rem 0 0; font-weight:600; color:rgb(var(--text));"></p>
                     </div>
                     <div>
                         <label style="font-size:0.75rem; color:rgb(var(--muted)); text-transform:uppercase; font-weight:700; letter-spacing:0.03em;">Phone Number</label>
@@ -1597,22 +1733,66 @@ Admin Users - Manage Your <?= e($siteName) ?> Users
             </div>
         </div>
 
-        <!-- Footer (Fixed) -->
-        <div class="modal-actions" style="margin-top:1.25rem; border-top:1px solid rgba(var(--muted), 0.15); padding-top:0.85rem; display:flex; justify-content:flex-end; flex-shrink:0;">
+        <!-- Tab 2: Full Data Dossier (NDPA 2023) -->
+        <div id="view-tab-dossier" role="tabpanel" aria-labelledby="view-tab-btn-dossier" hidden>
+            <div id="dossier-modal-loading" style="text-align:center; padding:3rem 0;">
+                <svg class="animate-spin" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" style="margin:0 auto 1rem; color:rgb(var(--brand));">
+                    <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
+                    <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                <p style="margin:0; color:rgb(var(--muted)); font-size:0.95rem;">Compiling comprehensive data dossier from all database tables...</p>
+            </div>
+            <div id="dossier-modal-content" class="hidden" style="display:flex; flex-direction:column; gap:1.15rem;">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="au-dialog-footer">
+        <span style="font-size:0.78rem; color:rgb(var(--muted));">NDPA 2023 § 24–36 &bull; Data Subject Portability &amp; Access</span>
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+            <button type="button" id="view-modal-purge-btn" class="au-purge-btn hidden" style="padding:0.55rem 1.05rem; min-height:40px; border-radius:11px; font-size:0.84rem; font-weight:700;">
+                🗑️ Delete User
+            </button>
             <button type="button" class="admin-action-btn primary" id="view-close-btn" style="padding: 0.55rem 1.35rem; border-radius: 11px; font-weight: 800;">Close</button>
         </div>
     </div>
-</div>
+</dialog>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     function openModal(id) {
         const el = document.getElementById(id);
-        if (el) el.classList.remove('hidden');
+        if (!el) return;
+        if (el.tagName === 'DIALOG') {
+            el.classList.remove('hidden');
+            if (!el.open) el.showModal();
+        } else {
+            el.classList.remove('hidden');
+        }
     }
     function closeModal(id) {
         const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
+        if (!el) return;
+        if (el.tagName === 'DIALOG') {
+            if (el.open) el.close();
+        } else {
+            el.classList.add('hidden');
+        }
+    }
+
+    // Fallback light-dismiss for browsers without <dialog closedby="any">
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+            const r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.querySelectorAll('dialog[closedby="any"]').forEach(dialog => {
+            let pressedOutside = false;
+            dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+            dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+        });
     }
 
     // Modal close triggers
@@ -1620,6 +1800,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const btn = document.getElementById(btnId);
         if (btn) {
             btn.addEventListener('click', function() {
+                const dlg = this.closest('dialog');
+                if (dlg) { dlg.close(); return; }
                 const modal = this.closest('.modal-overlay');
                 if (modal) modal.classList.add('hidden');
             });
@@ -1674,12 +1856,67 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // View Profile Modal (AJAX detail fetch)
+    // View Profile & Data Dossier Modal (AJAX detail fetch + lazy dossier tab)
+    let activeDossierUrl = '';
+    let loadedDossierUrl = '';
+
+    function switchViewModalTab(tabName) {
+        const profileTab = document.getElementById('view-tab-profile');
+        const dossierTab = document.getElementById('view-tab-dossier');
+        const btnProfile = document.getElementById('view-tab-btn-profile');
+        const btnDossier = document.getElementById('view-tab-btn-dossier');
+
+        const isDossier = tabName === 'dossier';
+        if (profileTab) profileTab.hidden = isDossier;
+        if (dossierTab) dossierTab.hidden = !isDossier;
+        if (btnProfile) btnProfile.setAttribute('aria-selected', isDossier ? 'false' : 'true');
+        if (btnDossier) btnDossier.setAttribute('aria-selected', isDossier ? 'true' : 'false');
+
+        if (isDossier && activeDossierUrl && loadedDossierUrl !== activeDossierUrl) {
+            loadDossierIntoModal(activeDossierUrl);
+        }
+    }
+
+    document.querySelectorAll('#view-modal .au-modal-tab').forEach(tabBtn => {
+        tabBtn.addEventListener('click', function() {
+            switchViewModalTab(this.dataset.modalTab || 'profile');
+        });
+    });
+
     document.querySelectorAll('.au-view-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             const url = this.dataset.detailUrl;
+            const dossierUrl = this.dataset.dossierUrl || '';
+            const exportUrl = this.dataset.exportUrl || '#';
+            const userId = this.dataset.userId || '';
+            const userName = this.dataset.userName || 'User';
+            const userEmail = this.dataset.userEmail || '';
+            const canPurge = this.dataset.canPurge === '1';
             if (!url) return;
 
+            activeDossierUrl = dossierUrl;
+            loadedDossierUrl = '';
+            const dlLink = document.getElementById('dossier-download-link');
+            if (dlLink) dlLink.href = exportUrl;
+            const modalTitle = document.getElementById('view-modal-title');
+            if (modalTitle) {
+                modalTitle.textContent = userName;
+                modalTitle.title = userName;
+            }
+
+            const modalPurgeBtn = document.getElementById('view-modal-purge-btn');
+            if (modalPurgeBtn) {
+                if (canPurge && userId) {
+                    modalPurgeBtn.classList.remove('hidden');
+                    modalPurgeBtn.dataset.userId = userId;
+                    modalPurgeBtn.dataset.userName = userName;
+                    modalPurgeBtn.dataset.userEmail = userEmail;
+                } else {
+                    modalPurgeBtn.classList.add('hidden');
+                }
+            }
+
+            switchViewModalTab('profile');
             openModal('view-modal');
             const loading = document.getElementById('view-modal-loading');
             const content = document.getElementById('view-modal-content');
@@ -1696,8 +1933,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     const stats = data.stats || {};
 
                     // Basic details
-                    document.getElementById('vd-name').textContent = user.name || 'Unnamed';
-                    document.getElementById('vd-email').textContent = user.email || '-';
+                    const vdNameEl = document.getElementById('vd-name');
+                    vdNameEl.textContent = user.name || 'Unnamed';
+                    vdNameEl.title = user.name || '';
+                    const vdEmailEl = document.getElementById('vd-email');
+                    vdEmailEl.textContent = user.email || '-';
+                    vdEmailEl.title = user.email || '';
                     document.getElementById('vd-phone').textContent = user.phone || 'No phone recorded';
                     document.getElementById('vd-joined').textContent = user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}) : '-';
                     
@@ -1724,16 +1965,20 @@ document.addEventListener('DOMContentLoaded', function() {
                             const mVerifyBtn = verActions.querySelector('.au-modal-verify-btn');
                             const mResendBtn = verActions.querySelector('.au-modal-resend-btn');
                             if (mVerifyBtn) {
+                                mVerifyBtn.dataset.userId = user.id || '';
+                                mVerifyBtn.dataset.userName = user.name || 'this user';
                                 mVerifyBtn.onclick = function() {
-                                    document.getElementById('verify-user-id').value = user.id;
+                                    document.getElementById('verify-user-id').value = user.id || '';
                                     document.getElementById('verify-user-name').textContent = user.name || 'this user';
                                     closeModal('view-modal');
                                     openModal('verify-modal');
                                 };
                             }
                             if (mResendBtn) {
+                                mResendBtn.dataset.userId = user.id || '';
+                                mResendBtn.dataset.userName = user.name || 'this user';
                                 mResendBtn.onclick = function() {
-                                    document.getElementById('resend-user-id').value = user.id;
+                                    document.getElementById('resend-user-id').value = user.id || '';
                                     document.getElementById('resend-user-name').textContent = user.name || 'this user';
                                     closeModal('view-modal');
                                     openModal('resend-modal');
@@ -1818,12 +2063,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // NDPA 2023 & GDPR Privacy Data Management: Purge & Dossier
     // ═══════════════════════════════════════════════════════════
 
-    // Purge / Delete User Records
+    // Purge / Delete User Records (triggered from inside #view-modal or any .au-purge-btn)
     document.querySelectorAll('.au-purge-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             const uid = this.dataset.userId;
             const name = this.dataset.userName || 'this user';
             const email = this.dataset.userEmail || '';
+            if (!uid) return;
+            closeModal('view-modal');
             document.getElementById('purge-user-id').value = uid;
             document.getElementById('purge-user-name').textContent = name;
             document.getElementById('purge-user-email').textContent = email;
@@ -1855,35 +2102,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const purgeCancel = document.getElementById('purge-cancel-btn');
     if (purgeCancel) purgeCancel.addEventListener('click', () => closeModal('purge-modal'));
 
-    // Dossier Modal
-    const dossierModal = document.getElementById('dossier-modal');
-    const dossierCloseBtn = document.getElementById('dossier-close-btn');
-    const dossierCloseX = document.getElementById('dossier-close-x-btn');
-    if (dossierCloseBtn) dossierCloseBtn.addEventListener('click', () => closeModal('dossier-modal'));
-    if (dossierCloseX) dossierCloseX.addEventListener('click', () => closeModal('dossier-modal'));
+    // Dossier Tab Lazy Loader inside #view-modal
+    function loadDossierIntoModal(url) {
+        if (!url) return;
+        loadedDossierUrl = url;
+        const loading = document.getElementById('dossier-modal-loading');
+        const content = document.getElementById('dossier-modal-content');
+        loading.classList.remove('hidden');
+        content.classList.add('hidden');
+        content.innerHTML = '';
 
-    document.querySelectorAll('.au-dossier-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const url = this.dataset.dossierUrl;
-            const exportUrl = this.dataset.exportUrl;
-            const userName = this.dataset.userName || 'User';
-            if (!url) return;
-
-            document.getElementById('dossier-modal-title').textContent = `Data Dossier: ${userName}`;
-            document.getElementById('dossier-download-link').href = exportUrl;
-            openModal('dossier-modal');
-
-            const loading = document.getElementById('dossier-modal-loading');
-            const content = document.getElementById('dossier-modal-content');
-            loading.classList.remove('hidden');
-            content.classList.add('hidden');
-            content.innerHTML = '';
-
-            fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-                .then(r => r.json())
-                .then(data => {
-                    loading.classList.add('hidden');
-                    content.classList.remove('hidden');
+        fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+            .then(r => r.json())
+            .then(data => {
+                loading.classList.add('hidden');
+                content.classList.remove('hidden');
 
                     const u = data.user || {};
                     const hp = data.host_profile || null;
@@ -2029,14 +2262,13 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                     `;
 
-                    content.innerHTML = htmlOutput;
-                })
-                .catch(err => {
-                    loading.classList.remove('hidden');
-                    loading.innerHTML = '<p style="color:#ef4444;">Failed to compile data dossier. Please check console.</p>';
-                });
-        });
-    });
+                content.innerHTML = htmlOutput;
+            })
+            .catch(err => {
+                loading.classList.remove('hidden');
+                loading.innerHTML = '<p style="color:#ef4444;">Failed to compile data dossier. Please check console.</p>';
+            });
+    }
 
 });
 </script>

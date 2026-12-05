@@ -113,6 +113,7 @@
 
     var verifyBtn = e.target.closest('.au-verify-btn') || e.target.closest('.au-modal-verify-btn');
     if (verifyBtn) {
+      if (viewModal && viewModal.tagName === 'DIALOG') return;
       e.preventDefault();
       var vUserId = verifyBtn.getAttribute('data-user-id') || '';
       var vUserName = verifyBtn.getAttribute('data-user-name') || (vdName ? vdName.textContent : 'this user');
@@ -124,6 +125,7 @@
 
     var resendBtn = e.target.closest('.au-modal-resend-btn');
     if (resendBtn) {
+      if (viewModal && viewModal.tagName === 'DIALOG') return;
       e.preventDefault();
       var rsUserId = resendBtn.getAttribute('data-user-id') || '';
       var rsUserName = resendBtn.getAttribute('data-user-name') || (vdName ? vdName.textContent : 'this user');
@@ -135,6 +137,8 @@
 
     var viewBtn = e.target.closest('.au-view-btn');
     if (viewBtn) {
+      // Native <dialog id="view-modal"> is handled directly by the page script
+      if (viewModal && viewModal.tagName === 'DIALOG') return;
       e.preventDefault();
       var targetUserId = viewBtn.getAttribute('data-user-id') || '';
       if (!targetUserId) return;
@@ -362,17 +366,17 @@
   }
   if (viewCloseBtn) {
     viewCloseBtn.addEventListener('click', function () {
-      if (viewModal) viewModal.classList.add('hidden');
+      if (viewModal && viewModal.tagName !== 'DIALOG') viewModal.classList.add('hidden');
     });
   }
   if (viewCloseXBtn) {
     viewCloseXBtn.addEventListener('click', function () {
-      if (viewModal) viewModal.classList.add('hidden');
+      if (viewModal && viewModal.tagName !== 'DIALOG') viewModal.classList.add('hidden');
     });
   }
 
   // Close modals on overlay click
-  [suspendModal, reactivateModal, verifyModal, resendModal, viewModal].forEach(function (modal) {
+  [suspendModal, reactivateModal, verifyModal, resendModal].forEach(function (modal) {
     if (!modal) return;
     modal.addEventListener('click', function (e) {
       if (e.target === modal) {
@@ -395,9 +399,6 @@
       }
       if (resendModal && !resendModal.classList.contains('hidden')) {
         resendModal.classList.add('hidden');
-      }
-      if (viewModal && !viewModal.classList.contains('hidden')) {
-        viewModal.classList.add('hidden');
       }
     }
   });
