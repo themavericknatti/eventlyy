@@ -83,9 +83,21 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
          1. TOP CONTEXT BAR & BREADCRUMB
          ════════════════════════════════════════════════════════════════ -->
     <div class="mgmt-topbar">
-        <a href="{{ route('host/dashboard') }}" class="back-link" style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:700; text-decoration:none; color:rgb(var(--brand)); font-size:0.88rem;">
-            ← Back to Dashboard
-        </a>
+        <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+            <?php if (!empty($isAdmin)): ?>
+                <a href="{{ route('admin/events/' . $event->id) }}" class="back-link" style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:800; text-decoration:none; color:#6366f1; font-size:0.88rem;">
+                    ← Admin Event View
+                </a>
+                <span style="opacity:0.35;">|</span>
+                <a href="{{ route('admin/events') }}" class="back-link" style="display:inline-flex; align-items:center; gap:0.35rem; font-weight:700; text-decoration:none; color:rgb(var(--muted)); font-size:0.85rem;">
+                    All Admin Events
+                </a>
+                <span style="opacity:0.35;">|</span>
+            <?php endif; ?>
+            <a href="{{ route('host/dashboard') }}" class="back-link" style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:700; text-decoration:none; color:rgb(var(--brand)); font-size:0.88rem;">
+                ← Host Dashboard
+            </a>
+        </div>
         <div class="mgmt-topbar-actions">
             <a href="{{ route('host/event/accounting/' . $event->id) }}" class="admin-action-btn" style="background:rgba(11,115,102,0.12); color:#0B7366; border-color:rgba(11,115,102,0.3); font-weight:700;" title="View official financial accounting & settlement report">
                 <span>📊</span> Accounting Report
@@ -355,7 +367,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
                 <div class="occupancy-chart-grid" style="align-items:center; margin:1rem 0;">
                     <div class="radial-chart-container">
-                        <svg class="radial-chart-svg" viewBox="0 0 100 100">
+                        <svg class="radial-chart-svg" viewBox="0 0 100 100" aria-hidden="true">
                             <circle class="radial-chart-bg" cx="50" cy="50" r="45"></circle>
                             <circle class="radial-chart-fill" cx="50" cy="50" r="45" style="stroke-dashoffset: <?= 283 - (283 * (min(100, $occupancyPercentage) / 100)) ?>;"></circle>
                         </svg>
@@ -365,7 +377,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         </div>
                     </div>
 
-                    <div style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:0.65rem;">
+                    <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:0.65rem;">
                         <div class="mgmt-stat-mini-row">
                             <span style="color:rgb(var(--muted));">Total Capacity:</span>
                             <strong><?= number_format($totalCapacity) ?> seats</strong>
@@ -2157,6 +2169,13 @@ if (result.success &amp;&amp; result.authorization_url) {
 /* Prevent horizontal overflow within the wrapper only.
    html/body already have overflow-x:clip in the global stylesheet. */
 
+main.container:has(.event-mgmt-wrapper) {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: clamp(16px, 2.2vw, 32px) clamp(16px, 2.8vw, 40px) 4.5rem !important;
+    box-sizing: border-box;
+}
+
 .event-mgmt-wrapper {
     width: 100%;
     max-width: 100%;
@@ -2196,12 +2215,12 @@ if (result.success &amp;&amp; result.authorization_url) {
 
 .mgmt-hero-media {
     position: relative;
-    width: 130px;
-    height: 130px;
-    border-radius: 18px;
+    width: 104px;
+    height: 88px;
+    border-radius: 14px;
     overflow: hidden;
     flex-shrink: 0;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
     border: 1px solid rgba(var(--muted), 0.15);
 }
 
@@ -2459,7 +2478,7 @@ if (result.success &amp;&amp; result.authorization_url) {
 /* ─── 2 Column Layout ─── */
 .mgmt-grid-2col {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     gap: 1.25rem;
     width: 100%;
 }
@@ -2834,7 +2853,7 @@ if (result.success &amp;&amp; result.authorization_url) {
         text-align: center;
     }
 
-    /* Hero Section Stacking & Full-Width Media */
+    /* Hero Section Stacking & Compact Media */
     .mgmt-hero-grid {
         flex-direction: column;
         align-items: stretch !important;
@@ -2843,7 +2862,8 @@ if (result.success &amp;&amp; result.authorization_url) {
     }
     .mgmt-hero-media {
         width: 100% !important;
-        height: 190px !important;
+        max-width: 240px !important;
+        height: 112px !important;
         border-radius: 14px !important;
     }
     .mgmt-hero-details {

@@ -9613,16 +9613,16 @@ select::-ms-expand {
 /* Occupancy Chart Grid & Interactive Search styling */
 .occupancy-chart-grid {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 2.5rem;
+  grid-template-columns: minmax(135px, 190px) minmax(0, 1fr);
+  gap: 1.5rem;
   align-items: center;
   margin-top: 1rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .occupancy-chart-grid {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 1.25rem;
   }
 }
 
@@ -9631,27 +9631,30 @@ select::-ms-expand {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
-  max-width: 200px;
+  container-type: inline-size;
+  aspect-ratio: 1 / 1;
+  width: clamp(132px, 28vw, 190px);
+  max-width: 190px;
   margin: 0 auto;
 }
 
 .radial-chart-svg {
   transform: rotate(-90deg);
   width: 100%;
-  height: auto;
+  height: 100%;
+  display: block;
 }
 
 .radial-chart-bg {
   fill: none;
-  stroke: rgba(var(--muted), 0.1);
-  stroke-width: 10;
+  stroke: rgba(var(--muted), 0.12);
+  stroke-width: 8;
 }
 
 .radial-chart-fill {
   fill: none;
   stroke: rgb(var(--brand));
-  stroke-width: 10;
+  stroke-width: 8;
   stroke-linecap: round;
   stroke-dasharray: 283;
   /* 2 * PI * r (r=45) */
@@ -9662,27 +9665,30 @@ select::-ms-expand {
 
 .radial-chart-center {
   position: absolute;
+  inset: 16%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
+  pointer-events: none;
 }
 
 .radial-chart-percent {
-  font-size: 2.2rem;
+  font-size: clamp(1.05rem, 17cqi, 1.75rem);
   font-weight: 800;
   color: rgb(var(--text));
-  line-height: 1;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 
 .radial-chart-label {
-  font-size: 0.78rem;
+  font-size: clamp(0.58rem, 6.5cqi, 0.74rem);
   color: rgb(var(--muted));
-  margin-top: 0.15rem;
-  font-weight: 500;
+  margin-top: 0.2rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
 }
 
 .occupancy-tiers-col {

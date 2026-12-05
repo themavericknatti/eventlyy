@@ -158,7 +158,12 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
 
         <div class="ed-header-body">
             <div class="ed-header-info">
-                <h1 class="ed-event-title"><?= e($event['name']) ?></h1>
+                <div style="display:flex; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+                    <?php if (!empty($event['image'])): ?>
+                        <img src="<?= e($event['image']) ?>" alt="<?= e($event['name']) ?>" class="ed-header-thumb" loading="lazy" />
+                    <?php endif; ?>
+                    <h1 class="ed-event-title" style="margin:0; flex:1; min-width:200px;"><?= e($event['name']) ?></h1>
+                </div>
                 
                 <div class="ed-header-meta">
                     <div class="ed-meta-item">
@@ -191,16 +196,16 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
 
             <!-- Header Quick Actions -->
             <div class="ed-header-actions">
-                <a href="{{ route('host/event/edit/{id}', ['id' => $event['id']]) }}" class="ed-btn ed-btn-primary" title="Edit Event Details">
+                <a href="{{ route('host/event/edit/' . $event['id']) }}" class="ed-btn ed-btn-primary" title="Edit Event Details">
                     <span>✏️</span> Edit
                 </a>
                 <a href="{{ route('host/event/ticket-verification/' . $event['id']) }}" class="ed-btn ed-btn-secondary" title="Gate Scanner & Ticket Verification">
                     <span>🎟️</span> Verify Tickets
                 </a>
-                <a href="{{ route('host/event/management/{id}', ['id' => $event['id']]) }}" class="ed-btn ed-btn-secondary" title="Event Management & Staff">
+                <a href="{{ route('host/event/management/' . $event['id']) }}" class="ed-btn ed-btn-secondary" title="Event Management & Staff">
                     <span>⚙️</span> Manage &amp; Staff
                 </a>
-                <a href="{{ route('host/event/referrals/{id}', ['id' => $event['id']]) }}" class="ed-btn ed-btn-secondary" title="Referrals & Affiliates Hub">
+                <a href="{{ route('host/event/referrals/' . $event['id']) }}" class="ed-btn ed-btn-secondary" title="Referrals & Affiliates Hub">
                     <span>🔗</span> Referrals
                 </a>
                 <a href="{{ route('host/event/activities/' . $event['id']) }}" class="ed-btn ed-btn-secondary" title="Activities, Contests & Community Studio">
@@ -1073,21 +1078,21 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
                 </div>
                 <div class="ed-card-body">
                     <div class="ed-shortcuts-grid">
-                        <a href="{{ route('host/event/edit/{id}', ['id' => $event['id']]) }}" class="ed-shortcut-item">
+                        <a href="{{ route('host/event/edit/' . $event['id']) }}" class="ed-shortcut-item">
                             <span class="ed-shortcut-icon">✏️</span>
                             <div>
                                 <strong>Edit Event Details</strong>
                                 <span>Update title, dates, venue, tickets, and description</span>
                             </div>
                         </a>
-                        <a href="{{ route('host/event/management/{id}', ['id' => $event['id']]) }}" class="ed-shortcut-item">
+                        <a href="{{ route('host/event/management/' . $event['id']) }}" class="ed-shortcut-item">
                             <span class="ed-shortcut-icon">⚙️</span>
                             <div>
                                 <strong>Manage &amp; Staff Terminal</strong>
                                 <span>Gate check-in scanners, staff permissions, and manual tickets</span>
                             </div>
                         </a>
-                        <a href="{{ route('host/event/referrals/{id}', ['id' => $event['id']]) }}" class="ed-shortcut-item">
+                        <a href="{{ route('host/event/referrals/' . $event['id']) }}" class="ed-shortcut-item">
                             <span class="ed-shortcut-icon">🔗</span>
                             <div>
                                 <strong>Referrals &amp; Affiliates Hub</strong>
@@ -1171,6 +1176,25 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
 <!-- ─── MODERN RESPONSIVE STYLES ─── -->
 <style>
 /* CSS Variables & Theme Foundations */
+main.container:has(.ed-shell) {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: clamp(16px, 2.2vw, 32px) clamp(16px, 2.8vw, 40px) 3.5rem !important;
+    box-sizing: border-box;
+}
+
+.ed-header-thumb {
+    width: 78px;
+    height: 62px;
+    border-radius: 12px;
+    object-fit: cover;
+    aspect-ratio: 5 / 4;
+    flex-shrink: 0;
+    border: 1px solid var(--ed-border);
+    background: var(--ed-bg-subtle);
+    display: block;
+}
+
 .ed-shell {
     --ed-primary: var(--primary, <?= $themePrimary ?>);
     --ed-primary-hover: var(--primary-hover, <?= $themeSecondary ?>);

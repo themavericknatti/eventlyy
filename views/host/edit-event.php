@@ -1190,9 +1190,17 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 <div class="edit-event-wrapper">
     <!-- Top Nav & Admin Notice -->
     <div class="edit-top-nav">
-        <a href="{{ route('host/event/management/' . $event->id) }}" class="edit-back-link">
-            ← Back to Event Management
-        </a>
+        <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+            <a href="{{ route('host/event/management/' . $event->id) }}" class="edit-back-link">
+                ← Back to Event Management
+            </a>
+            <?php if (!empty($isAdmin)): ?>
+                <span style="opacity:0.35;">|</span>
+                <a href="{{ route('admin/events/' . $event->id) }}" class="edit-back-link" style="color:#6366f1;">
+                    🛡️ Admin Event Detail
+                </a>
+            <?php endif; ?>
+        </div>
         <?php if (!empty($isAdmin) && !empty($organizerName)): ?>
             <div class="admin-edit-notice">
                 <span>🛡️</span>

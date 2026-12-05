@@ -29,6 +29,13 @@ Admin Events - Manage Your <?= e($siteName) ?> Events
    Mobile Single-Column Cards (<= 600px). Light & Dark mode native.
    ═══════════════════════════════════════════════════════════════════════ */
 
+main.container:has(.ae-page) {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: clamp(16px, 2.2vw, 32px) clamp(16px, 2.8vw, 40px) 3rem !important;
+    box-sizing: border-box;
+}
+
 .ae-page {
     display: flex;
     flex-direction: column;
@@ -540,11 +547,23 @@ Admin Events - Manage Your <?= e($siteName) ?> Events
 .ae-btn--feat-on { background: rgba(245, 158, 11, 0.16); color: #d97706; border-color: rgba(245, 158, 11, 0.35); }
 .ae-btn--feat-off { background: rgba(var(--muted), 0.1); color: rgb(var(--text)); border-color: rgba(var(--muted), 0.2); }
 
+.ae-event-thumb {
+    width: 68px;
+    height: 54px;
+    border-radius: 12px;
+    object-fit: cover;
+    aspect-ratio: 4 / 3;
+    flex-shrink: 0;
+    border: 1px solid rgba(var(--muted), 0.18);
+    background: rgba(var(--muted), 0.08);
+    display: block;
+}
+
 /* ─── Unified Responsive Event Card Grid (Desktop, Tablet & Mobile) ──── */
 .ae-cards-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1.15rem;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -614,15 +633,15 @@ Admin Events - Manage Your <?= e($siteName) ?> Events
     box-sizing: border-box;
 }
 .ae-card-actions .ae-btn-sm {
-    min-height: 30px;
+    min-height: 36px;
     height: auto;
-    padding: 0.26rem 0.4rem;
+    padding: 0.35rem 0.5rem;
     width: 100%;
-    font-size: 0.73rem;
+    font-size: 0.75rem;
     min-width: 0;
     white-space: normal;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 .ae-card-feature-row {
     grid-column: span 2;
@@ -664,7 +683,7 @@ Admin Events - Manage Your <?= e($siteName) ?> Events
     .ae-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-width: 1220px) {
+@media (max-width: 1024px) and (min-width: 681px) {
     .ae-cards-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ae-directory-card { padding: 1.2rem; border-radius: 18px; }
 }
@@ -888,8 +907,12 @@ Admin Events - Manage Your <?= e($siteName) ?> Events
                      data-event-status="<?= e($evStatusLabel) ?>">
                 <!-- Card Header -->
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.65rem; min-width:0;">
-                    <div class="ae-event-cell" style="flex:1; min-width:0;">
-                        <span class="ae-avatar" style="--avatar-hue:<?= $hue ?>"><?= e($initials) ?></span>
+                    <div class="ae-event-cell" style="flex:1; min-width:0; align-items:flex-start;">
+                        <?php if (!empty($ev['image'])): ?>
+                            <img src="<?= e($ev['image']) ?>" alt="<?= e($ev['name']) ?>" class="ae-event-thumb" loading="lazy" />
+                        <?php else: ?>
+                            <span class="ae-avatar" style="--avatar-hue:<?= $hue ?>; width:54px; height:54px; border-radius:12px;"><?= e($initials) ?></span>
+                        <?php endif; ?>
                         <div style="min-width:0; flex:1;">
                             <a href="{{ route('admin/events/' . $ev['id']) }}" class="ae-event-title-link" style="max-width:100%;" title="<?= e($ev['name']) ?>">
                                 <?= e($ev['name']) ?> &nearr;

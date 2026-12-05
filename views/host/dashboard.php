@@ -67,6 +67,14 @@ Host Dashboard — Manage Your <?= e($siteName) ?> Events
    HOST EXECUTIVE DASHBOARD — COMPLETE VINTAGE & RESPONSIVE STYLES
    ════════════════════════════════════════════════════════════════ */
 
+/* ── 0. Full-Width Responsive Container Override ── */
+main.container:has(.admin-dashboard-hero) {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: clamp(16px, 2.2vw, 32px) clamp(16px, 2.8vw, 40px) 4.5rem !important;
+    box-sizing: border-box;
+}
+
 /* ── 1. Hero Section Styling ── */
 .admin-dashboard-hero {
     display: flex;
@@ -444,8 +452,10 @@ Host Dashboard — Manage Your <?= e($siteName) ?> Events
 /* ── 7. Events Grid & Cards ── */
 .host-events-grid {
     display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
-    gap: 1.35rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)) !important;
+    gap: 1.25rem;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .host-event-card {
@@ -456,6 +466,7 @@ Host Dashboard — Manage Your <?= e($siteName) ?> Events
     box-shadow: var(--vn-shadow-elevated) !important;
     display: flex;
     flex-direction: column;
+    min-width: 0;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
@@ -468,9 +479,18 @@ Host Dashboard — Manage Your <?= e($siteName) ?> Events
 .event-card-image {
     position: relative;
     width: 100%;
-    height: 160px;
+    height: 112px;
+    aspect-ratio: 16 / 6;
     overflow: hidden;
     background: #0f172a;
+    flex-shrink: 0;
+}
+
+.event-card-image .image-full {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .event-card-content {
@@ -684,12 +704,12 @@ Host Dashboard — Manage Your <?= e($siteName) ?> Events
 }
 
 /* ── 11. Responsive Media Queries ── */
-@media (max-width: 900px) and (min-width: 601px) {
+@media (max-width: 960px) and (min-width: 601px) {
     .host-summary-grid {
         grid-template-columns: repeat(2, 1fr) !important;
     }
     .host-events-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
     .host-analytics-grid {
         grid-template-columns: 1fr !important;
@@ -851,6 +871,12 @@ Host Dashboard — Manage Your <?= e($siteName) ?> Events
 
     <!-- Quick Actions -->
     <div class="hero-actions-wrap">
+        <?php if (!empty($isAdmin)): ?>
+            <a href="{{ route('admin/events') }}" class="admin-action-btn hero-action-btn" style="background: rgba(99, 102, 241, 0.12); border: 1.5px solid rgba(99, 102, 241, 0.3); color: #6366f1;">
+                <span>🛡️</span>
+                <span>Admin Events</span>
+            </a>
+        <?php endif; ?>
         <a href="{{ route('host/event/create') }}" class="admin-action-btn primary hero-action-btn">
             <span>➕</span>
             <span>Create Event</span>
