@@ -624,7 +624,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     gap: 1rem;
     margin-bottom: 1.5rem;
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid rgba(var(--muted), 0.15);
+    border-bottom: 1px solid rgb(var(--muted) / 0.15);
 }
 .studio-back-link {
     display: inline-flex;
@@ -671,12 +671,12 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     cursor: pointer;
 }
 .studio-btn-outline {
-    background: rgba(var(--muted), 0.08);
+    background: rgb(var(--muted) / 0.08);
     color: rgb(var(--text));
-    border: 1px solid rgba(var(--muted), 0.25);
+    border: 1px solid rgb(var(--muted) / 0.25);
 }
 .studio-btn-outline:hover {
-    background: rgba(var(--brand), 0.1);
+    background: rgb(var(--brand) / 0.1);
     color: rgb(var(--brand));
     border-color: rgb(var(--brand));
 }
@@ -692,8 +692,8 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 
 /* Stepper Card */
 .studio-stepper-card {
-    background: rgba(var(--card), 0.9);
-    border: 1px solid rgba(var(--muted), 0.2);
+    background: rgb(var(--card) / 0.9);
+    border: 1px solid rgb(var(--muted) / 0.2);
     border-radius: 16px;
     padding: 1.25rem 1.5rem;
     margin-bottom: 2rem;
@@ -720,7 +720,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     justify-content: center;
     font-weight: 800;
     font-size: 0.95rem;
-    background: rgba(var(--muted), 0.15);
+    background: rgb(var(--muted) / 0.15);
     color: rgb(var(--muted));
     flex-shrink: 0;
 }
@@ -731,7 +731,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 .studio-step-node--active .studio-step-icon {
     background: rgb(var(--brand));
     color: #ffffff;
-    box-shadow: 0 0 0 4px rgba(var(--brand), 0.2);
+    box-shadow: 0 0 0 4px rgb(var(--brand) / 0.2);
 }
 .studio-step-meta {
     display: flex;
@@ -758,7 +758,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 }
 .studio-step-divider {
     height: 2px;
-    background: rgba(var(--muted), 0.2);
+    background: rgb(var(--muted) / 0.2);
     flex: 0 0 60px;
 }
 .studio-step-divider--active {
@@ -768,7 +768,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 /* Section Cards */
 .studio-section-card {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     border-radius: 20px;
     padding: 1.85rem;
     box-shadow: 0 6px 20px rgba(0,0,0,0.04);
@@ -792,7 +792,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     width: 48px;
     height: 48px;
     border-radius: 14px;
-    background: rgba(var(--brand), 0.1);
+    background: rgb(var(--brand) / 0.1);
     color: rgb(var(--brand));
     display: flex;
     align-items: center;
@@ -816,9 +816,9 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    background: rgba(var(--brand), 0.1);
+    background: rgb(var(--brand) / 0.1);
     color: rgb(var(--brand));
-    border: 1.5px solid rgba(var(--brand), 0.35);
+    border: 1.5px solid rgb(var(--brand) / 0.35);
     padding: 0.65rem 1.15rem;
     border-radius: 12px;
     font-size: 0.88rem;
@@ -835,8 +835,8 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 
 /* Tier Card Bento */
 .studio-tier-card {
-    background: rgba(var(--muted), 0.03);
-    border: 1.5px solid rgba(var(--muted), 0.22);
+    background: rgb(var(--muted) / 0.03);
+    border: 1.5px solid rgb(var(--muted) / 0.22);
     border-radius: 18px;
     padding: 1.5rem;
     margin-bottom: 1.5rem;
@@ -844,7 +844,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     position: relative;
 }
 .studio-tier-card:hover {
-    border-color: rgba(var(--brand), 0.5);
+    border-color: rgb(var(--brand) / 0.5);
     box-shadow: 0 8px 25px rgba(0,0,0,0.06);
 }
 .studio-tier-card-header {
@@ -871,7 +871,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     font-weight: 700;
     padding: 0.25rem 0.7rem;
     border-radius: 8px;
-    background: rgba(var(--muted), 0.15);
+    background: rgb(var(--muted) / 0.15);
     color: rgb(var(--text));
 }
 .studio-kind-chip--duo {
@@ -934,8 +934,8 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     gap: 0.75rem;
     padding: 0.75rem 0.95rem;
     border-radius: 12px;
-    border: 1.5px solid rgba(var(--muted), 0.25);
-    background: rgba(var(--card), 0.7);
+    border: 1.5px solid rgb(var(--muted) / 0.25);
+    background: rgb(var(--card) / 0.7);
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -943,13 +943,13 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     display: none;
 }
 .studio-kind-opt:hover {
-    border-color: rgba(var(--brand), 0.4);
-    background: rgba(var(--brand), 0.04);
+    border-color: rgb(var(--brand) / 0.4);
+    background: rgb(var(--brand) / 0.04);
 }
 .studio-kind-opt.selected {
     border-color: rgb(var(--brand));
-    background: rgba(var(--brand), 0.08);
-    box-shadow: 0 0 0 2px rgba(var(--brand), 0.2);
+    background: rgb(var(--brand) / 0.08);
+    box-shadow: 0 0 0 2px rgb(var(--brand) / 0.2);
 }
 .studio-opt-icon {
     font-size: 1.4rem;
@@ -1010,7 +1010,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     box-sizing: border-box;
     padding: 0.7rem 0.9rem;
     border-radius: 10px;
-    border: 1.5px solid rgba(var(--muted), 0.25);
+    border: 1.5px solid rgb(var(--muted) / 0.25);
     background: rgb(var(--card));
     color: rgb(var(--text));
     font-size: 0.9rem;
@@ -1019,7 +1019,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 }
 .studio-input:focus, .studio-textarea:focus {
     border-color: rgb(var(--brand));
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.15);
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.15);
 }
 
 /* Shelves */
@@ -1027,7 +1027,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    border-top: 1px dashed rgba(var(--muted), 0.25);
+    border-top: 1px dashed rgb(var(--muted) / 0.25);
     padding-top: 1rem;
 }
 .studio-shelf-grid {
@@ -1095,8 +1095,8 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 
 /* Guests & Addons Cards */
 .studio-guest-card, .studio-addon-card {
-    background: rgba(var(--muted), 0.04);
-    border: 1px solid rgba(var(--muted), 0.2);
+    background: rgb(var(--muted) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.2);
     border-radius: 14px;
     padding: 1.15rem;
     margin-bottom: 1rem;
@@ -1111,7 +1111,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: rgba(var(--muted), 0.15);
+    background: rgb(var(--muted) / 0.15);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1145,16 +1145,16 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     gap: 1.15rem;
     margin-top: 0.85rem;
     padding: 0.85rem 1rem;
-    background: rgba(var(--card), 0.7);
-    border: 1px dashed rgba(var(--muted), 0.28);
+    background: rgb(var(--card) / 0.7);
+    border: 1px dashed rgb(var(--muted) / 0.28);
     border-radius: 12px;
 }
 .studio-addon-thumb-box {
     width: 68px;
     height: 68px;
     border-radius: 10px;
-    background: rgba(var(--muted), 0.08);
-    border: 1px solid rgba(var(--muted), 0.2);
+    background: rgb(var(--muted) / 0.08);
+    border: 1px solid rgb(var(--muted) / 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1196,9 +1196,9 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     width: 100%;
     font-size: 0.82rem;
     padding: 0.45rem 0.6rem;
-    border: 1px solid rgba(var(--muted), 0.3);
+    border: 1px solid rgb(var(--muted) / 0.3);
     border-radius: 8px;
-    background: rgba(var(--card), 0.9);
+    background: rgb(var(--card) / 0.9);
     color: rgb(var(--text));
     cursor: pointer;
     box-sizing: border-box;
@@ -1213,9 +1213,9 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 .studio-empty-state {
     text-align: center;
     padding: 3.5rem 1.5rem;
-    border: 2px dashed rgba(var(--muted), 0.3);
+    border: 2px dashed rgb(var(--muted) / 0.3);
     border-radius: 18px;
-    background: rgba(var(--muted), 0.02);
+    background: rgb(var(--muted) / 0.02);
 }
 .studio-empty-icon {
     font-size: 3rem;
@@ -1245,7 +1245,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     font-size: 0.92rem;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(var(--brand), 0.3);
+    box-shadow: 0 4px 15px rgb(var(--brand) / 0.3);
 }
 .studio-empty-subtext {
     font-size: 0.85rem;
@@ -1259,10 +1259,10 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     bottom: 0;
     left: 0;
     right: 0;
-    background: rgba(var(--card), 0.95);
+    background: rgb(var(--card) / 0.95);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid rgba(var(--muted), 0.25);
+    border-top: 1px solid rgb(var(--muted) / 0.25);
     padding: 1rem 1.5rem;
     z-index: 100;
     box-shadow: 0 -10px 25px rgba(0,0,0,0.06);
@@ -1300,9 +1300,9 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    background: rgba(var(--muted), 0.12);
+    background: rgb(var(--muted) / 0.12);
     color: rgb(var(--text));
-    border: 1px solid rgba(var(--muted), 0.3);
+    border: 1px solid rgb(var(--muted) / 0.3);
     padding: 0.75rem 1.35rem;
     border-radius: 12px;
     font-size: 0.9rem;
@@ -1311,7 +1311,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     transition: all 0.2s ease;
 }
 .studio-btn-save:hover {
-    background: rgba(var(--brand), 0.1);
+    background: rgb(var(--brand) / 0.1);
     color: rgb(var(--brand));
     border-color: rgb(var(--brand));
 }
@@ -1327,13 +1327,13 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     font-size: 0.92rem;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(var(--brand), 0.35);
+    box-shadow: 0 4px 15px rgb(var(--brand) / 0.35);
     transition: all 0.2s ease;
 }
 .studio-btn-finish-launch:hover {
     opacity: 0.94;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(var(--brand), 0.45);
+    box-shadow: 0 6px 20px rgb(var(--brand) / 0.45);
 }
 
 /* ══════════════════════════════════════════════════════════════

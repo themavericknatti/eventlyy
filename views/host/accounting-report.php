@@ -70,8 +70,8 @@ Accounting Report - <?= e($event->name) ?>
     text-decoration: none;
     padding: 0.45rem 0.85rem;
     border-radius: 10px;
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.08));
-    border: 1px solid var(--vn-border, rgba(var(--muted), 0.2));
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.08));
+    border: 1px solid var(--vn-border, rgb(var(--muted) / 0.2));
     transition: all 0.2s ease;
 }
 
@@ -117,11 +117,11 @@ Accounting Report - <?= e($event->name) ?>
 .acc-btn--outline {
     background: var(--vn-parchment-card, rgb(var(--card)));
     color: var(--vn-ink, rgb(var(--text))) !important;
-    border-color: var(--vn-border, rgba(var(--muted), 0.25));
+    border-color: var(--vn-border, rgb(var(--muted) / 0.25));
 }
 
 .acc-btn--outline:hover {
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.08));
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.08));
     border-color: var(--vn-brass, #b8860b);
     color: var(--vn-brass, #b8860b) !important;
 }
@@ -129,7 +129,7 @@ Accounting Report - <?= e($event->name) ?>
 /* 2. Hero Header Card */
 .acc-hero-card {
     background: var(--vn-parchment-card, rgb(var(--card))) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.18)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.18)) !important;
     border-radius: 20px !important;
     padding: 1.75rem 2rem;
     box-shadow: var(--vn-shadow-elevated, 0 4px 20px rgba(0,0,0,0.04));
@@ -245,7 +245,7 @@ Accounting Report - <?= e($event->name) ?>
 
 .acc-kpi-card {
     background: var(--vn-parchment-card, rgb(var(--card))) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.16)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.16)) !important;
     border-radius: 16px !important;
     padding: 1.25rem 1.35rem;
     box-shadow: var(--vn-shadow-elevated, 0 2px 10px rgba(0,0,0,0.03));
@@ -288,7 +288,7 @@ Accounting Report - <?= e($event->name) ?>
 .acc-tabs-bar {
     display: flex;
     gap: 0.5rem;
-    border-bottom: 2px solid var(--vn-border, rgba(var(--muted), 0.16));
+    border-bottom: 2px solid var(--vn-border, rgb(var(--muted) / 0.16));
     margin-bottom: 1.75rem;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -332,7 +332,7 @@ Accounting Report - <?= e($event->name) ?>
 /* 6. Content Section Cards & Tables */
 .acc-card {
     background: var(--vn-parchment-card, rgb(var(--card))) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.16)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.16)) !important;
     border-radius: 20px !important;
     padding: 1.5rem 1.75rem;
     box-shadow: var(--vn-shadow-elevated, 0 4px 18px rgba(0,0,0,0.03));
@@ -365,8 +365,8 @@ Accounting Report - <?= e($event->name) ?>
 .acc-search-input {
     padding: 0.5rem 0.95rem;
     border-radius: 11px;
-    border: 1px solid var(--vn-border, rgba(var(--muted), 0.22));
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.05));
+    border: 1px solid var(--vn-border, rgb(var(--muted) / 0.22));
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.05));
     color: var(--vn-ink, rgb(var(--text)));
     font-size: 0.84rem;
     min-width: 250px;
@@ -386,7 +386,7 @@ Accounting Report - <?= e($event->name) ?>
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     border-radius: 12px;
-    border: 1px solid var(--vn-border, rgba(var(--muted), 0.14));
+    border: 1px solid var(--vn-border, rgb(var(--muted) / 0.14));
 }
 
 .acc-table {
@@ -397,31 +397,31 @@ Accounting Report - <?= e($event->name) ?>
 }
 
 .acc-table th {
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.08)) !important;
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.08)) !important;
     color: var(--vn-ink-soft, rgb(var(--muted))) !important;
     font-size: 0.76rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 0.85rem 1rem;
-    border-bottom: 1.5px solid var(--vn-border, rgba(var(--muted), 0.2));
+    border-bottom: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.2));
     white-space: nowrap;
 }
 
 .acc-table td {
     padding: 0.85rem 1rem;
-    border-bottom: 1px solid var(--vn-border, rgba(var(--muted), 0.08));
+    border-bottom: 1px solid var(--vn-border, rgb(var(--muted) / 0.08));
     color: var(--vn-ink, rgb(var(--text)));
     vertical-align: middle;
 }
 
 .acc-table tr:hover td {
-    background: var(--vn-parchment-subtle, rgba(var(--muted), 0.03));
+    background: var(--vn-parchment-subtle, rgb(var(--muted) / 0.03));
 }
 
 .acc-table tfoot td {
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.08));
-    border-top: 2px solid var(--vn-border-dark, rgba(var(--muted), 0.25));
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.08));
+    border-top: 2px solid var(--vn-border-dark, rgb(var(--muted) / 0.25));
     font-weight: 800;
     padding: 0.95rem 1rem;
 }
@@ -434,8 +434,8 @@ Accounting Report - <?= e($event->name) ?>
 }
 
 .acc-item-card {
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.04));
-    border: 1px solid var(--vn-border, rgba(var(--muted), 0.16));
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.04));
+    border: 1px solid var(--vn-border, rgb(var(--muted) / 0.16));
     border-radius: 14px;
     padding: 1.1rem;
     display: flex;
@@ -449,7 +449,7 @@ Accounting Report - <?= e($event->name) ?>
     justify-content: space-between;
     align-items: center;
     padding: 0.85rem 1.15rem;
-    border-bottom: 1px solid var(--vn-border, rgba(var(--muted), 0.08));
+    border-bottom: 1px solid var(--vn-border, rgb(var(--muted) / 0.08));
     font-size: 0.88rem;
     gap: 0.75rem;
 }
@@ -755,7 +755,7 @@ Accounting Report - <?= e($event->name) ?>
                                         <div style="font-size:0.76rem; color:var(--vn-ink-muted, #64748b);"><?= e($ot['attendee_email']) ?></div>
                                     </td>
                                     <td>
-                                        <span style="display:inline-block; padding:0.2rem 0.55rem; border-radius:6px; background:rgba(var(--muted),0.12); font-weight:700; font-size:0.76rem;">
+                                        <span style="display:inline-block; padding:0.2rem 0.55rem; border-radius:6px; background:rgb(var(--muted) / 0.12); font-weight:700; font-size:0.76rem;">
                                             <?= e($ot['ticket_tier'] ?? 'General') ?>
                                         </span>
                                     </td>
@@ -812,19 +812,19 @@ Accounting Report - <?= e($event->name) ?>
                                 </div>
                                 <div style="text-align:right; flex-shrink:0;">
                                     <div style="font-weight:900; font-size:1.05rem; color:#10b981; font-family:var(--vn-font-serif, sans-serif);"><?= e($currency) ?><?= number_format((float)$ot['price'], 2) ?></div>
-                                    <span style="display:inline-block; padding:0.2rem 0.5rem; border-radius:6px; background:rgba(var(--muted),0.12); font-weight:700; font-size:0.72rem; margin-top:0.25rem;">
+                                    <span style="display:inline-block; padding:0.2rem 0.5rem; border-radius:6px; background:rgb(var(--muted) / 0.12); font-weight:700; font-size:0.72rem; margin-top:0.25rem;">
                                         <?= e($ot['ticket_tier'] ?? 'General') ?>
                                     </span>
                                 </div>
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgba(var(--muted),0.16)); padding-top:0.5rem; margin-top:0.25rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.16)); padding-top:0.5rem; margin-top:0.25rem;">
                                 <div>
                                     <?php if (!empty($ot['checked_in'])): ?>
                                         <span style="color:#10b981; font-weight:800;">✓ Checked In</span>
                                     <?php else: ?>
                                         <span style="color:var(--vn-ink-muted, #64748b);">Awaiting Entry</span>
                                     <?php endif; ?>
-                                    <span style="margin:0 0.35rem; color:rgba(var(--muted),0.4);">•</span>
+                                    <span style="margin:0 0.35rem; color:rgb(var(--muted) / 0.4);">•</span>
                                     <span style="color:#10b981; font-weight:700;">● <?= e($ot['gateway_status'] ?? 'Paid') ?></span>
                                 </div>
                                 <div style="color:var(--vn-ink-muted, #64748b); font-size:0.74rem;">
@@ -987,7 +987,7 @@ Accounting Report - <?= e($event->name) ?>
                                     <div style="font-size:0.74rem; color:var(--vn-ink-muted, #64748b); font-weight:700;">Qty: <?= (int)($mo['quantity'] ?? 1) ?> × <?= e($currency) ?><?= number_format((float)($mo['unit_price'] ?? 0), 2) ?></div>
                                 </div>
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgba(var(--muted),0.16)); padding-top:0.5rem; margin-top:0.25rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.16)); padding-top:0.5rem; margin-top:0.25rem;">
                                 <div>
                                     <?php if (($mo['redemption_status'] ?? '') === 'fulfilled'): ?>
                                         <span style="color:#10b981; font-weight:800;">✓ Collected / Fulfilled</span>
@@ -1067,7 +1067,7 @@ Accounting Report - <?= e($event->name) ?>
                                         <div style="font-size:0.76rem; color:var(--vn-ink-muted, #64748b);"><?= e($it['attendee_email']) ?></div>
                                     </td>
                                     <td>
-                                        <span style="display:inline-block; padding:0.2rem 0.55rem; border-radius:6px; background:rgba(var(--muted),0.12); font-weight:700; font-size:0.76rem;">
+                                        <span style="display:inline-block; padding:0.2rem 0.55rem; border-radius:6px; background:rgb(var(--muted) / 0.12); font-weight:700; font-size:0.76rem;">
                                             <?= e($it['ticket_tier'] ?? 'General') ?>
                                         </span>
                                     </td>
@@ -1124,19 +1124,19 @@ Accounting Report - <?= e($event->name) ?>
                                 </div>
                                 <div style="text-align:right; flex-shrink:0;">
                                     <div style="font-weight:900; font-size:1.05rem; color:#6366f1; font-family:var(--vn-font-serif, sans-serif);"><?= e($currency) ?><?= number_format((float)$it['price'], 2) ?></div>
-                                    <span style="display:inline-block; padding:0.2rem 0.5rem; border-radius:6px; background:rgba(var(--muted),0.12); font-weight:700; font-size:0.72rem; margin-top:0.25rem;">
+                                    <span style="display:inline-block; padding:0.2rem 0.5rem; border-radius:6px; background:rgb(var(--muted) / 0.12); font-weight:700; font-size:0.72rem; margin-top:0.25rem;">
                                         <?= e($it['ticket_tier'] ?? 'General') ?>
                                     </span>
                                 </div>
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgba(var(--muted),0.16)); padding-top:0.5rem; margin-top:0.25rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.16)); padding-top:0.5rem; margin-top:0.25rem;">
                                 <div>
                                     <?php if (!empty($it['checked_in'])): ?>
                                         <span style="color:#10b981; font-weight:800;">✓ Checked In</span>
                                     <?php else: ?>
                                         <span style="color:var(--vn-ink-muted, #64748b);">Awaiting Entry</span>
                                     <?php endif; ?>
-                                    <span style="margin:0 0.35rem; color:rgba(var(--muted),0.4);">•</span>
+                                    <span style="margin:0 0.35rem; color:rgb(var(--muted) / 0.4);">•</span>
                                     <span style="font-weight:700; color:<?= str_contains($it['issuance_type'] ?? '', 'Gate') ? '#10b981' : '#6366f1' ?>;">
                                         <?= e($it['issuance_type'] ?? 'Host Direct') ?>
                                     </span>
@@ -1157,7 +1157,7 @@ Accounting Report - <?= e($event->name) ?>
          ════════════════════════════════════════════════════════════════ -->
     <div class="acc-tab-panel" id="tab-reconciliation" style="display:none;">
         <section class="acc-card" style="max-width:960px; margin-left:auto; margin-right:auto;">
-            <div style="border-bottom:2px solid var(--vn-border, rgba(var(--muted), 0.16)); padding-bottom:1.25rem; margin-bottom:1.75rem; text-align:center;">
+            <div style="border-bottom:2px solid var(--vn-border, rgb(var(--muted) / 0.16)); padding-bottom:1.25rem; margin-bottom:1.75rem; text-align:center;">
                 <h2 style="margin:0 0 0.4rem; font-size:1.35rem; font-family:var(--vn-font-serif, serif); font-weight:normal; text-transform:uppercase; letter-spacing:0.04em; color:var(--vn-forest, #0B7366);">
                     Executive Financial Reconciliation Statement
                 </h2>
@@ -1171,7 +1171,7 @@ Accounting Report - <?= e($event->name) ?>
                 <h4 style="margin:0 0 0.65rem; font-size:0.84rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--vn-ink-muted, rgb(var(--muted)));">
                     1. Event Profile &amp; Ticketing Configuration
                 </h4>
-                <div style="border:1px solid var(--vn-border, rgba(var(--muted), 0.16)); border-radius:12px; overflow:hidden;">
+                <div style="border:1px solid var(--vn-border, rgb(var(--muted) / 0.16)); border-radius:12px; overflow:hidden;">
                     <div class="reconcile-row">
                         <span style="color:var(--vn-ink-muted, #64748b);">Event Title</span>
                         <strong><?= e($event->name) ?></strong>
@@ -1196,7 +1196,7 @@ Accounting Report - <?= e($event->name) ?>
                 <h4 style="margin:0 0 0.65rem; font-size:0.84rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--vn-ink-muted, rgb(var(--muted)));">
                     2. Ticket Inventory &amp; Door Attendance Audit
                 </h4>
-                <div style="border:1px solid var(--vn-border, rgba(var(--muted), 0.16)); border-radius:12px; overflow:hidden;">
+                <div style="border:1px solid var(--vn-border, rgb(var(--muted) / 0.16)); border-radius:12px; overflow:hidden;">
                     <div class="reconcile-row">
                         <span style="color:var(--vn-ink-muted, #64748b);">Total Venue Capacity</span>
                         <strong><?= number_format($totalCapacity) ?> tickets</strong>
@@ -1225,7 +1225,7 @@ Accounting Report - <?= e($event->name) ?>
                 <h4 style="margin:0 0 0.65rem; font-size:0.84rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--vn-ink-muted, rgb(var(--muted)));">
                     3. Platform Financial Reconciliation Ledger
                 </h4>
-                <div style="border:1px solid var(--vn-border, rgba(var(--muted), 0.16)); border-radius:12px; overflow:hidden;">
+                <div style="border:1px solid var(--vn-border, rgb(var(--muted) / 0.16)); border-radius:12px; overflow:hidden;">
                     <!-- Line 1: Online Ticket Sales -->
                     <div class="reconcile-row">
                         <div>
@@ -1255,7 +1255,7 @@ Accounting Report - <?= e($event->name) ?>
                     <?php endif; ?>
 
                     <!-- Line 3: Net Host Ticket Entitlement -->
-                    <div class="reconcile-row" style="background:rgba(var(--muted), 0.04);">
+                    <div class="reconcile-row" style="background:rgb(var(--muted) / 0.04);">
                         <div>
                             <strong style="color:var(--vn-forest, #0B7366);">Host Net Ticket Entitlement (Base Payout Share)</strong>
                             <div style="font-size:0.75rem; color:var(--vn-ink-muted, #64748b);">Eligible ticket funds for host bank disbursement</div>
@@ -1317,7 +1317,7 @@ Accounting Report - <?= e($event->name) ?>
                     </div>
 
                     <!-- OFFLINE DIRECT PASSES AUDIT (EXCLUDED FROM PLATFORM DISBURSEMENT) -->
-                    <div style="padding:1rem 1.15rem; background:rgba(var(--muted), 0.04); border-top:1px dashed var(--vn-border, rgba(var(--muted), 0.16)); font-size:0.82rem;">
+                    <div style="padding:1rem 1.15rem; background:rgb(var(--muted) / 0.04); border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.16)); font-size:0.82rem;">
                         <span style="font-weight:800; color:var(--vn-ink-muted, #64748b); text-transform:uppercase; font-size:0.74rem; letter-spacing:0.04em; display:block; margin-bottom:0.45rem;">
                             Direct Host / Door Passes (Retained Directly by Host — Excluded from Bank Payout)
                         </span>
@@ -1334,7 +1334,7 @@ Accounting Report - <?= e($event->name) ?>
             </div>
 
             <!-- Sign-Off Audit Footer -->
-            <div style="margin-top:2rem; padding-top:1.25rem; border-top:1px dashed var(--vn-border, rgba(var(--muted), 0.2)); display:flex; justify-content:space-between; font-size:0.78rem; color:var(--vn-ink-muted, #64748b); flex-wrap:wrap; gap:1rem;">
+            <div style="margin-top:2rem; padding-top:1.25rem; border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.2)); display:flex; justify-content:space-between; font-size:0.78rem; color:var(--vn-ink-muted, #64748b); flex-wrap:wrap; gap:1rem;">
                 <div>Audit Reference: <code>ACC-<?= $event->id ?>-<?= strtoupper(substr(md5($event->id . $event->date), 0, 8)) ?></code></div>
                 <div>Authorized Automated Ledger · Eventlyy Financial Services</div>
             </div>

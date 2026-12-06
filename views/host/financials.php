@@ -74,7 +74,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 .fin-hero-card {
     padding: 1.5rem 1.75rem;
     background: var(--vn-parchment-card, rgb(var(--card))) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.16)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.16)) !important;
     border-radius: 20px;
     box-shadow: var(--vn-shadow-elevated, 0 4px 20px rgba(0, 0, 0, 0.03)) !important;
     margin-bottom: 1.75rem;
@@ -103,8 +103,8 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 
 /* Linked Bank Destination Box */
 .fin-bank-box {
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.05)) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.16)) !important;
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.05)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.16)) !important;
     border-radius: 14px;
     padding: 0.95rem 1.25rem;
     min-width: 260px;
@@ -120,7 +120,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 
 .fin-card {
     background: var(--vn-parchment-card, rgb(var(--card))) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.15)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.15)) !important;
     border-radius: 18px;
     padding: 1.25rem 1.35rem;
     display: flex;
@@ -169,8 +169,8 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 }
 
 .fin-mini-card {
-    background: var(--vn-parchment-card, rgba(var(--card), 0.7)) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.12)) !important;
+    background: var(--vn-parchment-card, rgb(var(--card) / 0.7)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.12)) !important;
     border-radius: 16px;
     padding: 0.95rem 1.15rem;
     box-shadow: var(--vn-shadow-elevated, 0 2px 8px rgba(0, 0, 0, 0.02)) !important;
@@ -187,7 +187,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 /* Cash Flow Health Bar */
 .fin-cashflow-card {
     background: var(--vn-parchment-card, rgb(var(--card))) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.14)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.14)) !important;
     border-radius: 18px;
     padding: 1.15rem 1.5rem;
     margin-bottom: 1.75rem;
@@ -197,7 +197,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 .fin-cashflow-bar {
     height: 10px;
     border-radius: 5px;
-    background: var(--vn-border, rgba(var(--muted), 0.2));
+    background: var(--vn-border, rgb(var(--muted) / 0.2));
     display: flex;
     overflow: hidden;
     margin-bottom: 0.85rem;
@@ -220,7 +220,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
     scrollbar-width: none;
     padding-bottom: 0.35rem;
     margin-bottom: 1.5rem;
-    border-bottom: 2px solid var(--vn-border, rgba(var(--muted), 0.12));
+    border-bottom: 2px solid var(--vn-border, rgb(var(--muted) / 0.12));
 }
 
 .fin-tabs-bar::-webkit-scrollbar {
@@ -232,8 +232,8 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
     font-size: 0.88rem;
     font-weight: 700;
     border-radius: 12px;
-    border: 1px solid var(--vn-border, rgba(var(--muted), 0.15));
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.06));
+    border: 1px solid var(--vn-border, rgb(var(--muted) / 0.15));
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.06));
     color: var(--vn-ink, rgb(var(--text)));
     cursor: pointer;
     display: inline-flex;
@@ -246,9 +246,9 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 }
 
 .fin-tabs-bar .tab-btn:hover {
-    background: var(--vn-parchment-card, rgba(var(--brand), 0.1));
+    background: var(--vn-parchment-card, rgb(var(--brand) / 0.1));
     color: var(--vn-forest, rgb(var(--brand)));
-    border-color: var(--vn-brass, rgba(var(--brand), 0.25));
+    border-color: var(--vn-brass, rgb(var(--brand) / 0.25));
 }
 
 .fin-tabs-bar .tab-btn.active {
@@ -298,9 +298,9 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 }
 
 .fin-btn--disabled {
-    background: rgba(var(--muted), 0.1) !important;
+    background: rgb(var(--muted) / 0.1) !important;
     color: var(--vn-ink-muted, rgb(var(--muted))) !important;
-    border: 1px solid var(--vn-border, rgba(var(--muted), 0.15));
+    border: 1px solid var(--vn-border, rgb(var(--muted) / 0.15));
     cursor: not-allowed;
     opacity: 0.6;
 }
@@ -308,7 +308,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 /* Tables Section Polish */
 .fin-table-card {
     background: var(--vn-parchment-card, rgb(var(--card))) !important;
-    border: 1.5px solid var(--vn-border, rgba(var(--muted), 0.14)) !important;
+    border: 1.5px solid var(--vn-border, rgb(var(--muted) / 0.14)) !important;
     border-radius: 22px;
     padding: 1.5rem;
     box-shadow: var(--vn-shadow-elevated, 0 4px 18px rgba(0, 0, 0, 0.03)) !important;
@@ -334,8 +334,8 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 .fin-table-search {
     padding: 0.5rem 0.95rem;
     border-radius: 11px;
-    border: 1px solid var(--vn-border, rgba(var(--muted), 0.2));
-    background: var(--vn-parchment-warm, rgba(var(--card), 0.6));
+    border: 1px solid var(--vn-border, rgb(var(--muted) / 0.2));
+    background: var(--vn-parchment-warm, rgb(var(--card) / 0.6));
     color: var(--vn-ink, rgb(var(--text)));
     font-size: 0.85rem;
     min-width: 240px;
@@ -356,31 +356,31 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 }
 
 .fin-table th {
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.06)) !important;
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.06)) !important;
     color: var(--vn-ink-soft, rgb(var(--muted))) !important;
     font-size: 0.76rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 0.85rem 1rem;
-    border-bottom: 2px solid var(--vn-border-dark, rgba(var(--muted), 0.2)) !important;
+    border-bottom: 2px solid var(--vn-border-dark, rgb(var(--muted) / 0.2)) !important;
     white-space: nowrap;
 }
 
 .fin-table td {
     padding: 0.95rem 1rem;
-    border-bottom: 1px solid var(--vn-border, rgba(var(--muted), 0.08)) !important;
+    border-bottom: 1px solid var(--vn-border, rgb(var(--muted) / 0.08)) !important;
     color: var(--vn-ink, rgb(var(--text))) !important;
     vertical-align: middle;
 }
 
 .fin-table tr:hover td {
-    background: var(--vn-parchment-subtle, rgba(var(--muted), 0.03)) !important;
+    background: var(--vn-parchment-subtle, rgb(var(--muted) / 0.03)) !important;
 }
 
 .fin-table tfoot td {
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.06));
-    border-top: 2px solid var(--vn-border-dark, rgba(var(--muted), 0.2));
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.06));
+    border-top: 2px solid var(--vn-border-dark, rgb(var(--muted) / 0.2));
     font-weight: 800;
     padding: 0.95rem 1rem;
 }
@@ -393,8 +393,8 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 }
 
 .fin-item-card {
-    background: var(--vn-parchment-warm, rgba(var(--muted), 0.04));
-    border: 1px solid var(--vn-border, rgba(var(--muted), 0.16));
+    background: var(--vn-parchment-warm, rgb(var(--muted) / 0.04));
+    border: 1px solid var(--vn-border, rgb(var(--muted) / 0.16));
     border-radius: 14px;
     padding: 1.1rem;
     display: flex;
@@ -833,7 +833,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                             </div>
                         </div>
 
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-size:0.8rem; border-top:1px dashed var(--vn-border, rgba(var(--muted),0.15)); padding-top:0.5rem;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-size:0.8rem; border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.15)); padding-top:0.5rem;">
                             <div>
                                 <span style="color:var(--vn-ink-muted, rgb(var(--muted))); display:block; font-size:0.72rem;">Tickets Sold:</span>
                                 <strong><?= number_format($ev['ticket_count']) ?> online</strong>
@@ -857,7 +857,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                             </div>
                         </div>
 
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; border-top:1px solid var(--vn-border, rgba(var(--muted),0.1)); padding-top:0.5rem; margin-top:0.25rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; border-top:1px solid var(--vn-border, rgb(var(--muted) / 0.1)); padding-top:0.5rem; margin-top:0.25rem;">
                             <a href="{{ route('host/event/accounting/' . $ev['id']) }}" class="admin-action-btn" style="flex:1; justify-content:center; padding:0.45rem; font-size:0.8rem; border-radius:8px; text-decoration:none; font-weight:700;">
                                 📊 Full Accounting Report →
                             </a>
@@ -930,7 +930,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                                     <strong style="color:var(--vn-ink, rgb(var(--text)));"><?= e($t['event_name'] ?? 'Event') ?></strong>
                                 </td>
                                 <td>
-                                    <span style="display:inline-block; padding:0.2rem 0.5rem; border-radius:6px; background:rgba(var(--muted),0.12); font-weight:700; font-size:0.74rem;">
+                                    <span style="display:inline-block; padding:0.2rem 0.5rem; border-radius:6px; background:rgb(var(--muted) / 0.12); font-weight:700; font-size:0.74rem;">
                                         <?= e($t['ticket_tier'] ?? 'General') ?>
                                     </span>
                                 </td>
@@ -979,12 +979,12 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                             </div>
                             <div style="text-align:right; flex-shrink:0;">
                                 <div style="font-weight:900; font-size:1.05rem; color:#10b981; font-family:var(--vn-font-serif, sans-serif);"><?= format_price($t['price']) ?></div>
-                                <span style="display:inline-block; padding:0.2rem 0.5rem; border-radius:6px; background:rgba(var(--muted),0.12); font-weight:700; font-size:0.72rem; margin-top:0.25rem;">
+                                <span style="display:inline-block; padding:0.2rem 0.5rem; border-radius:6px; background:rgb(var(--muted) / 0.12); font-weight:700; font-size:0.72rem; margin-top:0.25rem;">
                                     <?= e($t['ticket_tier'] ?? 'General') ?>
                                 </span>
                             </div>
                         </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgba(var(--muted),0.16)); padding-top:0.5rem; margin-top:0.25rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.16)); padding-top:0.5rem; margin-top:0.25rem;">
                             <div>
                                 <?php if (!empty($t['checked_in'])): ?>
                                     <span style="color:#10b981; font-weight:800;">✓ Checked In</span>
@@ -1147,7 +1147,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                                 <div style="font-size:0.74rem; color:var(--vn-ink-muted, #64748b); font-weight:700;">Qty: <?= (int)($mo['quantity'] ?? 1) ?> × <?= format_price($mo['unit_price'] ?? 0) ?></div>
                             </div>
                         </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgba(var(--muted),0.16)); padding-top:0.5rem; margin-top:0.25rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.78rem; border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.16)); padding-top:0.5rem; margin-top:0.25rem;">
                             <div>
                                 <?php if (($mo['redemption_status'] ?? '') === 'fulfilled'): ?>
                                     <span style="color:#10b981; font-weight:800;">✓ Collected / Fulfilled</span>
@@ -1306,7 +1306,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                                 <?php endif; ?>
                             </div>
                         </div>
-                        <div style="font-size:0.74rem; color:var(--vn-ink-muted, #64748b); border-top:1px dashed var(--vn-border, rgba(var(--muted),0.15)); padding-top:0.4rem; margin-top:0.25rem;">
+                        <div style="font-size:0.74rem; color:var(--vn-ink-muted, #64748b); border-top:1px dashed var(--vn-border, rgb(var(--muted) / 0.15)); padding-top:0.4rem; margin-top:0.25rem;">
                             Requested on <?= date('M d, Y • g:i A', strtotime($p['created_at'])) ?>
                         </div>
                     </div>
@@ -1368,14 +1368,14 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
         </div>
 
         <!-- Mathematical Balance Guarantee -->
-        <div style="margin-top:1.75rem; background:var(--vn-parchment-warm, rgba(var(--muted),0.06)); border:1.5px solid var(--vn-border, rgba(var(--muted),0.18)); border-radius:16px; padding:1.25rem 1.5rem;">
+        <div style="margin-top:1.75rem; background:var(--vn-parchment-warm, rgb(var(--muted) / 0.06)); border:1.5px solid var(--vn-border, rgb(var(--muted) / 0.18)); border-radius:16px; padding:1.25rem 1.5rem;">
             <h4 style="margin:0 0 0.45rem; font-size:0.95rem; font-weight:800; color:var(--vn-ink, rgb(var(--text)));">
                 ⚖️ The Reconciled Balance Formula (Accounting Integrity)
             </h4>
             <p style="margin:0 0 0.75rem; font-size:0.85rem; color:var(--vn-ink-muted, rgb(var(--muted)));">
                 Your total host net earnings always exactly equal your funds across all settlement stages:
             </p>
-            <div style="background:var(--vn-parchment-card, #fff); border:1px solid var(--vn-border, rgba(var(--muted),0.2)); border-radius:10px; padding:0.75rem 1rem; font-family:monospace; font-size:0.88rem; font-weight:700; color:var(--vn-forest, #0B7366); overflow-x:auto;">
+            <div style="background:var(--vn-parchment-card, #fff); border:1px solid var(--vn-border, rgb(var(--muted) / 0.2)); border-radius:10px; padding:0.75rem 1rem; font-family:monospace; font-size:0.88rem; font-weight:700; color:var(--vn-forest, #0B7366); overflow-x:auto;">
                 Total Host Net Share = Disbursed (Bank) + Available (Completed) + Escrow (Upcoming) + Pending (In Review)
             </div>
         </div>
@@ -1384,7 +1384,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
 
 <!-- Escrow Agreement Modal -->
 <div id="escrow-modal-backdrop" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); animation: escrowFadeIn 0.2s ease; overflow-y:auto; -webkit-overflow-scrolling:touch; justify-content:center; align-items:center; padding:1rem;">
-    <div style="width:100%; max-width:min(92vw, 520px); max-height:calc(100dvh - 2rem); overflow-y:auto; -webkit-overflow-scrolling:touch; background:var(--vn-parchment-card, rgb(var(--card))); border-radius:22px; box-shadow:0 25px 60px rgba(0,0,0,0.3); border:1.5px solid var(--vn-border, rgba(var(--muted), 0.2)); animation: escrowSlideIn 0.25s ease; margin:auto; box-sizing:border-box;">
+    <div style="width:100%; max-width:min(92vw, 520px); max-height:calc(100dvh - 2rem); overflow-y:auto; -webkit-overflow-scrolling:touch; background:var(--vn-parchment-card, rgb(var(--card))); border-radius:22px; box-shadow:0 25px 60px rgba(0,0,0,0.3); border:1.5px solid var(--vn-border, rgb(var(--muted) / 0.2)); animation: escrowSlideIn 0.25s ease; margin:auto; box-sizing:border-box;">
         <!-- Modal Header -->
         <div style="padding:1.5rem 1.75rem 0.5rem; display:flex; justify-content:space-between; align-items:flex-start;">
             <div>
@@ -1423,7 +1423,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                 </div>
                 <?php endif; ?>
 
-                <label style="display:flex; align-items:flex-start; gap:0.65rem; cursor:pointer; font-size:0.84rem; font-weight:600; user-select:none; margin-bottom:1.25rem; padding:0.75rem; border-radius:12px; background:var(--vn-parchment-warm, rgba(var(--muted),0.06)); border:1px solid var(--vn-border, rgba(var(--muted),0.15));">
+                <label style="display:flex; align-items:flex-start; gap:0.65rem; cursor:pointer; font-size:0.84rem; font-weight:600; user-select:none; margin-bottom:1.25rem; padding:0.75rem; border-radius:12px; background:var(--vn-parchment-warm, rgb(var(--muted) / 0.06)); border:1px solid var(--vn-border, rgb(var(--muted) / 0.15));">
                     <input type="checkbox" id="escrow-agree-checkbox" name="escrow_agreed" value="1" required style="margin-top:0.2rem; width:16px; height:16px; cursor:pointer;">
                     <span>I understand and agree to the Escrow Release Terms and accept full liability for refunding ticket holders if my event is cancelled.</span>
                 </label>

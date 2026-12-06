@@ -745,13 +745,13 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 }
 
 .act-btn--outline {
-    background: rgba(var(--card, 255 255 255));
+    background: rgb(var(--card, 255 255 255));
     color: rgb(var(--text, 15 23 42)) !important;
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.25);
+    border: 1px solid rgb(var(--muted) / 0.25);
 }
 .act-btn--outline:hover {
-    background: rgba(var(--muted, 100 116 139), 0.08);
-    border-color: rgba(var(--muted, 100 116 139), 0.4);
+    background: rgb(var(--muted) / 0.08);
+    border-color: rgb(var(--muted) / 0.4);
 }
 
 .act-btn--green {
@@ -862,7 +862,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 
 .act-summary-card {
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.16);
+    border: 1px solid rgb(var(--muted) / 0.16);
     border-radius: 16px;
     padding: 1.25rem;
     display: flex;
@@ -923,7 +923,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 
 .act-section-card {
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.18);
+    border: 1px solid rgb(var(--muted) / 0.18);
     border-radius: 18px;
     padding: 1.5rem;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
@@ -937,7 +937,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
     gap: 1rem;
     margin-bottom: 1.25rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(var(--muted, 100 116 139), 0.12);
+    border-bottom: 1px solid rgb(var(--muted) / 0.12);
 }
 
 .act-section-title-wrap {
@@ -970,8 +970,8 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 .act-empty-box {
     text-align: center;
     padding: 3rem 1.5rem;
-    background: rgba(var(--muted, 100 116 139), 0.03);
-    border: 2px dashed rgba(var(--muted, 100 116 139), 0.2);
+    background: rgb(var(--muted) / 0.03);
+    border: 2px dashed rgb(var(--muted) / 0.2);
     border-radius: 14px;
 }
 
@@ -1004,8 +1004,8 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 }
 
 .act-poll-card {
-    background: rgba(var(--muted, 100 116 139), 0.04);
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.18);
+    background: rgb(var(--muted) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.18);
     border-radius: 14px;
     padding: 1.25rem;
     display: flex;
@@ -1045,7 +1045,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 .act-option-bar {
     position: relative;
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.15);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 8px;
     overflow: hidden;
     padding: 0.55rem 0.75rem;
@@ -1090,7 +1090,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
     justify-content: space-between;
     align-items: center;
     padding-top: 0.75rem;
-    border-top: 1px solid rgba(var(--muted, 100 116 139), 0.12);
+    border-top: 1px solid rgb(var(--muted) / 0.12);
     font-size: 0.82rem;
     color: rgb(var(--muted, 100 116 139));
 }
@@ -1106,8 +1106,8 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 
 /* ── Trivia Dashboard ── */
 .act-trivia-dashboard {
-    background: rgba(var(--muted, 100 116 139), 0.03);
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.18);
+    background: rgb(var(--muted) / 0.03);
+    border: 1px solid rgb(var(--muted) / 0.18);
     border-radius: 14px;
     padding: 1.5rem;
 }
@@ -1142,7 +1142,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 .act-metric-box {
     text-align: right;
     padding-left: 1rem;
-    border-left: 2px solid rgba(var(--muted, 100 116 139), 0.15);
+    border-left: 2px solid rgb(var(--muted) / 0.15);
 }
 
 .act-metric-val {
@@ -1167,7 +1167,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
     flex-wrap: wrap;
     gap: 1.5rem;
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.15);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 12px;
     padding: 1rem 1.25rem;
     margin-bottom: 1.5rem;
@@ -1216,7 +1216,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
     gap: 0.85rem;
     padding: 0.85rem 1rem;
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.12);
+    border: 1px solid rgb(var(--muted) / 0.12);
     border-radius: 10px;
 }
 
@@ -1249,8 +1249,8 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 .act-opt-pill {
     font-size: 0.78rem;
     padding: 0.2rem 0.55rem;
-    background: rgba(var(--muted, 100 116 139), 0.08);
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.15);
+    background: rgb(var(--muted) / 0.08);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 6px;
     color: rgb(var(--text, 15 23 42));
 }
@@ -1275,15 +1275,15 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
     justify-content: space-between;
     gap: 1rem;
     padding: 0.9rem 1.2rem;
-    background: rgba(var(--muted, 100 116 139), 0.04);
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.15);
+    background: rgb(var(--muted) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 12px;
     transition: background 0.15s ease;
 }
 
 .act-req-card.is-played {
     opacity: 0.65;
-    background: rgba(var(--muted, 100 116 139), 0.02);
+    background: rgb(var(--muted) / 0.02);
 }
 
 .act-req-votes {
@@ -1363,8 +1363,8 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
     align-items: flex-start;
     gap: 1rem;
     padding: 1rem 1.25rem;
-    background: rgba(var(--muted, 100 116 139), 0.04);
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.15);
+    background: rgb(var(--muted) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 12px;
 }
 
@@ -1498,9 +1498,9 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 }
 
 .act-pill--muted {
-    background: rgba(var(--muted, 100 116 139), 0.12);
+    background: rgb(var(--muted) / 0.12);
     color: rgb(var(--muted, 100 116 139));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
 }
 
 /* ── Modals ── */
@@ -1523,7 +1523,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 
 .act-modal-card {
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     border-radius: 20px;
     width: 100%;
     max-width: 520px;
@@ -1549,7 +1549,7 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
     align-items: flex-start;
     margin-bottom: 1.25rem;
     padding-bottom: 0.85rem;
-    border-bottom: 1px solid rgba(var(--muted, 100 116 139), 0.15);
+    border-bottom: 1px solid rgb(var(--muted) / 0.15);
 }
 
 .act-modal-title {
@@ -1602,8 +1602,8 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 .act-input {
     width: 100%;
     padding: 0.65rem 0.85rem;
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.25);
-    background: rgba(var(--muted, 100 116 139), 0.04);
+    border: 1px solid rgb(var(--muted) / 0.25);
+    background: rgb(var(--muted) / 0.04);
     border-radius: 9px;
     font-size: 0.88rem;
     color: rgb(var(--text, 15 23 42));
@@ -1626,8 +1626,8 @@ Activities &amp; Engagement Studio — <?= e($event->name) ?>
 
 .act-q-builder-box {
     padding: 1rem;
-    background: rgba(var(--muted, 100 116 139), 0.04);
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.18);
+    background: rgb(var(--muted) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.18);
     border-radius: 12px;
 }
 

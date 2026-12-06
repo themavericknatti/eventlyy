@@ -357,8 +357,8 @@ Host Settings - Manage Your <?= e($siteName) ?> Account
 .hs-shell {
     --hs-primary: var(--primary, <?= $themePrimary ?>);
     --hs-primary-hover: var(--primary-hover, <?= $themeSecondary ?>);
-    --hs-primary-light: rgba(var(--primary-rgb, <?= $themePrimaryRgb ?>), 0.12);
-    --hs-primary-border: rgba(var(--primary-rgb, <?= $themePrimaryRgb ?>), 0.28);
+    --hs-primary-light: rgb(var(--primary-rgb) / 0.12);
+    --hs-primary-border: rgb(var(--primary-rgb) / 0.28);
     
     /* Default / Light Mode */
     --hs-bg-card: rgb(var(--card, 255 255 255));
@@ -393,8 +393,8 @@ body[data-theme='dark'] .hs-shell {
     --hs-pill-text: #e2e8f0;
     --hs-input-bg: rgba(255, 255, 255, 0.05);
     --hs-input-border: rgba(255, 255, 255, 0.12);
-    --hs-primary-light: rgba(var(--primary-rgb, <?= $themePrimaryRgb ?>), 0.22);
-    --hs-primary-border: rgba(var(--primary-rgb, <?= $themePrimaryRgb ?>), 0.4);
+    --hs-primary-light: rgb(var(--primary-rgb) / 0.22);
+    --hs-primary-border: rgb(var(--primary-rgb) / 0.4);
 }
 
 /* Header & Breadcrumbs */
@@ -718,7 +718,7 @@ body[data-theme='dark'] .hs-shell {
 }
 .hs-btn-primary:hover {
     background: var(--hs-primary-hover);
-    box-shadow: 0 2px 8px rgba(var(--primary-rgb, <?= $themePrimaryRgb ?>), 0.35);
+    box-shadow: 0 2px 8px rgb(var(--primary-rgb) / 0.35);
 }
 .hs-btn-lg {
     padding: 0.75rem 1.5rem;
@@ -813,10 +813,10 @@ body[data-theme='dark'] .hs-shell {
     transform: translateX(3px);
 }
 .hs-shortcut-link--admin {
-    background: rgba(var(--brand), 0.04);
+    background: rgb(var(--brand) / 0.04);
 }
 .hs-shortcut-link--admin:hover {
-    background: rgba(var(--brand), 0.09);
+    background: rgb(var(--brand) / 0.09);
 }
 
 /* Specs List */

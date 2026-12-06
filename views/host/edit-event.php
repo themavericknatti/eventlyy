@@ -118,9 +118,9 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     letter-spacing: 0.05em;
     padding: 0.3rem 0.75rem;
     border-radius: 99px;
-    background: rgba(var(--brand), 0.1);
+    background: rgb(var(--brand) / 0.1);
     color: rgb(var(--brand));
-    border: 1px solid rgba(var(--brand), 0.22);
+    border: 1px solid rgb(var(--brand) / 0.22);
     margin-bottom: 0.5rem;
 }
 
@@ -182,7 +182,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 /* Main Form Card */
 .form-card {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.16);
+    border: 1px solid rgb(var(--muted) / 0.16);
     border-radius: 24px;
     padding: 2rem;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
@@ -190,8 +190,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 /* ── Wizard Stepper Header ── */
 .wizard-stepper-shell {
-    background: rgba(var(--muted), 0.04);
-    border: 1px solid rgba(var(--muted), 0.14);
+    background: rgb(var(--muted) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.14);
     border-radius: 18px;
     padding: 1.1rem 1.25rem;
     margin-bottom: 1.75rem;
@@ -211,7 +211,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: rgb(var(--brand));
-    background: rgba(var(--brand), 0.12);
+    background: rgb(var(--brand) / 0.12);
     padding: 0.25rem 0.65rem;
     border-radius: 99px;
 }
@@ -226,7 +226,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     width: 100%;
     height: 6px;
     border-radius: 99px;
-    background: rgba(var(--muted), 0.16);
+    background: rgb(var(--muted) / 0.16);
     overflow: hidden;
     margin-bottom: 1rem;
 }
@@ -256,7 +256,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     gap: 0.65rem;
     padding: 0.6rem 0.75rem;
     border-radius: 12px;
-    border: 1px solid rgba(var(--muted), 0.16);
+    border: 1px solid rgb(var(--muted) / 0.16);
     background: rgb(var(--card));
     color: rgb(var(--text));
     text-align: left;
@@ -266,7 +266,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 }
 
 .wizard-step-btn:hover {
-    border-color: rgba(var(--brand), 0.45);
+    border-color: rgb(var(--brand) / 0.45);
     transform: translateY(-1px);
 }
 
@@ -277,8 +277,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 .wizard-step-btn.is-active {
     border-color: rgb(var(--brand));
-    background: rgba(var(--brand), 0.08);
-    box-shadow: 0 4px 14px rgba(var(--brand), 0.12);
+    background: rgb(var(--brand) / 0.08);
+    box-shadow: 0 4px 14px rgb(var(--brand) / 0.12);
 }
 
 .wizard-step-btn.is-done {
@@ -290,7 +290,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: rgba(var(--muted), 0.16);
+    background: rgb(var(--muted) / 0.16);
     color: rgb(var(--muted));
     display: inline-flex;
     align-items: center;
@@ -304,7 +304,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 .wizard-step-btn.is-active .wizard-step-num {
     background: rgb(var(--brand));
     color: #ffffff;
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.2);
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.2);
 }
 
 .wizard-step-btn.is-done .wizard-step-num {
@@ -342,7 +342,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 .wizard-next-studio-pill {
     margin-top: 0.85rem;
     padding-top: 0.75rem;
-    border-top: 1px dashed rgba(var(--muted), 0.18);
+    border-top: 1px dashed rgb(var(--muted) / 0.18);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -402,8 +402,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 /* Section Cards */
 .event-form-section {
-    background: rgba(var(--muted), 0.03);
-    border: 1px solid rgba(var(--muted), 0.13);
+    background: rgb(var(--muted) / 0.03);
+    border: 1px solid rgb(var(--muted) / 0.13);
     border-radius: 18px;
     padding: 1.4rem;
     margin-bottom: 1.35rem;
@@ -411,7 +411,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 }
 
 .event-form-section:focus-within {
-    border-color: rgba(var(--brand), 0.35);
+    border-color: rgb(var(--brand) / 0.35);
 }
 
 .event-section-header {
@@ -422,7 +422,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     margin-bottom: 1.15rem;
     flex-wrap: wrap;
     padding-bottom: 0.7rem;
-    border-bottom: 1px solid rgba(var(--muted), 0.1);
+    border-bottom: 1px solid rgb(var(--muted) / 0.1);
 }
 
 .event-section-title-wrap {
@@ -438,7 +438,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: rgba(var(--brand), 0.1);
+    background: rgb(var(--brand) / 0.1);
     color: rgb(var(--brand));
     font-size: 1.15rem;
     flex-shrink: 0;
@@ -487,7 +487,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     font-size: 0.74rem;
     color: rgb(var(--muted));
     font-weight: 600;
-    background: rgba(var(--muted), 0.1);
+    background: rgb(var(--muted) / 0.1);
     padding: 0.1rem 0.45rem;
     border-radius: 99px;
 }
@@ -499,8 +499,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     min-height: 48px;
     padding: 0.75rem 1rem;
     border-radius: 12px;
-    border: 1px solid rgba(var(--muted), 0.25);
-    background: rgba(var(--bg), 0.85);
+    border: 1px solid rgb(var(--muted) / 0.25);
+    background: rgb(var(--bg) / 0.85);
     color: rgb(var(--text));
     font: inherit;
     font-size: max(1rem, 1em);
@@ -530,7 +530,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     outline: none;
     border-color: rgb(var(--brand));
     background: rgb(var(--card));
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.16);
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.16);
 }
 
 :is(.event-input, .event-select, .event-textarea):is(:user-invalid, .user-invalid-fallback, .invalid) {
@@ -564,8 +564,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     gap: 0.9rem;
     padding: 0.75rem 1rem;
     border-radius: 14px;
-    background: rgba(var(--muted), 0.06);
-    border: 1px solid rgba(var(--muted), 0.18);
+    background: rgb(var(--muted) / 0.06);
+    border: 1px solid rgb(var(--muted) / 0.18);
     margin-bottom: 0.75rem;
 }
 
@@ -582,8 +582,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     display: flex;
     align-items: center;
     border-radius: 12px;
-    border: 1px solid rgba(var(--muted), 0.25);
-    background: rgba(var(--bg), 0.85);
+    border: 1px solid rgb(var(--muted) / 0.25);
+    background: rgb(var(--bg) / 0.85);
     overflow: hidden;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -591,7 +591,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 .url-slug-wrapper:focus-within {
     border-color: rgb(var(--brand));
     background: rgb(var(--card));
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.16);
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.16);
 }
 
 .url-prefix-badge {
@@ -599,8 +599,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     font-size: 0.88rem;
     font-weight: 700;
     color: rgb(var(--muted));
-    background: rgba(var(--muted), 0.08);
-    border-right: 1px solid rgba(var(--muted), 0.15);
+    background: rgb(var(--muted) / 0.08);
+    border-right: 1px solid rgb(var(--muted) / 0.15);
     white-space: nowrap;
     user-select: none;
 }
@@ -660,17 +660,17 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 /* Image Upload Card */
 .image-upload-card {
-    border: 2px dashed rgba(var(--muted), 0.28);
+    border: 2px dashed rgb(var(--muted) / 0.28);
     border-radius: 16px;
     padding: 1.25rem;
-    background: rgba(var(--muted), 0.02);
+    background: rgb(var(--muted) / 0.02);
     text-align: center;
     transition: all 0.2s ease;
 }
 
 .image-upload-card:hover {
     border-color: rgb(var(--brand));
-    background: rgba(var(--brand), 0.03);
+    background: rgb(var(--brand) / 0.03);
 }
 
 .preview-container {
@@ -724,7 +724,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     gap: 0.75rem;
     padding: 0.85rem 1rem;
     border-radius: 12px;
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     background: rgb(var(--card));
     cursor: pointer;
     transition: border-color 0.2s ease;
@@ -753,7 +753,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 /* Setting Tiles */
 .setting-tile {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.18);
+    border: 1px solid rgb(var(--muted) / 0.18);
     border-radius: 16px;
     padding: 1.15rem 1.25rem;
     margin-bottom: 1rem;
@@ -761,8 +761,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 }
 
 .setting-tile:has(input[type="checkbox"]:checked) {
-    border-color: rgba(var(--brand), 0.45);
-    background: rgba(var(--brand), 0.03);
+    border-color: rgb(var(--brand) / 0.45);
+    background: rgb(var(--brand) / 0.03);
 }
 
 .setting-tile--flyer:has(input[type="checkbox"]:checked) {
@@ -877,7 +877,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 .staff-role-card {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.18);
+    border: 1px solid rgb(var(--muted) / 0.18);
     border-radius: 14px;
     padding: 0.95rem;
     transition: border-color 0.2s ease;
@@ -885,7 +885,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 .staff-role-card:has(input[type="checkbox"]:checked) {
     border-color: rgb(var(--brand));
-    background: rgba(var(--brand), 0.03);
+    background: rgb(var(--brand) / 0.03);
 }
 
 .staff-role-header {
@@ -907,8 +907,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     min-height: 38px;
     padding: 0.3rem 0.5rem;
     border-radius: 8px;
-    border: 1px solid rgba(var(--muted), 0.25);
-    background: rgba(var(--bg), 0.9);
+    border: 1px solid rgb(var(--muted) / 0.25);
+    background: rgb(var(--bg) / 0.9);
     color: rgb(var(--text));
     font: inherit;
     font-weight: 700;
@@ -917,8 +917,8 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 /* Step 4 Review Card */
 .wizard-review-card {
-    background: rgba(var(--brand), 0.04);
-    border: 1px solid rgba(var(--brand), 0.22);
+    background: rgb(var(--brand) / 0.04);
+    border: 1px solid rgb(var(--brand) / 0.22);
     border-radius: 18px;
     padding: 1.25rem 1.35rem;
     margin-bottom: 1.35rem;
@@ -933,7 +933,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 .wizard-review-item {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.14);
+    border: 1px solid rgb(var(--muted) / 0.14);
     border-radius: 12px;
     padding: 0.75rem 0.9rem;
     display: flex;
@@ -960,7 +960,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
 .wizard-review-edit-btn {
     background: transparent;
-    border: 1px solid rgba(var(--brand), 0.3);
+    border: 1px solid rgb(var(--brand) / 0.3);
     color: rgb(var(--brand));
     border-radius: 8px;
     padding: 0.25rem 0.55rem;
@@ -978,7 +978,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     gap: 0.85rem;
     margin-top: 1.5rem;
     padding-top: 1.25rem;
-    border-top: 1px solid rgba(var(--muted), 0.14);
+    border-top: 1px solid rgb(var(--muted) / 0.14);
     flex-wrap: wrap;
 }
 
@@ -994,7 +994,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     min-height: 48px;
     padding: 0.75rem 1.35rem;
     border-radius: 12px;
-    border: 1px solid rgba(var(--muted), 0.28);
+    border: 1px solid rgb(var(--muted) / 0.28);
     background: rgb(var(--card));
     color: rgb(var(--text));
     font: inherit;
@@ -1030,14 +1030,14 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    box-shadow: 0 6px 18px rgba(var(--brand), 0.26);
+    box-shadow: 0 6px 18px rgb(var(--brand) / 0.26);
     transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .wizard-btn-primary:hover,
 .form-publish-btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(var(--brand), 0.32);
+    box-shadow: 0 8px 22px rgb(var(--brand) / 0.32);
 }
 
 .wizard-btn-studio {
@@ -1257,7 +1257,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
             <div class="occurrence-switcher-controls">
                 <?php if ($prevOcc): ?>
-                    <a href="{{ route('host/event/edit/' . $prevOcc['id']) }}" class="admin-action-btn" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; background: rgba(var(--text), 0.06); text-decoration: none; border-radius: 8px; font-weight: 600;">
+                    <a href="{{ route('host/event/edit/' . $prevOcc['id']) }}" class="admin-action-btn" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; background: rgb(var(--text) / 0.06); text-decoration: none; border-radius: 8px; font-weight: 600;">
                         ← Prev
                     </a>
                 <?php endif; ?>
@@ -1281,7 +1281,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                 </div>
 
                 <?php if ($nextOcc): ?>
-                    <a href="{{ route('host/event/edit/' . $nextOcc['id']) }}" class="admin-action-btn" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; background: rgba(var(--text), 0.06); text-decoration: none; border-radius: 8px; font-weight: 600;">
+                    <a href="{{ route('host/event/edit/' . $nextOcc['id']) }}" class="admin-action-btn" style="padding: 0.5rem 0.85rem; font-size: 0.82rem; background: rgb(var(--text) / 0.06); text-decoration: none; border-radius: 8px; font-weight: 600;">
                         Next →
                     </a>
                 <?php endif; ?>
@@ -1626,7 +1626,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         <div class="setting-tile-content">
                             <div class="setting-tile-title">
                                 <span>🔄</span> Convert to Recurring Event Series
-                                <span class="optional-tag" style="font-size:0.7rem; background:rgba(var(--muted),0.12); padding:0.15rem 0.5rem; border-radius:99px; color:rgb(var(--muted));">Optional</span>
+                                <span class="optional-tag" style="font-size:0.7rem; background:rgb(var(--muted) / 0.12); padding:0.15rem 0.5rem; border-radius:99px; color:rgb(var(--muted));">Optional</span>
                             </div>
                             <div class="setting-tile-desc">
                                 Want this event to repeat? Turn this on to automatically generate upcoming occurrences starting from this event's date.
@@ -1634,7 +1634,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         </div>
                     </label>
 
-                    <div id="recurrence-options-panel" style="display: <?= !empty(old('is_recurring')) ? 'block' : 'none' ?>; margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid rgba(var(--brand), 0.15);">
+                    <div id="recurrence-options-panel" style="display: <?= !empty(old('is_recurring')) ? 'block' : 'none' ?>; margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid rgb(var(--brand) / 0.15);">
                         <div class="event-grid-3">
                             <div class="event-field-group">
                                 <label class="event-label" for="recurrence-type">Frequency</label>
@@ -1683,7 +1683,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                             </div>
                         </div>
 
-                        <div id="recurrence-preview-box" style="padding: 0.75rem 1rem; background: rgba(var(--brand), 0.08); border-radius: 10px; font-size: 0.84rem; color: rgb(var(--text)); display: flex; align-items: center; gap: 0.6rem;">
+                        <div id="recurrence-preview-box" style="padding: 0.75rem 1rem; background: rgb(var(--brand) / 0.08); border-radius: 10px; font-size: 0.84rem; color: rgb(var(--text)); display: flex; align-items: center; gap: 0.6rem;">
                             <span style="font-size: 1.1rem;">🗓️</span>
                             <span id="recurrence-preview-text">Configure schedule above to preview recurring occurrences.</span>
                         </div>
@@ -1775,7 +1775,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         </label>
                     </div>
 
-                    <div id="staffing-options-container" style="display: <?= $hasStaffReq ? 'block' : 'none' ?>; margin-top: 1rem; border-top: 1px dashed rgba(var(--muted), 0.2); padding-top: 1.15rem;">
+                    <div id="staffing-options-container" style="display: <?= $hasStaffReq ? 'block' : 'none' ?>; margin-top: 1rem; border-top: 1px dashed rgb(var(--muted) / 0.2); padding-top: 1.15rem;">
                         <p style="margin:0 0 0.9rem 0; font-size:0.88rem; font-weight:700; color:rgb(var(--text));">
                             Select the roles and quantities you need:
                         </p>
@@ -1869,7 +1869,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                             <textarea id="staff-notes" name="staff_notes" class="event-textarea" rows="2" placeholder="e.g. Report by 4:00 PM for gate briefing at Gate 2. Dress code: Black polo shirt."><?= e(old('staff_notes', $staffNotes ?? '')) ?></textarea>
                         </div>
 
-                        <div id="staffing-summary-box" style="background:rgba(var(--brand),0.06); border:1px solid rgba(var(--brand),0.2); border-radius:12px; padding:0.85rem 1.15rem; font-size:0.85rem;">
+                        <div id="staffing-summary-box" style="background:rgb(var(--brand) / 0.06); border:1px solid rgb(var(--brand) / 0.2); border-radius:12px; padding:0.85rem 1.15rem; font-size:0.85rem;">
                             <div style="font-weight:700; color:rgb(var(--brand)); margin-bottom:0.25rem; display:flex; align-items:center; gap:0.4rem;">
                                 <span>📋</span> Staffing Request Summary: <span id="staffing-total-count" style="background:rgb(var(--brand)); color:#fff; padding:1px 8px; border-radius:99px; font-size:0.75rem;">0 Staff</span>
                             </div>
@@ -1967,7 +1967,7 @@ Edit Event - <?= e($event->name) ?> - <?= e($siteName) ?> Host
                                 </div>
                             </div>
                         </label>
-                        <div id="partial-payment-options" style="display:<?= !empty(old('allow_partial_payment', $event->allow_partial_payment ?? 0)) ? 'block' : 'none' ?>; margin-top:1rem; padding-top:1rem; border-top:1px dashed rgba(var(--muted),0.2);">
+                        <div id="partial-payment-options" style="display:<?= !empty(old('allow_partial_payment', $event->allow_partial_payment ?? 0)) ? 'block' : 'none' ?>; margin-top:1rem; padding-top:1rem; border-top:1px dashed rgb(var(--muted) / 0.2);">
                             <label class="event-label" for="partial-payment-min-percent" style="font-size:0.85rem;">Minimum Deposit Percentage</label>
                             <div style="display:flex; align-items:center; gap:0.6rem; margin-top:0.35rem; flex-wrap:wrap;">
                                 <input type="number" id="partial-payment-min-percent" name="partial_payment_min_percent" class="event-input" value="<?= e(old('partial_payment_min_percent', $event->partial_payment_min_percent ?? 25)) ?>" min="10" max="90" step="5" style="width:110px;">

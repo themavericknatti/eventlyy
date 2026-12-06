@@ -62,8 +62,8 @@ $checkedInCount = count($verified_tickets ?? []);
 /* Mobile & Tablet Segmented View Switcher (Hidden on Desktop) */
 .tv-mobile-nav {
     display: none;
-    background: rgba(var(--text), 0.04);
-    border: 1px solid rgba(var(--muted), 0.16);
+    background: rgb(var(--text) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.16);
     padding: 0.35rem;
     border-radius: 14px;
     margin-bottom: 1.25rem;
@@ -99,7 +99,7 @@ $checkedInCount = count($verified_tickets ?? []);
     font-size: 0.7rem;
     padding: 0.1rem 0.45rem;
     border-radius: 99px;
-    background: rgba(var(--brand), 0.14);
+    background: rgb(var(--brand) / 0.14);
     color: rgb(var(--brand));
     font-weight: 800;
 }
@@ -132,7 +132,7 @@ $checkedInCount = count($verified_tickets ?? []);
     font-weight: 700 !important;
     font-family: inherit !important;
     border-radius: 12px !important;
-    border: 1.5px solid rgba(var(--brand), 0.35) !important;
+    border: 1.5px solid rgb(var(--brand) / 0.35) !important;
     background-color: #ffffff !important;
     color: #0f172a !important;
     cursor: pointer;
@@ -150,12 +150,12 @@ $checkedInCount = count($verified_tickets ?? []);
 
 .tv-event-select:hover {
     border-color: rgb(var(--brand)) !important;
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.12);
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.12);
 }
 
 .tv-event-select:focus {
     border-color: rgb(var(--brand)) !important;
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.2);
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.2);
 }
 
 .tv-event-select option {
@@ -186,8 +186,8 @@ $checkedInCount = count($verified_tickets ?? []);
 }
 
 .verification-stat-card {
-    background: rgba(var(--brand), 0.05) !important;
-    border: 1px solid rgba(var(--brand), 0.15) !important;
+    background: rgb(var(--brand) / 0.05) !important;
+    border: 1px solid rgb(var(--brand) / 0.15) !important;
     border-radius: 14px !important;
     padding: 0.75rem 0.5rem !important;
     text-align: center;
@@ -249,7 +249,7 @@ $checkedInCount = count($verified_tickets ?? []);
     overflow: hidden;
     margin-bottom: 0.85rem;
     background: #000000;
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
 }
 
 .scanner-preview-wrapper {
@@ -291,7 +291,7 @@ $checkedInCount = count($verified_tickets ?? []);
 /* Result Ticket Cards (Fluid & High-Contrast) */
 .ticket-display-card {
     border-radius: 16px;
-    border: 1.5px solid rgba(var(--muted), 0.2);
+    border: 1.5px solid rgb(var(--muted) / 0.2);
     background: rgb(var(--card));
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
     overflow: hidden;
@@ -316,15 +316,15 @@ $checkedInCount = count($verified_tickets ?? []);
 .ticket-detail-item {
     padding: 0.65rem 0.75rem !important;
     border-radius: 10px !important;
-    background: rgba(var(--text), 0.03) !important;
-    border: 1px solid rgba(var(--muted), 0.12) !important;
+    background: rgb(var(--text) / 0.03) !important;
+    border: 1px solid rgb(var(--muted) / 0.12) !important;
 }
 
 /* Checked-In Log Side Panel */
 .verification-side-log {
     background: rgb(var(--card));
     border-radius: 20px;
-    border: 1px solid rgba(var(--muted), 0.15);
+    border: 1px solid rgb(var(--muted) / 0.15);
     padding: 1.25rem;
     display: flex;
     flex-direction: column;
@@ -349,14 +349,14 @@ $checkedInCount = count($verified_tickets ?? []);
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem 0.95rem;
-    background: rgba(var(--text), 0.02);
-    border: 1px solid rgba(var(--muted), 0.12);
+    background: rgb(var(--text) / 0.02);
+    border: 1px solid rgb(var(--muted) / 0.12);
     border-left: 4px solid rgb(var(--brand));
     border-radius: 12px;
 }
 
 .verified-ticket-item:hover {
-    background: rgba(var(--brand), 0.04);
+    background: rgb(var(--brand) / 0.04);
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -587,8 +587,8 @@ $checkedInCount = count($verified_tickets ?? []);
                     </button>
                 </div>
                 <div id="scanner-status" class="scanner-status"></div>
-                <div class="scanner-photo-fallback" style="padding: 0.65rem 0.85rem 0.95rem; text-align: center; border-top: 1px dashed rgba(var(--muted), 0.2); background: rgba(var(--card), 0.5);">
-                    <label class="btn-secondary" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.55rem 1.15rem; font-size: 0.85rem; font-weight: 700; border-radius: 11px; cursor: pointer; width: 100%; box-sizing: border-box; background: rgba(var(--brand), 0.08); border-color: rgba(var(--brand), 0.25); color: rgb(var(--brand));">
+                <div class="scanner-photo-fallback" style="padding: 0.65rem 0.85rem 0.95rem; text-align: center; border-top: 1px dashed rgb(var(--muted) / 0.2); background: rgb(var(--card) / 0.5);">
+                    <label class="btn-secondary" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.55rem 1.15rem; font-size: 0.85rem; font-weight: 700; border-radius: 11px; cursor: pointer; width: 100%; box-sizing: border-box; background: rgb(var(--brand) / 0.08); border-color: rgb(var(--brand) / 0.25); color: rgb(var(--brand));">
                         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                             <circle cx="8.5" cy="8.5" r="1.5"/>
@@ -621,7 +621,7 @@ $checkedInCount = count($verified_tickets ?? []);
                         <small class="form-hint" style="margin: 0; font-size: 0.78rem;">
                             Instant check-in updates real-time capacity and entry counters.
                         </small>
-                        <label class="btn-secondary" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 9px; cursor: pointer; background: rgba(var(--brand), 0.06); border-color: rgba(var(--brand), 0.2); color: rgb(var(--brand));" title="Take a photo of QR pass">
+                        <label class="btn-secondary" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 9px; cursor: pointer; background: rgb(var(--brand) / 0.06); border-color: rgb(var(--brand) / 0.2); color: rgb(var(--brand));" title="Take a photo of QR pass">
                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                                 <circle cx="8.5" cy="8.5" r="1.5"/>

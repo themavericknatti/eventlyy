@@ -727,7 +727,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
                 <div><span>Commission Earned:</span> <strong id="orders-sum-comm" style="color:#10b981;">₦0.00</strong></div>
             </div>
 
-            <div class="orders-table-wrapper scrollable-list" style="max-height:360px; overflow-y:auto; margin-top:1rem; border:1px solid rgba(var(--muted),0.15); border-radius:12px;">
+            <div class="orders-table-wrapper scrollable-list" style="max-height:360px; overflow-y:auto; margin-top:1rem; border:1px solid rgb(var(--muted) / 0.15); border-radius:12px;">
                 <table class="tickets-table" style="font-size:0.85rem; width:100%;">
                     <thead>
                         <tr>
@@ -816,8 +816,8 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     border-radius: 10px;
     font-size: 0.85rem;
     font-weight: 600;
-    background: rgba(var(--muted), 0.08);
-    border: 1px solid rgba(var(--muted), 0.2);
+    background: rgb(var(--muted) / 0.08);
+    border: 1px solid rgb(var(--muted) / 0.2);
     color: rgb(var(--text));
     display: inline-flex;
     align-items: center;
@@ -894,9 +894,9 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
 }
 
 .standard-dest {
-    background: rgba(var(--muted), 0.12);
+    background: rgb(var(--muted) / 0.12);
     color: rgb(var(--muted));
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
 }
 
 .ref-badge-sub {
@@ -939,7 +939,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
 .unique-badge {
     font-size: 0.72rem;
     font-weight: 700;
-    background: rgba(var(--muted), 0.12);
+    background: rgb(var(--muted) / 0.12);
     color: rgb(var(--muted));
     padding: 0.15rem 0.45rem;
     border-radius: 6px;
@@ -1080,7 +1080,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     padding: 0.45rem 0.75rem 0.45rem 2.1rem;
     border-radius: 10px;
     font-size: 0.84rem;
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     background: rgb(var(--card));
     color: rgb(var(--text));
     width: 220px;
@@ -1095,7 +1095,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     padding: 0.45rem 0.75rem;
     border-radius: 10px;
     font-size: 0.84rem;
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     background: rgb(var(--card));
     color: rgb(var(--text));
 }
@@ -1104,8 +1104,8 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
 .ref-empty-state {
     text-align: center;
     padding: 3.5rem 1.5rem;
-    background: rgba(var(--muted), 0.03);
-    border: 1px dashed rgba(var(--muted), 0.2);
+    background: rgb(var(--muted) / 0.03);
+    border: 1px dashed rgb(var(--muted) / 0.2);
     border-radius: 16px;
 }
 
@@ -1140,8 +1140,8 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: linear-gradient(135deg, rgba(var(--brand), 0.2), rgba(var(--brand), 0.05));
-    border: 1px solid rgba(var(--brand), 0.25);
+    background: linear-gradient(135deg, rgb(var(--brand) / 0.2), rgb(var(--brand) / 0.05));
+    border: 1px solid rgb(var(--brand) / 0.25);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1172,7 +1172,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
 
 .contact-pill {
     font-size: 0.7rem;
-    background: rgba(var(--muted), 0.08);
+    background: rgb(var(--muted) / 0.08);
     padding: 0.1rem 0.4rem;
     border-radius: 4px;
     color: rgb(var(--muted));
@@ -1190,8 +1190,8 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     font-size: 0.78rem;
     padding: 0.4rem 0.55rem;
     border-radius: 8px;
-    border: 1px solid rgba(var(--muted), 0.2);
-    background: rgba(var(--muted), 0.06);
+    border: 1px solid rgb(var(--muted) / 0.2);
+    background: rgb(var(--muted) / 0.06);
     color: rgb(var(--text));
     width: 100%;
     text-overflow: ellipsis;
@@ -1217,8 +1217,8 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
 }
 
 .copy-ref-btn {
-    border: 1px solid rgba(var(--brand), 0.3);
-    background: rgba(var(--brand), 0.08);
+    border: 1px solid rgb(var(--brand) / 0.3);
+    background: rgb(var(--brand) / 0.08);
     color: rgb(var(--brand));
 }
 
@@ -1342,8 +1342,8 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
 }
 
 .ref-mobile-card {
-    background: rgba(var(--muted), 0.03);
-    border: 1px solid rgba(var(--muted), 0.15);
+    background: rgb(var(--muted) / 0.03);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 16px;
     padding: 1.15rem;
     display: flex;
@@ -1384,7 +1384,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
 
 .ref-m-chip {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.12);
+    border: 1px solid rgb(var(--muted) / 0.12);
     border-radius: 10px;
     padding: 0.6rem 0.75rem;
     display: flex;
@@ -1454,7 +1454,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     background: rgb(var(--card));
     color: rgb(var(--text));
     border-radius: 24px;
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
     width: 100%;
     max-width: 520px;
@@ -1486,7 +1486,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     padding: 0.7rem 0.95rem;
     border-radius: 12px;
     font-size: 0.95rem;
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     background: rgb(var(--card));
     color: rgb(var(--text));
 }
@@ -1497,8 +1497,8 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     margin-bottom: 1.5rem;
     padding: 0.85rem 1rem;
     border-radius: 12px;
-    background: rgba(var(--muted), 0.06);
-    border: 1px solid rgba(var(--muted), 0.15);
+    background: rgb(var(--muted) / 0.06);
+    border: 1px solid rgb(var(--muted) / 0.15);
 }
 
 .ref-preview-label { font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: rgb(var(--muted)); margin-bottom: 0.25rem; }
@@ -1514,8 +1514,8 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     grid-template-columns: repeat(2, 1fr);
     gap: 0.65rem;
     padding: 1rem;
-    background: rgba(var(--muted), 0.06);
-    border: 1px solid rgba(var(--muted), 0.15);
+    background: rgb(var(--muted) / 0.06);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 14px;
     margin-bottom: 1.25rem;
 }
@@ -1530,7 +1530,7 @@ Referral & Affiliate Tracking - <?= e($event->name) ?> - <?= e($siteName) ?>
     display: flex;
     justify-content: space-around;
     padding: 0.75rem 1rem;
-    background: rgba(var(--muted), 0.06);
+    background: rgb(var(--muted) / 0.06);
     border-radius: 10px;
     font-size: 0.85rem;
 }

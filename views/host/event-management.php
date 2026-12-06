@@ -399,7 +399,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                     </div>
                 </div>
 
-                <div style="padding-top:0.75rem; border-top:1px solid rgba(var(--muted), 0.1); display:flex; justify-content:space-between; align-items:center;">
+                <div style="padding-top:0.75rem; border-top:1px solid rgb(var(--muted) / 0.1); display:flex; justify-content:space-between; align-items:center;">
                     <?php if (!$isCompleted): ?>
                         <button type="button" id="add-ticket-manual-btn" class="admin-action-btn primary" style="width:100%; justify-content:center; padding:0.6rem 1rem;">
                             <span>🎟️</span> Issue Complimentary / Offline Ticket
@@ -523,7 +523,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
     <div class="mgmt-tab-panel <?= $currentTab === 'attendees' ? 'active' : '' ?>" id="tab-attendees">
         <section class="form-card" style="padding:1.5rem; border-radius:20px;">
             <!-- Header Toolbar -->
-            <div class="mgmt-table-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px solid rgba(var(--muted), 0.1);">
+            <div class="mgmt-table-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px solid rgb(var(--muted) / 0.1);">
                 <div>
                     <h3 style="margin:0; font-size:1.15rem; font-weight:800;">Registered Attendees</h3>
                     <p style="margin:0.25rem 0 0; font-size:0.82rem; color:rgb(var(--muted));">Manage admissions, gate check-ins, and ticket refunds</p>
@@ -554,7 +554,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                     </div>
                     <div style="display:flex; flex-direction:column; gap:0.5rem;">
                         <?php foreach ($pendingTransactions as $pTx): ?>
-                            <div class="mgmt-pending-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; background:rgb(var(--card)); padding:0.6rem 0.85rem; border-radius:10px; border:1px solid rgba(var(--muted), 0.12);">
+                            <div class="mgmt-pending-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; background:rgb(var(--card)); padding:0.6rem 0.85rem; border-radius:10px; border:1px solid rgb(var(--muted) / 0.12);">
                                 <div class="mgmt-pending-info" style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; min-width:0;">
                                     <strong style="font-size:0.86rem;"><?= e($pTx['payer_name'] ?: 'Guest') ?></strong>
                                     <span style="font-size:0.76rem; color:rgb(var(--muted));">(<?= e($pTx['payer_email']) ?>)</span>
@@ -1194,7 +1194,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
          ════════════════════════════════════════════════════════════════ -->
     <div class="mgmt-tab-panel <?= $currentTab === 'reviews' ? 'active' : '' ?>" id="tab-reviews">
         <section class="form-card" style="padding:1.5rem; border-radius:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem; padding-bottom:1rem; border-bottom:1px solid rgba(var(--muted), 0.1);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem; padding-bottom:1rem; border-bottom:1px solid rgb(var(--muted) / 0.1);">
                 <div>
                     <h3 style="margin:0; font-size:1.15rem; font-weight:800;">⭐ Attendee Ratings &amp; Feedback</h3>
                     <p style="margin:0.25rem 0 0; font-size:0.82rem; color:rgb(var(--muted));">Post-event feedback from verified ticket holders</p>
@@ -1253,12 +1253,12 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
                 <div style="display:flex; flex-direction:column; gap:0.85rem;">
                     <!-- Dedicated Flyer Page Toggle Box -->
-                    <div style="padding:1rem; background:<?= $isFlyerEnabled ? 'rgba(99,102,241,0.06)' : 'rgba(var(--text), 0.02)' ?>; border-radius:14px; border:1.5px solid <?= $isFlyerEnabled ? 'rgba(99,102,241,0.3)' : 'rgba(var(--muted), 0.12)' ?>;">
+                    <div style="padding:1rem; background:<?= $isFlyerEnabled ? 'rgba(99,102,241,0.06)' : 'rgb(var(--text) / 0.02)' ?>; border-radius:14px; border:1.5px solid <?= $isFlyerEnabled ? 'rgba(99,102,241,0.3)' : 'rgb(var(--muted) / 0.12)' ?>;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; margin-bottom:0.65rem; flex-wrap:wrap;">
                             <div>
                                 <div style="display:flex; align-items:center; gap:0.4rem;">
                                     <strong style="font-size:0.92rem; color:rgb(var(--text));">🎨 Dedicated Flyer Page</strong>
-                                    <span style="font-size:0.72rem; font-weight:800; padding:0.15rem 0.5rem; border-radius:10px; <?= $isFlyerEnabled ? 'background:rgba(16,185,129,0.15); color:#059669;' : 'background:rgba(var(--muted),0.15); color:rgb(var(--muted));' ?>">
+                                    <span style="font-size:0.72rem; font-weight:800; padding:0.15rem 0.5rem; border-radius:10px; <?= $isFlyerEnabled ? 'background:rgba(16,185,129,0.15); color:#059669;' : 'background:rgb(var(--muted) / 0.15); color:rgb(var(--muted));' ?>">
                                         <?= $isFlyerEnabled ? '● Active &amp; Live' : '○ Disabled' ?>
                                     </span>
                                 </div>
@@ -1293,7 +1293,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         <?php endif; ?>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; background:rgba(var(--text), 0.02); border-radius:12px; border:1px solid rgba(var(--muted), 0.1);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; background:rgb(var(--text) / 0.02); border-radius:12px; border:1px solid rgb(var(--muted) / 0.1);">
                         <div>
                             <strong style="font-size:0.88rem; display:block;">Edit Event Configuration</strong>
                             <span style="font-size:0.75rem; color:rgb(var(--muted));">Update venue, tiers, pricing, and guest lineups</span>
@@ -1307,7 +1307,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         <?php endif; ?>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; background:rgba(var(--text), 0.02); border-radius:12px; border:1px solid rgba(var(--muted), 0.1);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; background:rgb(var(--text) / 0.02); border-radius:12px; border:1px solid rgb(var(--muted) / 0.1);">
                         <div>
                             <strong style="font-size:0.88rem; display:block;">Promoter &amp; Referral Program</strong>
                             <span style="font-size:0.75rem; color:rgb(var(--muted));">Generate commission tracking links for promoters</span>
@@ -1317,7 +1317,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         </a>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; background:rgba(var(--text), 0.02); border-radius:12px; border:1px solid rgba(var(--muted), 0.1);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; background:rgb(var(--text) / 0.02); border-radius:12px; border:1px solid rgb(var(--muted) / 0.1);">
                         <div>
                             <strong style="font-size:0.88rem; display:block;">Activities &amp; Contests Studio</strong>
                             <span style="font-size:0.75rem; color:rgb(var(--muted));">Create polls, trivia games, and manage attendee engagement</span>
@@ -1327,7 +1327,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         </a>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; background:rgba(var(--text), 0.02); border-radius:12px; border:1px solid rgba(var(--muted), 0.1);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.85rem; background:rgb(var(--text) / 0.02); border-radius:12px; border:1px solid rgb(var(--muted) / 0.1);">
                         <div>
                             <strong style="font-size:0.88rem; display:block;">Duplicate / Clone Event</strong>
                             <span style="font-size:0.75rem; color:rgb(var(--muted));">Create a new draft copy with all ticket tiers and guests</span>
@@ -1343,7 +1343,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
             </section>
 
             <!-- SINGLE DANGER ZONE (THE ONLY DELETE BUTTON ON THIS PAGE) -->
-            <section class="form-card" style="margin-bottom:0; padding:1.5rem; border:1.5px solid rgba(239,68,68,0.25); background:linear-gradient(135deg, rgba(239,68,68,0.02) 0%, rgba(var(--card), 1) 100%);">
+            <section class="form-card" style="margin-bottom:0; padding:1.5rem; border:1.5px solid rgba(239,68,68,0.25); background:linear-gradient(135deg, rgba(239,68,68,0.02) 0%, rgb(var(--card) / 1) 100%);">
                 <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
                     <span style="font-size:1.2rem;">⚠️</span>
                     <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:#ef4444;">Danger Zone</h3>
@@ -1377,7 +1377,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         </div>
                     </div>
                 <?php else: ?>
-                    <div style="padding:0.85rem 1rem; background:rgba(var(--muted),0.06); border-radius:12px; font-size:0.82rem; color:rgb(var(--muted)); line-height:1.45;">
+                    <div style="padding:0.85rem 1rem; background:rgb(var(--muted) / 0.06); border-radius:12px; font-size:0.82rem; color:rgb(var(--muted)); line-height:1.45;">
                         🔒 <strong>Event Deletion Protected:</strong> This event cannot be deleted because 
                         <?= $isCompleted ? 'it has already been marked as completed.' : 'tickets have already been sold to registered attendees.' ?>
                     </div>
@@ -1411,7 +1411,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
         <!-- ═══════════════════════════════════════════════════════════
              STATE A: ACTIVE & APPROVED INTEGRATION
              ═══════════════════════════════════════════════════════════ -->
-        <div class="form-card" style="margin-bottom:1.5rem; padding:1.5rem; border-left:4px solid #10b981; background:linear-gradient(135deg, rgba(16,185,129,0.03) 0%, rgba(var(--card),1) 100%);">
+        <div class="form-card" style="margin-bottom:1.5rem; padding:1.5rem; border-left:4px solid #10b981; background:linear-gradient(135deg, rgba(16,185,129,0.03) 0%, rgb(var(--card) / 1) 100%);">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
                 <div>
                     <div style="display:inline-flex; align-items:center; gap:0.4rem; background:rgba(16,185,129,0.12); color:#059669; font-weight:800; font-size:0.75rem; padding:0.25rem 0.65rem; border-radius:999px; margin-bottom:0.5rem;">
@@ -1425,7 +1425,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                     </p>
                     <?php if (!empty($domainRequest['dns_cname_target'])): ?>
                         <div style="margin-top:0.6rem; font-size:0.78rem; color:rgb(var(--muted));">
-                            DNS CNAME Target: <code style="background:rgba(var(--text),0.05); padding:0.15rem 0.4rem; border-radius:4px; font-weight:700;"><?= e($domainRequest['dns_cname_target']) ?></code>
+                            DNS CNAME Target: <code style="background:rgb(var(--text) / 0.05); padding:0.15rem 0.4rem; border-radius:4px; font-weight:700;"><?= e($domainRequest['dns_cname_target']) ?></code>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -1451,7 +1451,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                 </p>
 
                 <div style="position:relative; margin-bottom:1rem;">
-                    <pre style="background:rgba(var(--text),0.04); border:1px solid rgba(var(--muted),0.15); border-radius:10px; padding:0.85rem 1rem; font-size:0.78rem; overflow-x:auto; font-family:monospace; color:rgb(var(--text));"><code id="code-embed-iframe">&lt;iframe src="<?= e($embedUrl) ?>" width="100%" height="680" frameborder="0" style="border-radius:14px; max-width:520px; box-shadow:0 10px 30px rgba(0,0,0,0.08);" allow="payment"&gt;&lt;/iframe&gt;</code></pre>
+                    <pre style="background:rgb(var(--text) / 0.04); border:1px solid rgb(var(--muted) / 0.15); border-radius:10px; padding:0.85rem 1rem; font-size:0.78rem; overflow-x:auto; font-family:monospace; color:rgb(var(--text));"><code id="code-embed-iframe">&lt;iframe src="<?= e($embedUrl) ?>" width="100%" height="680" frameborder="0" style="border-radius:14px; max-width:520px; box-shadow:0 10px 30px rgba(0,0,0,0.08);" allow="payment"&gt;&lt;/iframe&gt;</code></pre>
                     <button type="button" class="admin-action-btn" onclick="copySnippet('code-embed-iframe', this)" style="position:absolute; top:0.5rem; right:0.5rem; padding:0.35rem 0.65rem; font-size:0.75rem;">
                         📋 Copy Code
                     </button>
@@ -1479,7 +1479,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                 </p>
 
                 <div style="position:relative; margin-bottom:1rem;">
-                    <pre style="background:rgba(var(--text),0.04); border:1px solid rgba(var(--muted),0.15); border-radius:10px; padding:0.85rem 1rem; font-size:0.78rem; overflow-x:auto; font-family:monospace; color:rgb(var(--text));"><code id="code-direct-link"><?= e($webCheckoutUrl) ?></code></pre>
+                    <pre style="background:rgb(var(--text) / 0.04); border:1px solid rgb(var(--muted) / 0.15); border-radius:10px; padding:0.85rem 1rem; font-size:0.78rem; overflow-x:auto; font-family:monospace; color:rgb(var(--text));"><code id="code-direct-link"><?= e($webCheckoutUrl) ?></code></pre>
                     <button type="button" class="admin-action-btn" onclick="copySnippet('code-direct-link', this)" style="position:absolute; top:0.5rem; right:0.5rem; padding:0.35rem 0.65rem; font-size:0.75rem;">
                         📋 Copy Link
                     </button>
@@ -1512,7 +1512,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
             <!-- API Endpoints Table -->
             <div style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem;">
                 <!-- 1. GET Event Details -->
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:rgba(var(--text),0.02); border:1px solid rgba(var(--muted),0.12); border-radius:10px; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:rgb(var(--text) / 0.02); border:1px solid rgb(var(--muted) / 0.12); border-radius:10px; flex-wrap:wrap; gap:0.5rem;">
                     <div style="display:flex; align-items:center; gap:0.6rem;">
                         <span style="background:#0284c7; color:#fff; font-size:0.68rem; font-weight:800; padding:0.2rem 0.5rem; border-radius:6px;">GET</span>
                         <code style="font-size:0.82rem; font-weight:700; color:rgb(var(--text));"><?= e($apiEventUrl) ?></code>
@@ -1526,7 +1526,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                 </div>
 
                 <!-- 2. POST Checkout -->
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:rgba(var(--text),0.02); border:1px solid rgba(var(--muted),0.12); border-radius:10px; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:rgb(var(--text) / 0.02); border:1px solid rgb(var(--muted) / 0.12); border-radius:10px; flex-wrap:wrap; gap:0.5rem;">
                     <div style="display:flex; align-items:center; gap:0.6rem;">
                         <span style="background:#10b981; color:#fff; font-size:0.68rem; font-weight:800; padding:0.2rem 0.5rem; border-radius:6px;">POST</span>
                         <code style="font-size:0.82rem; font-weight:700; color:rgb(var(--text));"><?= e($apiCheckoutUrl) ?></code>
@@ -1540,7 +1540,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                 </div>
 
                 <!-- 3. POST Validate Promo -->
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:rgba(var(--text),0.02); border:1px solid rgba(var(--muted),0.12); border-radius:10px; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:rgb(var(--text) / 0.02); border:1px solid rgb(var(--muted) / 0.12); border-radius:10px; flex-wrap:wrap; gap:0.5rem;">
                     <div style="display:flex; align-items:center; gap:0.6rem;">
                         <span style="background:#8b5cf6; color:#fff; font-size:0.68rem; font-weight:800; padding:0.2rem 0.5rem; border-radius:6px;">POST</span>
                         <code style="font-size:0.82rem; font-weight:700; color:rgb(var(--text));"><?= e(url('api/v1/checkout/validate-promo')) ?></code>
@@ -1554,7 +1554,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                 </div>
 
                 <!-- 4. GET Verify Order -->
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:rgba(var(--text),0.02); border:1px solid rgba(var(--muted),0.12); border-radius:10px; flex-wrap:wrap; gap:0.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:rgb(var(--text) / 0.02); border:1px solid rgb(var(--muted) / 0.12); border-radius:10px; flex-wrap:wrap; gap:0.5rem;">
                     <div style="display:flex; align-items:center; gap:0.6rem;">
                         <span style="background:#f59e0b; color:#fff; font-size:0.68rem; font-weight:800; padding:0.2rem 0.5rem; border-radius:6px;">GET</span>
                         <code style="font-size:0.82rem; font-weight:700; color:rgb(var(--text));"><?= e(url('api/v1/checkout/verify/{reference}')) ?></code>
@@ -1623,7 +1623,7 @@ if (result.success &amp;&amp; result.authorization_url) {
 
             <?php if ($domainRequest['payment_status'] !== 'paid'): ?>
                 <!-- Unpaid Fee Payment Action Card -->
-                <div style="max-width:540px; margin:0 auto 1.5rem; background:linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgba(var(--card),1) 100%); border:1.5px solid rgba(245,158,11,0.35); border-radius:14px; padding:1.5rem; text-align:center;">
+                <div style="max-width:540px; margin:0 auto 1.5rem; background:linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgb(var(--card) / 1) 100%); border:1.5px solid rgba(245,158,11,0.35); border-radius:14px; padding:1.5rem; text-align:center;">
                     <div style="display:inline-flex; align-items:center; gap:0.4rem; background:rgba(245,158,11,0.15); color:#d97706; font-size:0.75rem; font-weight:800; padding:0.25rem 0.65rem; border-radius:999px; margin-bottom:0.6rem;">
                         💳 PAYMENT PENDING
                     </div>
@@ -1642,20 +1642,20 @@ if (result.success &amp;&amp; result.authorization_url) {
                 </div>
             <?php endif; ?>
 
-            <div style="max-width:540px; margin:0 auto 1.5rem; background:rgba(var(--text),0.02); border:1px solid rgba(var(--muted),0.14); border-radius:14px; padding:1.25rem; text-align:left;">
-                <div style="display:flex; justify-content:space-between; padding:0.4rem 0; font-size:0.84rem; border-bottom:1px solid rgba(var(--muted),0.08);">
+            <div style="max-width:540px; margin:0 auto 1.5rem; background:rgb(var(--text) / 0.02); border:1px solid rgb(var(--muted) / 0.14); border-radius:14px; padding:1.25rem; text-align:left;">
+                <div style="display:flex; justify-content:space-between; padding:0.4rem 0; font-size:0.84rem; border-bottom:1px solid rgb(var(--muted) / 0.08);">
                     <span style="color:rgb(var(--muted));">Requested Domain:</span>
                     <strong style="color:rgb(var(--text)); font-family:monospace;"><?= e($domainRequest['requested_domain']) ?></strong>
                 </div>
-                <div style="display:flex; justify-content:space-between; padding:0.4rem 0; font-size:0.84rem; border-bottom:1px solid rgba(var(--muted),0.08);">
+                <div style="display:flex; justify-content:space-between; padding:0.4rem 0; font-size:0.84rem; border-bottom:1px solid rgb(var(--muted) / 0.08);">
                     <span style="color:rgb(var(--muted));">Integration Mode:</span>
                     <span style="text-transform:capitalize; font-weight:600;"><?= e(str_replace('_', ' ', $domainRequest['integration_type'])) ?></span>
                 </div>
-                <div style="display:flex; justify-content:space-between; padding:0.4rem 0; font-size:0.84rem; border-bottom:1px solid rgba(var(--muted),0.08);">
+                <div style="display:flex; justify-content:space-between; padding:0.4rem 0; font-size:0.84rem; border-bottom:1px solid rgb(var(--muted) / 0.08);">
                     <span style="color:rgb(var(--muted));">Setup Fee:</span>
                     <strong><?= get_currency_symbol() . number_format((float)$domainRequest['fee_amount'], 2) ?></strong>
                 </div>
-                <div style="display:flex; justify-content:space-between; padding:0.4rem 0; font-size:0.84rem; border-bottom:1px solid rgba(var(--muted),0.08);">
+                <div style="display:flex; justify-content:space-between; padding:0.4rem 0; font-size:0.84rem; border-bottom:1px solid rgb(var(--muted) / 0.08);">
                     <span style="color:rgb(var(--muted));">Payment Status:</span>
                     <span style="font-weight:700; color:<?= $domainRequest['payment_status'] === 'paid' ? '#10b981' : '#f59e0b' ?>;">
                         <?= $domainRequest['payment_status'] === 'paid' ? '✓ Paid & Confirmed' : '⏳ Awaiting Payment' ?>
@@ -1697,10 +1697,10 @@ if (result.success &amp;&amp; result.authorization_url) {
         <?php endif; ?>
 
         <!-- Feature Presentation Banner -->
-        <div class="form-card" style="margin-bottom:1.5rem; padding:2rem; border-left:4px solid rgb(var(--brand)); background:linear-gradient(135deg, rgba(var(--brand),0.03) 0%, rgba(var(--card),1) 100%);">
+        <div class="form-card" style="margin-bottom:1.5rem; padding:2rem; border-left:4px solid rgb(var(--brand)); background:linear-gradient(135deg, rgb(var(--brand) / 0.03) 0%, rgb(var(--card) / 1) 100%);">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1.25rem;">
                 <div style="flex:1; min-width:280px;">
-                    <div style="display:inline-flex; align-items:center; gap:0.4rem; background:rgba(var(--brand),0.12); color:rgb(var(--brand)); font-weight:800; font-size:0.75rem; padding:0.25rem 0.65rem; border-radius:999px; margin-bottom:0.6rem;">
+                    <div style="display:inline-flex; align-items:center; gap:0.4rem; background:rgb(var(--brand) / 0.12); color:rgb(var(--brand)); font-weight:800; font-size:0.75rem; padding:0.25rem 0.65rem; border-radius:999px; margin-bottom:0.6rem;">
                         ⭐ PREMIUM HOST ADD-ON
                     </div>
                     <h3 style="margin:0 0 0.5rem; font-size:1.3rem; font-weight:800;">
@@ -1720,7 +1720,7 @@ if (result.success &amp;&amp; result.authorization_url) {
             </div>
 
             <!-- Value Proposition Highlights -->
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid rgba(var(--muted),0.12);">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid rgb(var(--muted) / 0.12);">
                 <div style="display:flex; gap:0.65rem; align-items:flex-start;">
                     <span style="font-size:1.25rem;">🌐</span>
                     <div>
@@ -1771,7 +1771,7 @@ if (result.success &amp;&amp; result.authorization_url) {
                             Your Website Domain or Subdomain *
                         </label>
                         <input type="text" id="req-domain" name="requested_domain" required placeholder="e.g. tickets.mainland.com or www.mainland.com or mainland.com" 
-                               style="width:100%; padding:0.75rem 1rem; border:1.5px solid rgba(var(--muted),0.25); border-radius:10px; font-size:0.9rem; background:rgb(var(--card)); color:rgb(var(--text)); outline:none;" />
+                               style="width:100%; padding:0.75rem 1rem; border:1.5px solid rgb(var(--muted) / 0.25); border-radius:10px; font-size:0.9rem; background:rgb(var(--card)); color:rgb(var(--text)); outline:none;" />
                         <span style="font-size:0.75rem; color:rgb(var(--muted)); display:block; margin-top:0.35rem;">
                             Supports both root domains (<code>mainland.com</code> / <code>www.mainland.com</code>) and subdomains (<code>tickets.mainland.com</code>).
                         </span>
@@ -1782,7 +1782,7 @@ if (result.success &amp;&amp; result.authorization_url) {
                             Integration Mode
                         </label>
                         <select id="req-type" name="integration_type" 
-                                style="width:100%; padding:0.75rem 2.6rem 0.75rem 1rem; border:1.5px solid rgba(var(--muted),0.25); border-radius:10px; font-size:0.9rem; background-color:rgb(var(--card)); color:rgb(var(--text)); outline:none;">
+                                style="width:100%; padding:0.75rem 2.6rem 0.75rem 1rem; border:1.5px solid rgb(var(--muted) / 0.25); border-radius:10px; font-size:0.9rem; background-color:rgb(var(--card)); color:rgb(var(--text)); outline:none;">
                             <option value="both">Both: Custom Domain + Headless REST API (Recommended)</option>
                             <option value="custom_domain">Custom Domain / Embed Widget Only</option>
                             <option value="api_access">Headless REST API Only</option>
@@ -1798,11 +1798,11 @@ if (result.success &amp;&amp; result.authorization_url) {
                         Additional Notes or Developer Details (Optional)
                     </label>
                     <textarea id="req-notes" name="host_notes" rows="3" placeholder="e.g. We are building our frontend on Next.js / WordPress / Webflow. Host contact details..." 
-                              style="width:100%; padding:0.75rem 1rem; border:1.5px solid rgba(var(--muted),0.25); border-radius:10px; font-size:0.88rem; background:rgb(var(--card)); color:rgb(var(--text)); outline:none; resize:vertical; font-family:inherit;"></textarea>
+                              style="width:100%; padding:0.75rem 1rem; border:1.5px solid rgb(var(--muted) / 0.25); border-radius:10px; font-size:0.88rem; background:rgb(var(--card)); color:rgb(var(--text)); outline:none; resize:vertical; font-family:inherit;"></textarea>
                 </div>
 
                 <!-- Immediate Paystack Payment Option -->
-                <div style="margin-bottom:1.5rem; padding:1rem; background:rgba(var(--brand),0.05); border:1px solid rgba(var(--brand),0.2); border-radius:10px;">
+                <div style="margin-bottom:1.5rem; padding:1rem; background:rgb(var(--brand) / 0.05); border:1px solid rgb(var(--brand) / 0.2); border-radius:10px;">
                     <label style="display:flex; align-items:center; gap:0.65rem; cursor:pointer; font-size:0.88rem; font-weight:700; color:rgb(var(--text)); margin:0;">
                         <input type="checkbox" name="pay_now" value="1" checked style="width:18px; height:18px; accent-color:rgb(var(--brand)); cursor:pointer;" />
                         <span>🔒 Pay <?= get_currency_symbol() . number_format($domainFee, 2) ?> activation fee now with Paystack</span>
@@ -1812,7 +1812,7 @@ if (result.success &amp;&amp; result.authorization_url) {
                     </span>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding-top:1rem; border-top:1px solid rgba(var(--muted),0.12);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding-top:1rem; border-top:1px solid rgb(var(--muted) / 0.12);">
                     <div style="font-size:0.82rem; color:rgb(var(--muted));">
                         <span>Setup Fee: <strong><?= get_currency_symbol() . number_format($domainFee, 2) ?></strong></span>
                     </div>
@@ -2015,13 +2015,13 @@ if (result.success &amp;&amp; result.authorization_url) {
             🏷️ This ticket will be marked as <strong style="color:#10b981;">Issued by Host</strong> and will provide instant door QR admission.
         </p>
         <label style="display:block; margin-bottom:0.75rem; font-size:0.85rem; font-weight:700;">Attendee Full Name
-            <input type="text" name="attendee_name" required placeholder="Jane Doe" autocomplete="name" style="width:100%; padding:0.55rem 0.75rem; border:1px solid rgba(var(--muted),0.2); border-radius:8px; margin-top:0.25rem; box-sizing:border-box;">
+            <input type="text" name="attendee_name" required placeholder="Jane Doe" autocomplete="name" style="width:100%; padding:0.55rem 0.75rem; border:1px solid rgb(var(--muted) / 0.2); border-radius:8px; margin-top:0.25rem; box-sizing:border-box;">
         </label>
         <label style="display:block; margin-bottom:0.75rem; font-size:0.85rem; font-weight:700;">Attendee Email Address
-            <input type="email" name="attendee_email" required placeholder="attendee@example.com" autocomplete="email" style="width:100%; padding:0.55rem 0.75rem; border:1px solid rgba(var(--muted),0.2); border-radius:8px; margin-top:0.25rem; box-sizing:border-box;">
+            <input type="email" name="attendee_email" required placeholder="attendee@example.com" autocomplete="email" style="width:100%; padding:0.55rem 0.75rem; border:1px solid rgb(var(--muted) / 0.2); border-radius:8px; margin-top:0.25rem; box-sizing:border-box;">
         </label>
         <label style="display:block; margin-bottom:0.75rem; font-size:0.85rem; font-weight:700;">Select Ticket Tier
-            <select name="ticket_type" required style="width:100%; padding:0.55rem 2.6rem 0.55rem 0.75rem; border:1px solid rgba(var(--muted),0.2); border-radius:8px; margin-top:0.25rem; box-sizing:border-box; background-color:rgb(var(--card)); color:rgb(var(--text));">
+            <select name="ticket_type" required style="width:100%; padding:0.55rem 2.6rem 0.55rem 0.75rem; border:1px solid rgb(var(--muted) / 0.2); border-radius:8px; margin-top:0.25rem; box-sizing:border-box; background-color:rgb(var(--card)); color:rgb(var(--text));">
                 <option value="">Select tier…</option>
                 <?php foreach($ticketTypes as $tt): 
                     $optPrice = ((float)$tt['price'] > 0) ? format_price($tt['price']) : 'Free';
@@ -2031,7 +2031,7 @@ if (result.success &amp;&amp; result.authorization_url) {
             </select>
         </label>
         <label style="display:block; margin-bottom:0.5rem; font-size:0.85rem; font-weight:700;">Issuance Type
-            <select name="payment_status" style="width:100%; padding:0.55rem 2.6rem 0.55rem 0.75rem; border:1px solid rgba(var(--muted),0.2); border-radius:8px; margin-top:0.25rem; box-sizing:border-box; background-color:rgb(var(--card)); color:rgb(var(--text));">
+            <select name="payment_status" style="width:100%; padding:0.55rem 2.6rem 0.55rem 0.75rem; border:1px solid rgb(var(--muted) / 0.2); border-radius:8px; margin-top:0.25rem; box-sizing:border-box; background-color:rgb(var(--card)); color:rgb(var(--text));">
                 <option value="Comped">Complimentary (Free Admission)</option>
                 <option value="Paid">Offline Cash Payment (Mark Paid)</option>
             </select>
@@ -2064,7 +2064,7 @@ if (result.success &amp;&amp; result.authorization_url) {
                 <label for="eda-alert-type" style="display:block; font-size:0.84rem; font-weight:700; color:rgb(var(--text)); margin-bottom:0.35rem;">
                     Select Alert Template
                 </label>
-                <select name="alert_type" id="eda-alert-type" style="width:100%; padding:0.65rem 0.85rem; border:1px solid rgba(var(--muted),0.25); border-radius:10px; background-color:rgb(var(--card)); color:rgb(var(--text)); font-size:0.88rem; font-weight:600; cursor:pointer;">
+                <select name="alert_type" id="eda-alert-type" style="width:100%; padding:0.65rem 0.85rem; border:1px solid rgb(var(--muted) / 0.25); border-radius:10px; background-color:rgb(var(--card)); color:rgb(var(--text)); font-size:0.88rem; font-weight:600; cursor:pointer;">
                     <option value="gates_open">🚪 Gates Open Now (Entry Check-in Active)</option>
                     <option value="reminder_2h">⏳ 2 Hours to Kickoff / Doors Open</option>
                     <option value="parking">🚗 Parking, Directions &amp; Arrival Advisory</option>
@@ -2079,7 +2079,7 @@ if (result.success &amp;&amp; result.authorization_url) {
                     <span>Message Notes / Instructions</span>
                     <span style="font-size:0.75rem; color:rgb(var(--muted)); font-weight:500;">(Appended to alert)</span>
                 </label>
-                <textarea name="custom_message" id="eda-custom-msg" rows="3" placeholder="e.g. Please use Gate B on North Entrance. Parking lot is 80% full, follow security signs..." style="width:100%; padding:0.65rem 0.85rem; border:1px solid rgba(var(--muted),0.25); border-radius:10px; background-color:rgb(var(--card)); color:rgb(var(--text)); font-size:0.85rem; line-height:1.45; box-sizing:border-box; font-family:inherit;"></textarea>
+                <textarea name="custom_message" id="eda-custom-msg" rows="3" placeholder="e.g. Please use Gate B on North Entrance. Parking lot is 80% full, follow security signs..." style="width:100%; padding:0.65rem 0.85rem; border:1px solid rgb(var(--muted) / 0.25); border-radius:10px; background-color:rgb(var(--card)); color:rgb(var(--text)); font-size:0.85rem; line-height:1.45; box-sizing:border-box; font-family:inherit;"></textarea>
             </div>
 
             <!-- Live Message Preview Box -->
@@ -2107,12 +2107,12 @@ if (result.success &amp;&amp; result.authorization_url) {
                     </label>
                 </div>
                 <p style="margin:0.45rem 0 0; font-size:0.74rem; color:rgb(var(--muted));">
-                    Attendees receive a scannable mobile pass link (<code style="background:rgba(var(--muted),0.12); padding:2px 4px; border-radius:4px;">/pass/{code}</code>) for 1-second gate entry.
+                    Attendees receive a scannable mobile pass link (<code style="background:rgb(var(--muted) / 0.12); padding:2px 4px; border-radius:4px;">/pass/{code}</code>) for 1-second gate entry.
                 </p>
             </div>
 
             <!-- Actions -->
-            <div style="display:flex; gap:0.65rem; justify-content:flex-end; align-items:center; border-top:1px solid rgba(var(--muted),0.15); padding-top:1rem;">
+            <div style="display:flex; gap:0.65rem; justify-content:flex-end; align-items:center; border-top:1px solid rgb(var(--muted) / 0.15); padding-top:1rem;">
                 <button type="button" id="eda-cancel-btn" class="admin-action-btn" style="padding:0.55rem 1rem; border-radius:10px;">
                     Cancel
                 </button>
@@ -2194,7 +2194,7 @@ main.container:has(.event-mgmt-wrapper) {
 /* ─── Hero Card Styling ─── */
 .mgmt-hero-card {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.12);
+    border: 1px solid rgb(var(--muted) / 0.12);
     border-radius: 20px;
     padding: 1.5rem 1.75rem;
     position: relative;
@@ -2221,7 +2221,7 @@ main.container:has(.event-mgmt-wrapper) {
     overflow: hidden;
     flex-shrink: 0;
     box-shadow: 0 6px 16px rgba(0,0,0,0.1);
-    border: 1px solid rgba(var(--muted), 0.15);
+    border: 1px solid rgb(var(--muted) / 0.15);
 }
 
 .mgmt-hero-thumb {
@@ -2295,7 +2295,7 @@ main.container:has(.event-mgmt-wrapper) {
 }
 
 .mgmt-countdown-pill {
-    background: rgba(var(--muted), 0.08);
+    background: rgb(var(--muted) / 0.08);
     color: rgb(var(--muted));
     font-size: 0.74rem;
     font-weight: 700;
@@ -2361,7 +2361,7 @@ main.container:has(.event-mgmt-wrapper) {
 
 .mgmt-kpi-card {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.12);
+    border: 1px solid rgb(var(--muted) / 0.12);
     border-radius: 16px;
     padding: 1.15rem 1.35rem;
     box-shadow: 0 1px 3px rgba(0,0,0,0.03);
@@ -2401,7 +2401,7 @@ main.container:has(.event-mgmt-wrapper) {
 
 .mgmt-kpi-progress {
     height: 5px;
-    background: rgba(var(--muted), 0.15);
+    background: rgb(var(--muted) / 0.15);
     border-radius: 4px;
     overflow: hidden;
     margin-top: 0.4rem;
@@ -2418,7 +2418,7 @@ main.container:has(.event-mgmt-wrapper) {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    border-bottom: 2px solid rgba(var(--muted), 0.1);
+    border-bottom: 2px solid rgb(var(--muted) / 0.1);
     overflow-x: auto;
     padding: 0.2rem 0.2rem 0.5rem 0.2rem;
     margin-bottom: 1.5rem;
@@ -2459,7 +2459,7 @@ main.container:has(.event-mgmt-wrapper) {
 }
 
 .mgmt-tab-counter {
-    background: rgba(var(--muted), 0.12);
+    background: rgb(var(--muted) / 0.12);
     font-size: 0.72rem;
     font-weight: 800;
     padding: 0.15rem 0.45rem;
@@ -2493,8 +2493,8 @@ main.container:has(.event-mgmt-wrapper) {
 }
 
 .mgmt-tier-item {
-    background: rgba(var(--muted), 0.04);
-    border: 1px solid rgba(var(--muted), 0.1);
+    background: rgb(var(--muted) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.1);
     border-radius: 12px;
     padding: 0.85rem 1rem;
     width: 100%;
@@ -2502,7 +2502,7 @@ main.container:has(.event-mgmt-wrapper) {
 
 .mgmt-tier-bar {
     height: 6px;
-    background: rgba(var(--muted), 0.12);
+    background: rgb(var(--muted) / 0.12);
     border-radius: 4px;
     overflow: hidden;
 }
@@ -2528,7 +2528,7 @@ main.container:has(.event-mgmt-wrapper) {
 
 .attendee-card {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.14);
+    border: 1px solid rgb(var(--muted) / 0.14);
     border-radius: 14px;
     padding: 1rem;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
@@ -2542,7 +2542,7 @@ main.container:has(.event-mgmt-wrapper) {
 }
 
 .attendee-card:hover {
-    border-color: rgba(var(--brand), 0.35);
+    border-color: rgb(var(--brand) / 0.35);
 }
 
 .attendee-card-header {
@@ -2589,10 +2589,10 @@ main.container:has(.event-mgmt-wrapper) {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem 0.75rem;
-    background: rgba(var(--muted), 0.04);
+    background: rgb(var(--muted) / 0.04);
     padding: 0.75rem;
     border-radius: 10px;
-    border: 1px solid rgba(var(--muted), 0.08);
+    border: 1px solid rgb(var(--muted) / 0.08);
     width: 100%;
 }
 
@@ -2646,7 +2646,7 @@ main.container:has(.event-mgmt-wrapper) {
     gap: 0.45rem;
     flex-wrap: wrap;
     padding-top: 0.35rem;
-    border-top: 1px solid rgba(var(--muted), 0.08);
+    border-top: 1px solid rgb(var(--muted) / 0.08);
     width: 100%;
 }
 
@@ -2662,7 +2662,7 @@ main.container:has(.event-mgmt-wrapper) {
 .mgmt-search-input {
     width: 100%;
     padding: 0.55rem 0.85rem;
-    border: 1.5px solid rgba(var(--muted), 0.2);
+    border: 1.5px solid rgb(var(--muted) / 0.2);
     border-radius: 10px;
     font-size: 0.84rem;
     background: rgb(var(--card));
@@ -2683,7 +2683,7 @@ main.container:has(.event-mgmt-wrapper) {
     border-radius: 20px;
     font-size: 0.78rem;
     font-weight: 700;
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     background: transparent;
     color: rgb(var(--muted));
     cursor: pointer;
@@ -2716,7 +2716,7 @@ main.container:has(.event-mgmt-wrapper) {
     font-weight: 700;
     padding: 0.2rem 0.55rem;
     border-radius: 6px;
-    background: rgba(var(--muted), 0.1);
+    background: rgb(var(--muted) / 0.1);
     color: rgb(var(--text));
     white-space: nowrap;
 }
@@ -2726,7 +2726,7 @@ main.container:has(.event-mgmt-wrapper) {
     display: flex;
     gap: 0.75rem;
     padding: 0.75rem;
-    border: 1.5px solid rgba(var(--muted), 0.12);
+    border: 1.5px solid rgb(var(--muted) / 0.12);
     border-radius: 12px;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -2741,7 +2741,7 @@ main.container:has(.event-mgmt-wrapper) {
 .mgmt-qty-input {
     width: 55px;
     padding: 0.25rem 0.4rem;
-    border: 1px solid rgba(var(--muted), 0.2);
+    border: 1px solid rgb(var(--muted) / 0.2);
     border-radius: 6px;
     font-size: 0.8rem;
     text-align: center;
@@ -2750,7 +2750,7 @@ main.container:has(.event-mgmt-wrapper) {
 .mgmt-notes-input {
     width: 100%;
     padding: 0.6rem 0.8rem;
-    border: 1.5px solid rgba(var(--muted), 0.15);
+    border: 1.5px solid rgb(var(--muted) / 0.15);
     border-radius: 10px;
     font-size: 0.85rem;
     resize: vertical;
@@ -2766,15 +2766,15 @@ main.container:has(.event-mgmt-wrapper) {
     align-items: center;
     padding: 0.75rem 0.9rem;
     border-radius: 12px;
-    background: rgba(var(--muted), 0.04);
-    border: 1px solid rgba(var(--muted), 0.08);
+    background: rgb(var(--muted) / 0.04);
+    border: 1px solid rgb(var(--muted) / 0.08);
     width: 100%;
 }
 
 /* ─── Reviews ─── */
 .mgmt-review-card {
-    background: rgba(var(--muted), 0.03);
-    border: 1px solid rgba(var(--muted), 0.12);
+    background: rgb(var(--muted) / 0.03);
+    border: 1px solid rgb(var(--muted) / 0.12);
     border-radius: 14px;
     padding: 1.1rem;
     width: 100%;
@@ -3058,7 +3058,7 @@ main.container:has(.event-mgmt-wrapper) {
 
 .htd-modal-container {
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.22);
+    border: 1px solid rgb(var(--muted) / 0.22);
     border-radius: 22px;
     max-width: 880px;
     width: 100%;
@@ -3093,8 +3093,8 @@ main.container:has(.event-mgmt-wrapper) {
     justify-content: space-between;
     align-items: center;
     padding: 1rem 1.5rem;
-    border-bottom: 1px solid rgba(var(--muted, 100 116 139), 0.15);
-    background: rgba(var(--muted, 100 116 139), 0.03);
+    border-bottom: 1px solid rgb(var(--muted) / 0.15);
+    background: rgb(var(--muted) / 0.03);
     border-top-left-radius: 22px;
     border-top-right-radius: 22px;
     flex-wrap: wrap;
@@ -3124,7 +3124,7 @@ main.container:has(.event-mgmt-wrapper) {
 }
 .htd-m-close-btn:hover {
     color: rgb(var(--text, 15 23 42));
-    background: rgba(var(--muted, 100 116 139), 0.12);
+    background: rgb(var(--muted) / 0.12);
 }
 
 /* Modal Loading */
@@ -3142,7 +3142,7 @@ main.container:has(.event-mgmt-wrapper) {
 .htd-spinner {
     width: 38px;
     height: 38px;
-    border: 3px solid rgba(var(--primary-rgb, 16 138 85), 0.15);
+    border: 3px solid rgb(var(--primary-rgb) / 0.15);
     border-top-color: var(--primary, #108a55);
     border-radius: 50%;
     animation: htdSpin 0.75s linear infinite;
@@ -3162,8 +3162,8 @@ main.container:has(.event-mgmt-wrapper) {
 /* Boarding Pass Shell */
 .htd-m-pass {
     display: flex;
-    background: rgba(var(--muted, 100 116 139), 0.03);
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.18);
+    background: rgb(var(--muted) / 0.03);
+    border: 1px solid rgb(var(--muted) / 0.18);
     border-radius: 18px;
     overflow: hidden;
     position: relative;
@@ -3180,7 +3180,7 @@ main.container:has(.event-mgmt-wrapper) {
 }
 
 .htd-m-event-header {
-    border-bottom: 1px solid rgba(var(--muted, 100 116 139), 0.14);
+    border-bottom: 1px solid rgb(var(--muted) / 0.14);
     padding-bottom: 1rem;
 }
 .htd-m-event-title {
@@ -3213,7 +3213,7 @@ main.container:has(.event-mgmt-wrapper) {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 14px rgba(var(--primary-rgb, 16 138 85), 0.25);
+    box-shadow: 0 4px 14px rgb(var(--primary-rgb) / 0.25);
     flex-shrink: 0;
 }
 .htd-m-attendee-name {
@@ -3246,7 +3246,7 @@ main.container:has(.event-mgmt-wrapper) {
 }
 .htd-metric-box {
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.18);
+    border: 1px solid rgb(var(--muted) / 0.18);
     border-radius: 12px;
     padding: 0.8rem 1rem;
     display: flex;
@@ -3295,8 +3295,8 @@ main.container:has(.event-mgmt-wrapper) {
 
 /* Gate Status Strip */
 .htd-security-bar {
-    background: rgba(var(--primary-rgb, 16 138 85), 0.05);
-    border: 1px solid rgba(var(--primary-rgb, 16 138 85), 0.2);
+    background: rgb(var(--primary-rgb) / 0.05);
+    border: 1px solid rgb(var(--primary-rgb) / 0.2);
     border-radius: 12px;
     padding: 0.75rem 1rem;
     display: flex;
@@ -3329,14 +3329,14 @@ main.container:has(.event-mgmt-wrapper) {
     bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
-    border-left: 2px dashed rgba(var(--muted, 100 116 139), 0.35);
+    border-left: 2px dashed rgb(var(--muted) / 0.35);
 }
 .htd-scallop {
     width: 24px;
     height: 24px;
     border-radius: 50%;
     background: rgb(var(--card, 255 255 255));
-    border: 1px solid rgba(var(--muted, 100 116 139), 0.25);
+    border: 1px solid rgb(var(--muted) / 0.25);
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
@@ -3352,7 +3352,7 @@ main.container:has(.event-mgmt-wrapper) {
 /* Right Stub */
 .htd-m-stub {
     width: 270px;
-    background: rgba(var(--muted, 100 116 139), 0.05);
+    background: rgb(var(--muted) / 0.05);
     padding: 1.5rem 1.25rem;
     display: flex;
     flex-direction: column;
@@ -3379,7 +3379,7 @@ main.container:has(.event-mgmt-wrapper) {
     font-weight: 800;
     padding: 0.15rem 0.45rem;
     border-radius: 6px;
-    background: rgba(var(--primary-rgb, 16 138 85), 0.15);
+    background: rgb(var(--primary-rgb) / 0.15);
     color: var(--primary, #108a55);
 }
 .htd-qr-container {
@@ -3462,9 +3462,9 @@ main.container:has(.event-mgmt-wrapper) {
     background: rgba(239, 68, 68, 0.18);
 }
 .htd-btn--disabled {
-    background: rgba(var(--muted, 100 116 139), 0.08);
+    background: rgb(var(--muted) / 0.08);
     color: rgb(var(--muted, 100 116 139));
-    border-color: rgba(var(--muted, 100 116 139), 0.15);
+    border-color: rgb(var(--muted) / 0.15);
     cursor: not-allowed;
     opacity: 0.75;
 }
@@ -3492,7 +3492,7 @@ main.container:has(.event-mgmt-wrapper) {
         height: 2px;
         transform: translateY(-50%);
         border-left: none;
-        border-top: 2px dashed rgba(var(--muted, 100 116 139), 0.35);
+        border-top: 2px dashed rgb(var(--muted) / 0.35);
     }
     .htd-scallop.top {
         left: -12px;

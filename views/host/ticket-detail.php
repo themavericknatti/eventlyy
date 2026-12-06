@@ -422,9 +422,9 @@ body[data-theme='dark'] .htd-shell {
     border-radius: 20px;
 }
 .htd-pill--brand {
-    background: rgba(var(--htd-primary-rgb), 0.12);
+    background: rgb(var(--htd-primary-rgb) / 0.12);
     color: var(--htd-primary);
-    border: 1px solid rgba(var(--htd-primary-rgb), 0.25);
+    border: 1px solid rgb(var(--htd-primary-rgb) / 0.25);
 }
 .htd-pill--indigo {
     background: rgba(99, 102, 241, 0.12);
@@ -490,16 +490,16 @@ body[data-theme='dark'] .htd-shell {
     border-color: var(--htd-border);
 }
 .htd-btn--subtle:hover {
-    background: rgba(var(--htd-primary-rgb), 0.08);
+    background: rgb(var(--htd-primary-rgb) / 0.08);
     border-color: var(--htd-primary);
 }
 .htd-btn--outline {
     background: transparent;
     color: var(--htd-primary);
-    border-color: rgba(var(--htd-primary-rgb), 0.35);
+    border-color: rgb(var(--htd-primary-rgb) / 0.35);
 }
 .htd-btn--outline:hover {
-    background: rgba(var(--htd-primary-rgb), 0.1);
+    background: rgb(var(--htd-primary-rgb) / 0.1);
 }
 
 /* ─── The Boarding Pass Ticket Card ─── */
@@ -616,7 +616,7 @@ body[data-theme='dark'] .htd-shell {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(var(--htd-primary-rgb), 0.25);
+    box-shadow: 0 4px 12px rgb(var(--htd-primary-rgb) / 0.25);
     flex-shrink: 0;
 }
 .htd-attendee-name {
@@ -705,8 +705,8 @@ body[data-theme='dark'] .htd-shell {
 
 /* Security Bar */
 .htd-security-bar {
-    background: rgba(var(--htd-primary-rgb), 0.04);
-    border: 1px solid rgba(var(--htd-primary-rgb), 0.18);
+    background: rgb(var(--htd-primary-rgb) / 0.04);
+    border: 1px solid rgb(var(--htd-primary-rgb) / 0.18);
     border-radius: 12px;
     padding: 0.75rem 1rem;
     display: flex;
@@ -743,7 +743,7 @@ body[data-theme='dark'] .htd-shell {
     bottom: 16px;
     left: 50%;
     transform: translateX(-50%);
-    border-left: 2px dashed rgba(var(--htd-muted), 0.3);
+    border-left: 2px dashed rgb(var(--htd-muted) / 0.3);
 }
 .htd-scallop {
     width: 26px;
@@ -797,7 +797,7 @@ body[data-theme='dark'] .htd-shell {
     font-weight: 800;
     padding: 0.2rem 0.45rem;
     border-radius: 6px;
-    background: rgba(var(--htd-primary-rgb), 0.12);
+    background: rgb(var(--htd-primary-rgb) / 0.12);
     color: var(--htd-primary);
 }
 
@@ -884,9 +884,9 @@ body[data-theme='dark'] .htd-shell {
     background: rgba(239, 68, 68, 0.18);
 }
 .htd-btn--disabled {
-    background: rgba(var(--htd-muted), 0.08);
+    background: rgb(var(--htd-muted) / 0.08);
     color: var(--htd-muted);
-    border-color: rgba(var(--htd-muted), 0.15);
+    border-color: rgb(var(--htd-muted) / 0.15);
     cursor: not-allowed;
     opacity: 0.75;
 }
@@ -1001,7 +1001,7 @@ body[data-theme='dark'] .htd-shell {
         height: 2px;
         transform: translateY(-50%);
         border-left: none;
-        border-top: 2px dashed rgba(var(--htd-muted), 0.3);
+        border-top: 2px dashed rgb(var(--htd-muted) / 0.3);
     }
     .htd-scallop {
         top: 50%;

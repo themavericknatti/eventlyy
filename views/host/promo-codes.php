@@ -55,7 +55,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 .promo-hero-card {
     padding: 1.5rem 1.75rem;
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.16);
+    border: 1px solid rgb(var(--muted) / 0.16);
     border-radius: 20px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
     margin-bottom: 1.75rem;
@@ -80,7 +80,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 /* Form Card */
 .promo-form-section {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.15);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 22px;
     padding: 1.5rem;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
@@ -116,8 +116,8 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
     width: 100%;
     padding: 0.65rem 0.95rem;
     border-radius: 12px;
-    border: 1px solid rgba(var(--muted), 0.2);
-    background: rgba(var(--card), 0.6);
+    border: 1px solid rgb(var(--muted) / 0.2);
+    background: rgb(var(--card) / 0.6);
     color: rgb(var(--text));
     font-size: 0.9rem;
     font-family: inherit;
@@ -129,7 +129,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 .promo-select:focus {
     outline: none;
     border-color: rgb(var(--brand));
-    box-shadow: 0 0 0 3px rgba(var(--brand), 0.15);
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.15);
 }
 
 .promo-form-row {
@@ -154,7 +154,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
     justify-content: center;
     gap: 0.45rem;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 14px rgba(var(--brand), 0.3);
+    box-shadow: 0 4px 14px rgb(var(--brand) / 0.3);
     margin-top: 0.5rem;
     font-family: inherit;
 }
@@ -167,7 +167,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 /* List Card */
 .promo-list-section {
     background: rgb(var(--card));
-    border: 1px solid rgba(var(--muted), 0.15);
+    border: 1px solid rgb(var(--muted) / 0.15);
     border-radius: 22px;
     padding: 1.5rem;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
@@ -194,9 +194,9 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 
 /* Code Pills */
 .promo-code-pill {
-    background: rgba(var(--brand), 0.1);
+    background: rgb(var(--brand) / 0.1);
     color: rgb(var(--brand));
-    border: 1px solid rgba(var(--brand), 0.25);
+    border: 1px solid rgb(var(--brand) / 0.25);
     padding: 0.25rem 0.65rem;
     border-radius: 8px;
     font-family: monospace;
@@ -233,12 +233,12 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 }
 
 .promo-table-wrap::-webkit-scrollbar-track {
-    background: rgba(var(--muted), 0.06);
+    background: rgb(var(--muted) / 0.06);
     border-radius: 4px;
 }
 
 .promo-table-wrap::-webkit-scrollbar-thumb {
-    background: rgba(var(--muted), 0.24);
+    background: rgb(var(--muted) / 0.24);
     border-radius: 4px;
 }
 
@@ -252,26 +252,26 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 }
 
 .promo-table th {
-    background: rgba(var(--muted), 0.05);
+    background: rgb(var(--muted) / 0.05);
     color: rgb(var(--muted));
     font-size: 0.76rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 0.85rem 1rem;
-    border-bottom: 1px solid rgba(var(--muted), 0.15);
+    border-bottom: 1px solid rgb(var(--muted) / 0.15);
     white-space: nowrap;
 }
 
 .promo-table td {
     padding: 0.95rem 1rem;
-    border-bottom: 1px solid rgba(var(--muted), 0.08);
+    border-bottom: 1px solid rgb(var(--muted) / 0.08);
     color: rgb(var(--text));
     vertical-align: middle;
 }
 
 .promo-table tr:hover td {
-    background: rgba(var(--muted), 0.03);
+    background: rgb(var(--muted) / 0.03);
 }
 
 .promo-cell-event {
@@ -299,7 +299,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 }
 
 .promo-table th.promo-col-action {
-    background: rgba(var(--card), 0.98);
+    background: rgb(var(--card) / 0.98);
 }
 
 .promo-table tr:hover td.promo-col-action {
@@ -348,8 +348,8 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 }
 
 .promo-card {
-    background: rgba(var(--card), 0.7);
-    border: 1px solid rgba(var(--muted), 0.14);
+    background: rgb(var(--card) / 0.7);
+    border: 1px solid rgb(var(--muted) / 0.14);
     border-radius: 16px;
     padding: 1.15rem;
     display: flex;
@@ -365,7 +365,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
     gap: 0.5rem;
     flex-wrap: wrap;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgba(var(--muted), 0.1);
+    border-bottom: 1px solid rgb(var(--muted) / 0.1);
 }
 
 .promo-card-detail {
@@ -393,7 +393,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 .promo-card-footer {
     margin-top: 0.35rem;
     padding-top: 0.65rem;
-    border-top: 1px solid rgba(var(--muted), 0.1);
+    border-top: 1px solid rgb(var(--muted) / 0.1);
 }
 
 /* Empty State */
@@ -497,7 +497,7 @@ Promo Codes &amp; Discounts - <?= e($siteName) ?> Host
 
 <!-- Page Hero Card -->
 <section class="promo-hero-card">
-    <span class="panel-badge" style="background:rgba(var(--brand), 0.12); color:rgb(var(--brand)); border:1px solid rgba(var(--brand), 0.25);">🏷️ Marketing &amp; Sales</span>
+    <span class="panel-badge" style="background:rgb(var(--brand) / 0.12); color:rgb(var(--brand)); border:1px solid rgb(var(--brand) / 0.25);">🏷️ Marketing &amp; Sales</span>
     <h1>Promo Codes &amp; Discounts</h1>
     <p class="lede" style="margin:0; font-size:0.92rem; color:rgb(var(--muted));">
         Create custom discount coupons, limited-time percentage offers, and fixed rebates for your event tickets.
