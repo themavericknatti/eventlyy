@@ -1039,284 +1039,276 @@ Gate Security Scanner - <?= e($event['name'] ?? 'Evently') ?>
 
 @section('script')
 <script>
-// ── CSRF Token & Routes ──
+// -- CSRF Token & Routes --
 var CSRF_TOKEN = '<?= csrf_token() ?>';
 var VERIFY_URL = '<?= route("/teams/verify-ticket") ?>';
 var TOTAL_CAPACITY = <?= (int)($stats['total_tickets'] ?? 0) ?>;
-
-// ── State ──
-var html5QrcodeScanner = null;
-var isProcessing = false;
-var isScanLocked = false;
-var lastScannedCode = '';
-var lastScanTime = 0;
 var resumeTimerInterval = null;
-var audioCtx = null;
-var activeCameraTrack = null;
-var isTorchOn = false;
-var videoObserver = null;
 
-// ── Camera Video Observer (enforces playsinline on iOS Safari) ──
-function enforcePlaysInline(elementId) {
-    var container = document.getElementById(elementId);
-    if (!container) return;
-    var videos = container.querySelectorAll('video');
-    videos.forEach(function (v) {
-        v.setAttribute('playsinline', 'true');
-        v.setAttribute('webkit-playsinline', 'true');
-        v.setAttribute('muted', 'true');
-        v.muted = true;
-        v.autoplay = true;
-    });
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function setupVideoObserver(elementId) {
-    if (videoObserver) {
-        videoObserver.disconnect();
-        videoObserver = null;
+function formatNumber(n) {
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function renderCameraError(msg) {
+    var readerEl = document.getElementById('qr-reader');
+    if (!readerEl) return;
+    readerEl.innerHTML = '<div class="sc-camera-placeholder">' +
+        '<div style="font-size:2.5rem; margin-bottom:0.5rem; color:#ef4444;">??</div>' +
+        '<strong style="color:#ef4444; font-size:1rem; margin-bottom:0.35rem;">Camera Access Notice</strong>' +
+        '<p class="sc-camera-desc">' + escapeHtml(msg) + '</p>' +
+        '<div style="display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center;">' +
+        '<button type="button" class="sc-btn-cam-start" onclick="startQrScanner()" style="padding:0.5rem 1.1rem; font-size:0.85rem;">Retry Camera</button>' +
+        '<button type="button" class="sc-btn-upload" onclick="switchMode(\'manual\')">Manual Entry</button>' +
+        '</div></div>';
+}
+
+function showScanAlert(msg, isSuccess, statusType) {
+    var alertBox = document.getElementById('scan-alert');
+    if (!alertBox) return;
+    alertBox.style.display = 'block';
+    alertBox.className = 'sc-alert ' + (isSuccess ? 'alert-success' : (statusType === 'duplicate' ? 'alert-warning' : 'alert-error'));
+    alertBox.textContent = msg;
+    setTimeout(function() { alertBox.style.display = 'none'; }, 5000);
+}
+
+function handleScanResponse(data, code) {
+    var statusType = data.status || (data.success ? 'success' : 'error');
+    var ticket = data.ticket || null;
+    var attendeeName = ticket ? (ticket.attendee_name || 'Attendee') : 'Guest';
+    var typeName = ticket ? (ticket.ticket_type_name || ticket.ticket_type || 'General Admission') : 'Admission Pass';
+    var displayCode = ticket ? (ticket.id || code) : code;
+
+    if (data.success) {
+        EventlyyScanner.playSound('success');
+        EventlyyScanner.vibrate('success');
+    } else if (statusType === 'duplicate') {
+        EventlyyScanner.playSound('duplicate');
+        EventlyyScanner.vibrate('duplicate');
+    } else {
+        EventlyyScanner.playSound('error');
+        EventlyyScanner.vibrate('error');
     }
-    var container = document.getElementById(elementId);
-    if (!container || !window.MutationObserver) return;
 
-    videoObserver = new MutationObserver(function () {
-        enforcePlaysInline(elementId);
-    });
-    videoObserver.observe(container, { childList: true, subtree: true });
-}
+    var resultCard = document.getElementById('scan-result-card');
+    if (resultCard) {
+        resultCard.style.display = 'flex';
+        var iconEl = document.getElementById('sc-result-icon');
+        var headlineEl = document.getElementById('sc-result-headline');
+        var nameEl = document.getElementById('sc-result-attendee');
+        var metaEl = document.getElementById('sc-result-meta');
+        var noteEl = document.getElementById('sc-result-note');
+        var badgesEl = document.getElementById('sc-result-badges');
+        var seatingEl = document.getElementById('sc-result-seating');
+        var companionsEl = document.getElementById('sc-result-companions');
 
-// ── Camera Selection & Hardware Autofocus Optimizations ──
-function selectOptimalBackCamera(cameras) {
-    if (!cameras || cameras.length === 0) return null;
-    if (cameras.length === 1) return cameras[0];
+        if (badgesEl) badgesEl.innerHTML = '';
+        if (seatingEl) { seatingEl.style.display = 'none'; seatingEl.innerHTML = ''; }
+        if (companionsEl) { companionsEl.style.display = 'none'; companionsEl.innerHTML = ''; }
 
-    var scored = cameras.map(function (cam) {
-        var lbl = (cam.label || '').toLowerCase();
-        var score = 0;
-        if (lbl.indexOf('back') !== -1 || lbl.indexOf('rear') !== -1 || lbl.indexOf('environment') !== -1) {
-            score += 100;
+        if (data.success) {
+            resultCard.className = 'sc-result-card result-success';
+            if (iconEl) iconEl.textContent = '?';
+            if (headlineEl) headlineEl.textContent = 'ADMIT ATTENDEE';
+            if (nameEl) nameEl.textContent = attendeeName;
+            if (metaEl) metaEl.textContent = typeName + ' � #' + displayCode;
+            if (noteEl) noteEl.textContent = data.message || 'Pass verified and checked in.';
+        } else if (statusType === 'duplicate') {
+            resultCard.className = 'sc-result-card result-warning';
+            if (iconEl) iconEl.textContent = '?';
+            if (headlineEl) headlineEl.textContent = 'ALREADY CHECKED IN';
+            if (nameEl) nameEl.textContent = attendeeName;
+            if (metaEl) metaEl.textContent = typeName + ' � #' + displayCode;
+            if (noteEl) noteEl.textContent = data.message || 'Duplicate scan blocked.';
+        } else if (statusType === 'layaway_incomplete') {
+            resultCard.className = 'sc-result-card result-warning';
+            if (iconEl) iconEl.textContent = '?';
+            if (headlineEl) headlineEl.textContent = 'LAYAWAY PAYMENT INCOMPLETE';
+            if (nameEl) nameEl.textContent = attendeeName;
+            if (metaEl) metaEl.textContent = typeName + ' � #' + displayCode;
+            if (noteEl) noteEl.textContent = data.message || 'Installment balance is not fully paid.';
+        } else {
+            resultCard.className = 'sc-result-card result-error';
+            if (iconEl) iconEl.textContent = '?';
+            if (headlineEl) headlineEl.textContent = 'ENTRY DENIED';
+            if (nameEl) nameEl.textContent = attendeeName !== 'Guest' ? attendeeName : ('Code: ' + code);
+            if (metaEl) metaEl.textContent = '#' + displayCode;
+            if (noteEl) noteEl.textContent = data.message || 'Ticket code is invalid or cancelled.';
         }
-        // Penalize ultra-wide / 0.5x fixed focus lenses
-        if (lbl.indexOf('ultra') !== -1 || lbl.indexOf('0.5') !== -1 || lbl.indexOf('wide angle') !== -1) {
-            score -= 80;
-        }
-        // Penalize telephoto (2x, 3x, zoom)
-        if (lbl.indexOf('telephoto') !== -1 || lbl.indexOf('zoom') !== -1 || lbl.indexOf('2x') !== -1 || lbl.indexOf('3x') !== -1) {
-            score -= 60;
-        }
-        // Favor primary autofocus back camera
-        if (lbl.indexOf('main') !== -1 || lbl.indexOf('primary') !== -1 || lbl.indexOf('camera 0') !== -1 || lbl.indexOf('1x') !== -1) {
-            score += 50;
-        }
-        return { cam: cam, score: score };
-    });
 
-    scored.sort(function (a, b) { return b.score - a.score; });
-    return scored[0].cam;
-}
-
-function applyCameraTrackEnhancements(containerId) {
-    try {
-        var container = document.getElementById(containerId);
-        if (!container) return;
-        var video = container.querySelector('video');
-        if (!video || !video.srcObject) return;
-        var stream = video.srcObject;
-        var tracks = stream.getVideoTracks ? stream.getVideoTracks() : [];
-        if (!tracks || tracks.length === 0) return;
-
-        activeCameraTrack = tracks[0];
-        var caps = (typeof activeCameraTrack.getCapabilities === 'function') ? activeCameraTrack.getCapabilities() : null;
-
-        if (caps && activeCameraTrack.applyConstraints) {
-            var adv = {};
-            if (caps.focusMode && Array.isArray(caps.focusMode) && caps.focusMode.indexOf('continuous') !== -1) {
-                adv.focusMode = 'continuous';
-            }
-            if (caps.exposureMode && Array.isArray(caps.exposureMode) && caps.exposureMode.indexOf('continuous') !== -1) {
-                adv.exposureMode = 'continuous';
-            }
-            if (caps.whiteBalanceMode && Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.indexOf('continuous') !== -1) {
-                adv.whiteBalanceMode = 'continuous';
+        if (ticket) {
+            var kind = ticket.ticket_kind || 'standard';
+            var kindIcons = { standard: '??', duo: '??', group: '??', seated: '???' };
+            var kindLabels = { standard: 'Standard Pass', duo: 'Duo Pass (Admits 2)', group: 'Group Pass', seated: 'Reserved Seating' };
+            if (badgesEl) {
+                var kindHtml = '<span class="sc-badge-kind">' + (kindIcons[kind] || '??') + ' ' + (kindLabels[kind] || kind) + '</span>';
+                if (ticket.attendee_role && ticket.attendee_role !== 'primary') {
+                    var roleLabel = ticket.attendee_role === 'plus_one' ? '?? Plus-One Guest' : '?? Group Member';
+                    kindHtml += '<span class="sc-badge-role">' + roleLabel + '</span>';
+                }
+                badgesEl.innerHTML = kindHtml;
             }
 
-            if (Object.keys(adv).length > 0) {
-                activeCameraTrack.applyConstraints({ advanced: [adv] }).catch(function () {});
+            var seatDisplay = ticket.seat_display || '';
+            if (!seatDisplay && (ticket.assigned_seat || ticket.section_name || ticket.row_name)) {
+                var sParts = [];
+                if (ticket.section_name) sParts.push('Sec ' + ticket.section_name);
+                if (ticket.row_name) sParts.push('Row ' + ticket.row_name);
+                if (ticket.assigned_seat) sParts.push('Seat ' + ticket.assigned_seat);
+                seatDisplay = sParts.join(' � ');
+            }
+            if (seatDisplay && seatingEl) {
+                seatingEl.style.display = 'flex';
+                seatingEl.innerHTML = '<span>??</span> <strong>' + escapeHtml(seatDisplay) + '</strong> <span style="font-size:0.75rem; font-weight:600; opacity:0.85; margin-left:auto;">Direct to Usher</span>';
             }
 
-            updateSecurityTorchVisibility(!!caps.torch);
+            if (ticket.companions && ticket.companions.length > 0 && companionsEl) {
+                companionsEl.style.display = 'flex';
+                var compHtml = '<div style="font-weight:700; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em;">Group / Companion Status</div>';
+                ticket.companions.forEach(function(comp) {
+                    var cState = comp.checked_in == 1 ? '<span style="color:#059669; font-weight:700;">? In Venue</span>' : '<span style="color:#d97706; font-weight:600;">? Awaiting Entry</span>';
+                    var cSeat = comp.assigned_seat ? (' � Seat: ' + comp.assigned_seat) : '';
+                    compHtml += '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                        '<span>' + escapeHtml(comp.attendee_name || 'Companion') + cSeat + '</span>' +
+                        cState + '</div>';
+                });
+                companionsEl.innerHTML = compHtml;
+            }
         }
-    } catch (e) {
-        console.warn('Track enhancement error:', e);
+
+        var secondsLeft = 3;
+        var timerEl = document.getElementById('sc-resume-timer');
+        if (timerEl) timerEl.textContent = 'Resuming in ' + secondsLeft + 's...';
+        if (resumeTimerInterval) clearInterval(resumeTimerInterval);
+        resumeTimerInterval = setInterval(function() {
+            secondsLeft--;
+            if (secondsLeft > 0) {
+                if (timerEl) timerEl.textContent = 'Resuming in ' + secondsLeft + 's...';
+            } else {
+                resumeCameraScanner();
+            }
+        }, 1000);
     }
+
+    var countEl = document.getElementById('my-scan-count');
+    var barFill = document.getElementById('scan-progress-bar');
+    var pctLbl = document.getElementById('scan-pct-lbl');
+    var logContainer = document.getElementById('scan-log-container');
+
+    if (data.success) {
+        if (countEl) {
+            var current = parseInt(countEl.textContent.replace(/,/g, '') || '0', 10) || 0;
+            var nextCount = current + 1;
+            countEl.textContent = formatNumber(nextCount);
+            if (TOTAL_CAPACITY > 0 && barFill && pctLbl) {
+                var newPct = Math.min(100, Math.round((nextCount / TOTAL_CAPACITY) * 100));
+                barFill.style.width = newPct + '%';
+                pctLbl.textContent = newPct + '% checked-in';
+            }
+        }
+        if (logContainer) {
+            var seatTag = (ticket && ticket.assigned_seat) ? (' � ?? Seat ' + escapeHtml(ticket.assigned_seat)) : '';
+            var roleTag = (ticket && ticket.attendee_role && ticket.attendee_role !== 'primary') ? (' � ' + (ticket.attendee_role === 'plus_one' ? '?? Plus-One' : '?? Group')) : '';
+            logContainer.insertAdjacentHTML('afterbegin',
+                '<div class="sc-log-item">' +
+                '<div class="sc-log-item-left"><span class="sc-log-name">' + escapeHtml(attendeeName) + '</span>' +
+                '<span class="sc-log-sub">#' + escapeHtml(String(displayCode)) + ' � ' + escapeHtml(typeName) + seatTag + roleTag + ' � ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'}) + '</span></div>' +
+                '<span class="sc-log-badge sc-log-in">? ADMIT</span></div>'
+            );
+        }
+    } else if (logContainer) {
+        var badgeClass = statusType === 'duplicate' ? 'sc-log-warn' : 'sc-log-deny';
+        var badgeLabel = statusType === 'duplicate' ? 'DUP' : 'DENY';
+        logContainer.insertAdjacentHTML('afterbegin',
+            '<div class="sc-log-item">' +
+            '<div class="sc-log-item-left"><span class="sc-log-name">' + escapeHtml(attendeeName) + ' (#' + escapeHtml(displayCode) + ')</span>' +
+            '<span class="sc-log-sub">' + escapeHtml(data.message || 'Check-in failed') + ' � ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'}) + '</span></div>' +
+            '<span class="sc-log-badge ' + badgeClass + '">' + badgeLabel + '</span></div>'
+        );
+    }
+
+    showScanAlert(data.message || (data.success ? 'Admitted' : 'Entry denied'), !!data.success, statusType);
 }
 
-function updateSecurityTorchVisibility(hasTorch) {
-    var torchBtn = document.getElementById('sec-torch-toggle-btn');
-    if (!torchBtn) return;
-    torchBtn.style.display = hasTorch ? 'inline-flex' : 'none';
+var secScanner = window.EventlyyScanner
+    ? window.EventlyyScanner.createController({
+        containerId: 'qr-reader',
+        focusWrapperId: 'sc-viewfinder-wrap',
+        torchBtnId: 'sec-torch-toggle-btn',
+        cooldownMs: 2600,
+        onError: renderCameraError,
+        onVerify: function(code) {
+            var processingOverlay = document.getElementById('scan-processing');
+            if (processingOverlay) processingOverlay.style.display = 'flex';
+
+            return EventlyyScanner.postVerifyJson(
+                VERIFY_URL,
+                { code: code, ticket_code: code },
+                CSRF_TOKEN
+            )
+            .then(function(data) {
+                handleScanResponse(data, code);
+            })
+            .catch(function(err) {
+                EventlyyScanner.playSound('error');
+                EventlyyScanner.vibrate('error');
+                showScanAlert(err.message || 'Network error. Please check connection.', false, 'error');
+            })
+            .finally(function() {
+                if (processingOverlay) processingOverlay.style.display = 'none';
+            });
+        }
+    })
+    : null;
+
+function startQrScanner() {
+    if (secScanner) secScanner.start();
+}
+
+function stopQrScanner() {
+    if (secScanner) secScanner.stop();
 }
 
 function toggleSecurityTorch() {
-    if (!activeCameraTrack || typeof activeCameraTrack.applyConstraints !== 'function') return;
-    isTorchOn = !isTorchOn;
-    activeCameraTrack.applyConstraints({
-        advanced: [{ torch: isTorchOn }]
-    }).then(function () {
-        var torchBtn = document.getElementById('sec-torch-toggle-btn');
-        if (torchBtn) {
-            torchBtn.innerHTML = isTorchOn ? '🔦 Torch ON' : '⚡ Torch';
-            torchBtn.style.background = isTorchOn ? '#f59e0b' : '';
-            torchBtn.style.color = isTorchOn ? '#000000' : '';
-        }
-    }).catch(function (e) {
-        console.warn('Security torch failed:', e);
-        isTorchOn = false;
-    });
+    if (secScanner) secScanner.toggleTorch();
 }
 
-function setupTapToFocus(wrapperId) {
-    var wrapper = document.getElementById(wrapperId);
-    if (!wrapper || wrapper.dataset.focusBound) return;
-    wrapper.dataset.focusBound = 'true';
-
-    wrapper.addEventListener('click', function (e) {
-        if (!activeCameraTrack || typeof activeCameraTrack.applyConstraints !== 'function') return;
-
-        var rect = wrapper.getBoundingClientRect();
-        var x = (e.clientX - rect.left) / rect.width;
-        var y = (e.clientY - rect.top) / rect.height;
-
-        showSecurityFocusRing(wrapper, e.clientX - rect.left, e.clientY - rect.top);
-
-        var caps = (typeof activeCameraTrack.getCapabilities === 'function') ? activeCameraTrack.getCapabilities() : null;
-        var adv = {};
-        if (caps && caps.pointsOfInterest) {
-            adv.pointsOfInterest = [{ x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) }];
-        }
-        if (caps && caps.focusMode && Array.isArray(caps.focusMode) && caps.focusMode.indexOf('continuous') !== -1) {
-            adv.focusMode = 'continuous';
-        }
-        if (Object.keys(adv).length > 0) {
-            activeCameraTrack.applyConstraints({ advanced: [adv] }).catch(function () {});
-        }
-    });
-}
-
-function showSecurityFocusRing(container, x, y) {
-    var ring = document.createElement('div');
-    ring.className = 'scanner-focus-ring';
-    ring.style.position = 'absolute';
-    ring.style.left = (x - 25) + 'px';
-    ring.style.top = (y - 25) + 'px';
-    ring.style.width = '50px';
-    ring.style.height = '50px';
-    ring.style.border = '2px solid #10b981';
-    ring.style.borderRadius = '8px';
-    ring.style.pointerEvents = 'none';
-    ring.style.zIndex = '100';
-    ring.style.boxShadow = '0 0 12px rgba(16, 185, 129, 0.6)';
-    ring.style.animation = 'scFocusPulse 0.45s ease-out forwards';
-    container.appendChild(ring);
-    setTimeout(function () {
-        if (ring.parentNode) ring.parentNode.removeChild(ring);
-    }, 500);
-}
-
-// ── Web Audio API Engine & Mobile Audio Unlock ──
-function getAudioContext() {
-    if (!audioCtx) {
-        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-        }
+function resumeCameraScanner() {
+    if (resumeTimerInterval) {
+        clearInterval(resumeTimerInterval);
+        resumeTimerInterval = null;
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-    }
-    return audioCtx;
+    var resultCard = document.getElementById('scan-result-card');
+    if (resultCard) resultCard.style.display = 'none';
+    var timerEl = document.getElementById('sc-resume-timer');
+    if (timerEl) timerEl.textContent = '';
+    if (secScanner) secScanner.resumeNow();
 }
 
-function unlockAudio() {
-    var ctx = getAudioContext();
-    if (ctx && ctx.state === 'suspended') {
-        ctx.resume();
-    }
-}
-document.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
-document.addEventListener('click', unlockAudio, { once: true });
-
-function playScanSound(type) {
-    try {
-        var ctx = getAudioContext();
-        if (!ctx) return;
-
-        var now = ctx.currentTime;
-
-        if (type === 'success') {
-            // Melodic two-tone success chime (587.33 Hz [D5] -> 880 Hz [A5])
-            var osc1 = ctx.createOscillator();
-            var osc2 = ctx.createOscillator();
-            var gain = ctx.createGain();
-
-            osc1.type = 'sine';
-            osc1.frequency.setValueAtTime(587.33, now);
-            osc2.type = 'sine';
-            osc2.frequency.setValueAtTime(880, now + 0.09);
-
-            gain.gain.setValueAtTime(0.2, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-
-            osc1.connect(gain);
-            osc2.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc1.start(now);
-            osc1.stop(now + 0.09);
-            osc2.start(now + 0.09);
-            osc2.stop(now + 0.32);
-        } else if (type === 'duplicate') {
-            // Distinct 2-pulse warning buzzer (220 Hz -> 180 Hz)
-            var osc = ctx.createOscillator();
-            var gain = ctx.createGain();
-
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.setValueAtTime(180, now + 0.12);
-
-            gain.gain.setValueAtTime(0.25, now);
-            gain.gain.setValueAtTime(0.01, now + 0.09);
-            gain.gain.setValueAtTime(0.25, now + 0.12);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(now);
-            osc.stop(now + 0.32);
-        } else {
-            // Harsh rejection buzzer (140 Hz downward bend)
-            var osc = ctx.createOscillator();
-            var gain = ctx.createGain();
-
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(140, now);
-            osc.frequency.exponentialRampToValueAtTime(85, now + 0.28);
-
-            gain.gain.setValueAtTime(0.28, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(now);
-            osc.stop(now + 0.28);
-        }
-    } catch(e) {
-        console.warn('Audio feedback error:', e);
-    }
+function scanQrFromPhoto(input) {
+    if (!secScanner || !input.files || !input.files.length) return;
+    secScanner.scanFile(input.files[0])
+        .catch(function() {
+            showScanAlert('Could not detect a valid QR code in that photo. Please try again or enter the code manually.', false, 'error');
+        })
+        .finally(function() {
+            input.value = '';
+        });
 }
 
-// ── Mode Switching ──
+function verifyManualCode(e) {
+    e.preventDefault();
+    var input = document.getElementById('sec-code-input');
+    var code = input ? input.value.trim() : '';
+    if (!code || !secScanner) return;
+    secScanner.submitCode(code, false);
+    if (input) input.value = '';
+}
+
 function switchMode(mode) {
     var cameraMode = document.getElementById('camera-mode');
     var manualMode = document.getElementById('manual-mode');
@@ -1341,666 +1333,21 @@ function switchMode(mode) {
     }
 }
 
-// ── Live Camera QR Scanner ──
-function startQrScanner() {
-    var readerEl = document.getElementById('qr-reader');
-    if (!readerEl) return;
-
-    if (typeof Html5Qrcode === 'undefined') {
-        renderCameraError('QR Scanner library is loading or unavailable. Switch to Manual Entry.');
-        return;
-    }
-
-    var isSecure = window.isSecureContext || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-
-    if (html5QrcodeScanner) {
-        stopQrScanner();
-    }
-
-    try {
-        var formats = (typeof Html5QrcodeSupportedFormats !== 'undefined') ?
-            [Html5QrcodeSupportedFormats.QR_CODE] : undefined;
-
-        html5QrcodeScanner = new Html5Qrcode("qr-reader", {
-            formatsToSupport: formats,
-            verbose: false,
-            experimentalFeatures: {
-                useBarCodeDetectorIfSupported: true
-            }
-        });
-    } catch(e) {
-        renderCameraError('Failed to initialize QR scanner: ' + e.message);
-        html5QrcodeScanner = null;
-        return;
-    }
-
-    var config = {
-        fps: 20,
-        qrbox: function(viewfinderWidth, viewfinderHeight) {
-            var minDim = Math.min(viewfinderWidth || 300, viewfinderHeight || 300);
-            var boxSize = Math.max(200, Math.min(360, Math.floor(minDim * 0.78)));
-            return { width: boxSize, height: boxSize };
-        },
-        experimentalFeatures: {
-            useBarCodeDetectorIfSupported: true
-        }
-    };
-
-    setupVideoObserver('qr-reader');
-    setupTapToFocus('sc-viewfinder-wrap');
-
-    function onCamStarted() {
-        enforcePlaysInline('qr-reader');
-        applyCameraTrackEnhancements('qr-reader');
-    }
-
-    // Prefer enumerated optimal autofocus back camera, with robust fallbacks
-    if (typeof Html5Qrcode.getCameras === 'function') {
-        Html5Qrcode.getCameras().then(function(cameras) {
-            var bestCam = selectOptimalBackCamera(cameras);
-            var cameraParam = (bestCam && bestCam.id) ? bestCam.id : { facingMode: "environment" };
-
-            return html5QrcodeScanner.start(
-                cameraParam,
-                config,
-                onQrCodeScanned,
-                function() {}
-            );
-        }).then(onCamStarted).catch(function(err1) {
-            console.warn('Optimal camera start failed, attempting direct facingMode environment:', err1);
-            return html5QrcodeScanner.start(
-                { facingMode: "environment" },
-                config,
-                onQrCodeScanned,
-                function() {}
-            ).then(onCamStarted).catch(function(err2) {
-                console.warn('Direct environment failed, falling back to front camera:', err2);
-                return html5QrcodeScanner.start(
-                    { facingMode: "user" },
-                    config,
-                    onQrCodeScanned,
-                    function() {}
-                ).then(onCamStarted).catch(function(finalErr) {
-                    console.warn('Camera start error:', finalErr);
-                    var reason = 'Camera permission denied or camera hardware not found.';
-                    if (!isSecure) {
-                        reason = 'Browser blocks live camera over unsecure HTTP. Use HTTPS or the "Snap Photo / Upload QR Image" option below.';
-                    }
-                    renderCameraError(reason);
-                });
-            });
-        });
-    } else {
-        html5QrcodeScanner.start(
-            { facingMode: "environment" },
-            config,
-            onQrCodeScanned,
-            function() {}
-        ).then(onCamStarted).catch(function(err) {
-            html5QrcodeScanner.start(
-                { facingMode: "user" },
-                config,
-                onQrCodeScanned,
-                function() {}
-            ).then(onCamStarted).catch(function(finalErr) {
-                console.warn('Camera start error:', finalErr);
-                var reason = 'Camera permission denied or camera hardware not found.';
-                if (!isSecure) {
-                    reason = 'Browser blocks live camera over unsecure HTTP. Use HTTPS or the "Snap Photo / Upload QR Image" option below.';
-                }
-                renderCameraError(reason);
-            });
-        });
-    }
-}
-
-function stopQrScanner() {
-    if (activeCameraTrack) {
-        try {
-            if (isTorchOn && typeof activeCameraTrack.applyConstraints === 'function') {
-                activeCameraTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(function() {});
-            }
-        } catch(e) {}
-        activeCameraTrack = null;
-        isTorchOn = false;
-    }
-    updateSecurityTorchVisibility(false);
-
-    if (videoObserver) {
-        videoObserver.disconnect();
-        videoObserver = null;
-    }
-
-    if (html5QrcodeScanner) {
-        try {
-            html5QrcodeScanner.stop().then(function() {
-                try { html5QrcodeScanner.clear(); } catch(e) {}
-                html5QrcodeScanner = null;
-            }).catch(function() {
-                try { html5QrcodeScanner.clear(); } catch(e) {}
-                html5QrcodeScanner = null;
-            });
-        } catch(e) {
-            html5QrcodeScanner = null;
-        }
-    }
-}
-
-function renderCameraError(msg) {
-    var readerEl = document.getElementById('qr-reader');
-    if (!readerEl) return;
-
-    readerEl.innerHTML = '<div class="sc-camera-placeholder">' +
-        '<div style="font-size:2.5rem; margin-bottom:0.5rem; color:#ef4444;">⚠️</div>' +
-        '<strong style="color:#ef4444; font-size:1rem; margin-bottom:0.35rem;">Camera Access Notice</strong>' +
-        '<p class="sc-camera-desc">' + escapeHtml(msg) + '</p>' +
-        '<div style="display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center;">' +
-        '<button type="button" class="sc-btn-cam-start" onclick="startQrScanner()" style="padding:0.5rem 1.1rem; font-size:0.85rem;">Retry Camera</button>' +
-        '<button type="button" class="sc-btn-upload" onclick="switchMode(\'manual\')">Manual Entry</button>' +
-        '</div></div>';
-}
-
-function extractTicketCode(raw) {
-    if (!raw) return '';
-    var str = String(raw).trim();
-    var urlMatch = str.match(/(?:ticket\/|qr\/|pass\/|code=)([A-Za-z0-9\-_]+)/i);
-    if (urlMatch && urlMatch[1]) {
-        return urlMatch[1].trim();
-    }
-    if (str.startsWith('{') && str.endsWith('}')) {
-        try {
-            var parsed = JSON.parse(str);
-            if (parsed.ticket_code || parsed.code || parsed.id) {
-                return String(parsed.ticket_code || parsed.code || parsed.id).trim();
-            }
-        } catch (e) {}
-    }
-    return str;
-}
-
-function onQrCodeScanned(decodedText) {
-    var now = Date.now();
-    var code = extractTicketCode(decodedText);
-    if (!code) return;
-
-    // Isolate group passes: prevent multi-scan race conditions
-    if (isScanLocked || isProcessing) return;
-    if (code === lastScannedCode && (now - lastScanTime) < 5000) return;
-
-    // Immediately lock scanner & pause hardware stream
-    isScanLocked = true;
-    isProcessing = true;
-    lastScannedCode = code;
-    lastScanTime = now;
-
-    if (html5QrcodeScanner) {
-        try {
-            if (typeof html5QrcodeScanner.pause === 'function') {
-                html5QrcodeScanner.pause(true);
-            }
-        } catch(e) {}
-    }
-
-    performCheckIn(code, true);
-}
-
-// ── Resume Camera Scanner After Feedback ──
-function resumeCameraScanner() {
-    if (resumeTimerInterval) {
-        clearInterval(resumeTimerInterval);
-        resumeTimerInterval = null;
-    }
-    var resultCard = document.getElementById('scan-result-card');
-    if (resultCard) resultCard.style.display = 'none';
-
-    var timerEl = document.getElementById('sc-resume-timer');
-    if (timerEl) timerEl.textContent = '';
-
-    isScanLocked = false;
-    isProcessing = false;
-
-    if (html5QrcodeScanner) {
-        try {
-            if (typeof html5QrcodeScanner.resume === 'function') {
-                html5QrcodeScanner.resume();
-            }
-        } catch(e) {}
-    }
-}
-
-// ── High-Speed Multi-Tier Photo QR Decoding Engine ──
-// Uses hardware BarcodeDetector + off-thread ImageBitmap (15-30ms) with
-// automatic canvas downscaling fallback to prevent mobile browser freezing on 12-48MP photos.
-function decodeQrFromImageFile(file, containerId) {
-    return new Promise(function (resolve, reject) {
-        if (!file) {
-            return reject(new Error('No file provided'));
-        }
-
-        // Fast-Path 1: Native Hardware BarcodeDetector with off-thread createImageBitmap
-        if (typeof window.BarcodeDetector !== 'undefined' && typeof window.createImageBitmap === 'function') {
-            try {
-                var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                createImageBitmap(file).then(function (bitmap) {
-                    return detector.detect(bitmap).then(function (barcodes) {
-                        if (bitmap.close) bitmap.close();
-                        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-                            return resolve(barcodes[0].rawValue);
-                        }
-                        fallbackCanvasScan();
-                    });
-                }).catch(function (err) {
-                    console.warn('Native BarcodeDetector photo scan error, falling back:', err);
-                    fallbackCanvasScan();
-                });
-                return;
-            } catch (e) {
-                console.warn('BarcodeDetector instantiation error:', e);
-            }
-        }
-
-        fallbackCanvasScan();
-
-        function fallbackCanvasScan() {
-            // Fast-Path 2: Downscale 12-48MP smartphone photos to max 1280px on in-memory canvas
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                var img = new Image();
-                img.onload = function () {
-                    var maxDim = 1280;
-                    var w = img.width;
-                    var h = img.height;
-                    var scale = Math.min(1, maxDim / Math.max(w, h));
-
-                    var targetW = Math.round(w * scale);
-                    var targetH = Math.round(h * scale);
-
-                    var canvas = document.createElement('canvas');
-                    canvas.width = targetW;
-                    canvas.height = targetH;
-                    var ctx = canvas.getContext('2d');
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.drawImage(img, 0, 0, targetW, targetH);
-
-                    if (typeof window.BarcodeDetector !== 'undefined') {
-                        try {
-                            var det = new window.BarcodeDetector({ formats: ['qr_code'] });
-                            det.detect(canvas).then(function (bcs) {
-                                if (bcs && bcs.length > 0 && bcs[0].rawValue) {
-                                    return resolve(bcs[0].rawValue);
-                                }
-                                runHtml5Qrcode(canvas);
-                            }).catch(function () {
-                                runHtml5Qrcode(canvas);
-                            });
-                            return;
-                        } catch (err) {}
-                    }
-
-                    runHtml5Qrcode(canvas);
-                };
-                img.onerror = function () {
-                    runHtml5QrcodeRawFile();
-                };
-                img.src = e.target.result;
-            };
-            reader.onerror = function () {
-                runHtml5QrcodeRawFile();
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function runHtml5Qrcode(canvas) {
-            canvas.toBlob(function (blob) {
-                var fileToScan = blob || file;
-                runScannerInstance(fileToScan);
-            }, 'image/jpeg', 0.92);
-        }
-
-        function runHtml5QrcodeRawFile() {
-            runScannerInstance(file);
-        }
-
-        function runScannerInstance(targetFile) {
-            if (typeof Html5Qrcode === 'undefined') {
-                return reject(new Error('QR library not loaded'));
-            }
-
-            var formats = (typeof Html5QrcodeSupportedFormats !== 'undefined') ?
-                [Html5QrcodeSupportedFormats.QR_CODE] : undefined;
-
-            var tempScanner = new Html5Qrcode(containerId, {
-                formatsToSupport: formats,
-                verbose: false,
-                experimentalFeatures: {
-                    useBarCodeDetectorIfSupported: true
-                }
-            });
-
-            tempScanner.scanFile(targetFile, false)
-                .then(function (decodedText) {
-                    try { tempScanner.clear(); } catch (e) {}
-                    resolve(decodedText);
-                })
-                .catch(function (err) {
-                    if (targetFile !== file) {
-                        tempScanner.scanFile(file, false)
-                            .then(function (text2) {
-                                try { tempScanner.clear(); } catch (e) {}
-                                resolve(text2);
-                            })
-                            .catch(function (err2) {
-                                try { tempScanner.clear(); } catch (e) {}
-                                reject(err2);
-                            });
-                    } else if (statusType === 'layaway_incomplete') {
-                resultCard.className = 'sc-result-card result-warning';
-                if (iconEl) iconEl.textContent = '⏳';
-                if (headlineEl) headlineEl.textContent = 'LAYAWAY PAYMENT INCOMPLETE';
-                if (nameEl) nameEl.textContent = attendeeName;
-                if (metaEl) metaEl.textContent = typeName + ' • #' + displayCode;
-                if (noteEl) noteEl.textContent = data.message || 'Installment balance is not fully paid. Direct guest to complete payment.';
-            } else {
-                        try { tempScanner.clear(); } catch (e) {}
-                        reject(err);
-                    }
-                });
-        }
-    });
-}
-
-// ── Scan QR Code from Photo / File Capture ──
-function scanQrFromPhoto(input) {
-    if (!input.files || input.files.length === 0) return;
-
-    var file = input.files[0];
-    var processingOverlay = document.getElementById('scan-processing');
-    if (processingOverlay) processingOverlay.style.display = 'flex';
-
-    decodeQrFromImageFile(file, 'qr-reader')
-        .then(function(decodedText) {
-            if (processingOverlay) processingOverlay.style.display = 'none';
-            performCheckIn(extractTicketCode(decodedText), false);
-            input.value = '';
-        })
-        .catch(function(err) {
-            if (processingOverlay) processingOverlay.style.display = 'none';
-            console.warn('scanQrFromPhoto error:', err);
-            var alertBox = document.getElementById('scan-alert');
-            if (alertBox) {
-                alertBox.style.display = 'block';
-                alertBox.className = 'sc-alert alert-error';
-                alertBox.textContent = 'Could not detect a valid QR code in that photo. Please try again or type the ticket code manually.';
-                setTimeout(function() { alertBox.style.display = 'none'; }, 4000);
-            }
-            input.value = '';
-        });
-}
-
-// ── Manual Code Entry ──
-function verifyManualCode(e) {
-    e.preventDefault();
-    var input = document.getElementById('sec-code-input');
-    var code = input ? input.value.trim() : '';
-    if (!code) return;
-
-    performCheckIn(code, false);
-    if (input) input.value = '';
-}
-
-// ── Core Check-In API Request ──
-function performCheckIn(code, isFromCamera) {
-    if (isProcessing) return;
-    isProcessing = true;
-    unlockAudio();
-
-    var alertBox = document.getElementById('scan-alert');
-    var resultCard = document.getElementById('scan-result-card');
-    var logContainer = document.getElementById('scan-log-container');
-    var countEl = document.getElementById('my-scan-count');
-    var barFill = document.getElementById('scan-progress-bar');
-    var pctLbl = document.getElementById('scan-pct-lbl');
-    var processingOverlay = document.getElementById('scan-processing');
-
-    if (processingOverlay) processingOverlay.style.display = 'flex';
-
-    fetch(VERIFY_URL, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': CSRF_TOKEN
-        },
-        body: 'code=' + encodeURIComponent(code) + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-        if (processingOverlay) processingOverlay.style.display = 'none';
-
-        var statusType = data.status || (data.success ? 'success' : 'error');
-        var ticket = data.ticket || null;
-        var attendeeName = ticket ? (ticket.attendee_name || 'Attendee') : 'Guest';
-        var typeName = ticket ? (ticket.ticket_type_name || ticket.ticket_type || 'General Admission') : 'Admission Pass';
-        var displayCode = ticket ? (ticket.id || code) : code;
-
-        // 1. Audio & Haptic Feedback
-        if (data.success) {
-            playScanSound('success');
-            if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-        } else if (statusType === 'duplicate') {
-            playScanSound('duplicate');
-            if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
-        } else {
-            playScanSound('error');
-            if (navigator.vibrate) navigator.vibrate([350]);
-        }
-
-        // 2. Render prominent Result Card
-        if (resultCard) {
-            resultCard.style.display = 'flex';
-            var iconEl = document.getElementById('sc-result-icon');
-            var headlineEl = document.getElementById('sc-result-headline');
-            var nameEl = document.getElementById('sc-result-attendee');
-            var metaEl = document.getElementById('sc-result-meta');
-            var noteEl = document.getElementById('sc-result-note');
-
-            var badgesEl = document.getElementById('sc-result-badges');
-            var seatingEl = document.getElementById('sc-result-seating');
-            var companionsEl = document.getElementById('sc-result-companions');
-
-            if (badgesEl) badgesEl.innerHTML = '';
-            if (seatingEl) seatingEl.style.display = 'none';
-            if (companionsEl) companionsEl.style.display = 'none';
-
-            if (data.success) {
-                resultCard.className = 'sc-result-card result-success';
-                if (iconEl) iconEl.textContent = '✓';
-                if (headlineEl) headlineEl.textContent = 'ADMISSION GRANTED';
-                if (nameEl) nameEl.textContent = attendeeName;
-                if (metaEl) metaEl.textContent = typeName + ' • #' + displayCode;
-                if (noteEl) noteEl.textContent = 'Pass verified. Welcome to the event!';
-            } else if (statusType === 'duplicate') {
-                resultCard.className = 'sc-result-card result-warning';
-                if (iconEl) iconEl.textContent = '⚠️';
-                if (headlineEl) headlineEl.textContent = 'ALREADY SCANNED';
-                if (nameEl) nameEl.textContent = attendeeName;
-                if (metaEl) metaEl.textContent = typeName + ' • #' + displayCode;
-                if (noteEl) noteEl.textContent = data.message + ' (Check if another attendee in this group already used this pass).';
-            } else if (statusType === 'layaway_incomplete') {
-                resultCard.className = 'sc-result-card result-warning';
-                if (iconEl) iconEl.textContent = '⏳';
-                if (headlineEl) headlineEl.textContent = 'LAYAWAY PAYMENT INCOMPLETE';
-                if (nameEl) nameEl.textContent = attendeeName;
-                if (metaEl) metaEl.textContent = typeName + ' • #' + displayCode;
-                if (noteEl) noteEl.textContent = data.message || 'Installment balance is not fully paid. Direct guest to complete payment.';
-            } else {
-                resultCard.className = 'sc-result-card result-error';
-                if (iconEl) iconEl.textContent = '🚫';
-                if (headlineEl) headlineEl.textContent = 'ENTRY DENIED';
-                if (nameEl) nameEl.textContent = attendeeName !== 'Guest' ? attendeeName : ('Code: ' + code);
-                if (metaEl) metaEl.textContent = '#' + displayCode;
-                if (noteEl) noteEl.textContent = data.message || 'Ticket code is invalid or cancelled.';
-            }
-
-            // Populate Ticket Kind, Seating & Duo Badges if ticket data available
-            if (ticket) {
-                var kind = ticket.ticket_kind || 'standard';
-                var kindIcons = { standard: '🎫', duo: '👥', group: '🎪', seated: '🏟️' };
-                var kindLabels = { standard: 'Standard Pass', duo: 'Duo Pass (Admits 2)', group: 'Group Pass', seated: 'Reserved Seating' };
-
-                if (badgesEl) {
-                    var kindHtml = '<span class="sc-badge-kind">' + (kindIcons[kind] || '🎫') + ' ' + (kindLabels[kind] || kind) + '</span>';
-                    if (ticket.attendee_role && ticket.attendee_role !== 'primary') {
-                        var roleLabel = ticket.attendee_role === 'plus_one' ? '💑 Plus-One Guest' : '👥 Group Member';
-                        kindHtml += '<span class="sc-badge-role">' + roleLabel + '</span>';
-                    }
-                    badgesEl.innerHTML = kindHtml;
-                }
-
-                // Render Seating assignment notice
-                var seatDisplay = ticket.seat_display || '';
-                if (!seatDisplay && (ticket.assigned_seat || ticket.section_name || ticket.row_name)) {
-                    var sParts = [];
-                    if (ticket.section_name) sParts.push('Sec ' + ticket.section_name);
-                    if (ticket.row_name) sParts.push('Row ' + ticket.row_name);
-                    if (ticket.assigned_seat) sParts.push('Seat ' + ticket.assigned_seat);
-                    seatDisplay = sParts.join(' • ');
-                }
-
-                if (seatDisplay && seatingEl) {
-                    seatingEl.style.display = 'flex';
-                    seatingEl.innerHTML = '<span>📍</span> <strong>' + escapeHtml(seatDisplay) + '</strong> <span style="font-size:0.75rem; font-weight:600; opacity:0.85; margin-left:auto;">Direct to Usher</span>';
-                }
-
-                // Render Duo / Group Companions list
-                if (ticket.companions && ticket.companions.length > 0 && companionsEl) {
-                    companionsEl.style.display = 'flex';
-                    var compHtml = '<div style="font-weight:700; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em;">Group / Companion Status</div>';
-                    ticket.companions.forEach(function(comp) {
-                        var cState = comp.checked_in == 1 ? '<span style="color:#059669; font-weight:700;">✓ In Venue</span>' : '<span style="color:#d97706; font-weight:600;">⏳ Awaiting Entry</span>';
-                        var cSeat = comp.assigned_seat ? (' • Seat: ' + comp.assigned_seat) : '';
-                        compHtml += '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-                            '<span>' + escapeHtml(comp.attendee_name || 'Companion') + cSeat + '</span>' +
-                            cState +
-                            '</div>';
-                    });
-                    companionsEl.innerHTML = compHtml;
-                }
-            }
-
-            // Start countdown to auto-resume
-            var secondsLeft = 3;
-            var timerEl = document.getElementById('sc-resume-timer');
-            if (timerEl) timerEl.textContent = 'Resuming in ' + secondsLeft + 's...';
-
-            if (resumeTimerInterval) clearInterval(resumeTimerInterval);
-            resumeTimerInterval = setInterval(function() {
-                secondsLeft--;
-                if (secondsLeft > 0) {
-                    if (timerEl) timerEl.textContent = 'Resuming in ' + secondsLeft + 's...';
-                } else if (statusType === 'layaway_incomplete') {
-                resultCard.className = 'sc-result-card result-warning';
-                if (iconEl) iconEl.textContent = '⏳';
-                if (headlineEl) headlineEl.textContent = 'LAYAWAY PAYMENT INCOMPLETE';
-                if (nameEl) nameEl.textContent = attendeeName;
-                if (metaEl) metaEl.textContent = typeName + ' • #' + displayCode;
-                if (noteEl) noteEl.textContent = data.message || 'Installment balance is not fully paid. Direct guest to complete payment.';
-            } else {
-                    clearInterval(resumeTimerInterval);
-                    resumeTimerInterval = null;
-                    resumeCameraScanner();
-                }
-            }, 1000);
-        }
-
-        // 3. Update stats & history log
-        if (data.success) {
-            if (countEl) {
-                var current = parseInt(countEl.textContent.replace(/,/g, '') || '0') || 0;
-                var nextCount = current + 1;
-                countEl.textContent = formatNumber(nextCount);
-                if (TOTAL_CAPACITY > 0 && barFill && pctLbl) {
-                    var newPct = Math.min(100, Math.round((nextCount / TOTAL_CAPACITY) * 100));
-                    barFill.style.width = newPct + '%';
-                    pctLbl.textContent = newPct + '% checked-in';
-                }
-            }
-
-            if (logContainer) {
-                var seatTag = (ticket && ticket.assigned_seat) ? (' • 📍 Seat ' + escapeHtml(ticket.assigned_seat)) : '';
-                var roleTag = (ticket && ticket.attendee_role && ticket.attendee_role !== 'primary') ? (' • ' + (ticket.attendee_role === 'plus_one' ? '💑 Plus-One' : '👥 Group')) : '';
-                var logHtml = '<div class="sc-log-item">' +
-                    '<div class="sc-log-item-left"><span class="sc-log-name">' + escapeHtml(attendeeName) + '</span>' +
-                    '<span class="sc-log-sub">#' + escapeHtml(String(displayCode)) + ' • ' + escapeHtml(typeName) + seatTag + roleTag + ' • ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'}) + '</span></div>' +
-                    '<span class="sc-log-badge sc-log-in">✓ ADMIT</span></div>';
-                logContainer.insertAdjacentHTML('afterbegin', logHtml);
-            }
-        } else {
-            if (logContainer) {
-                var badgeClass = statusType === 'duplicate' ? 'sc-log-warn' : 'sc-log-deny';
-                var badgeLabel = statusType === 'duplicate' ? 'DUP' : 'DENY';
-                var errHtml = '<div class="sc-log-item">' +
-                    '<div class="sc-log-item-left"><span class="sc-log-name">' + escapeHtml(attendeeName) + ' (#' + escapeHtml(displayCode) + ')</span>' +
-                    '<span class="sc-log-sub">' + escapeHtml(data.message) + ' • ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'}) + '</span></div>' +
-                    '<span class="sc-log-badge ' + badgeClass + '">' + badgeLabel + '</span></div>';
-                logContainer.insertAdjacentHTML('afterbegin', errHtml);
-            }
-        }
-
-        // Keep standard alert box synchronized
-        if (alertBox) {
-            alertBox.style.display = 'block';
-            alertBox.className = 'sc-alert ' + (data.success ? 'alert-success' : (statusType === 'duplicate' ? 'alert-warning' : 'alert-error'));
-            alertBox.textContent = data.message;
-            setTimeout(function() { alertBox.style.display = 'none'; }, 5000);
-        }
-
-        isProcessing = false;
-    })
-    .catch(function(err) {
-        console.error('Scan error:', err);
-        if (processingOverlay) processingOverlay.style.display = 'none';
-
-        if (alertBox) {
-            alertBox.style.display = 'block';
-            alertBox.className = 'sc-alert alert-error';
-            alertBox.textContent = 'Network error. Please check your connection and try again.';
-            setTimeout(function() { alertBox.style.display = 'none'; }, 4000);
-        }
-
-        resumeCameraScanner();
-    });
-}
-
-// ── Utilities ──
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function formatNumber(n) {
-    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
 function clearScanLog() {
     var logContainer = document.getElementById('scan-log-container');
     if (logContainer) {
         logContainer.innerHTML = '<div class="sc-log-item">' +
             '<div class="sc-log-item-left"><span class="sc-log-name">Log Cleared</span>' +
-            '<span class="sc-log-sub">Ready for scanning • ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) + '</span></div>' +
+            '<span class="sc-log-sub">Ready for scanning � ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) + '</span></div>' +
             '<span class="sc-log-badge sc-log-in">READY</span></div>';
     }
 }
 
-// ── Auto-start camera if secure ──
 document.addEventListener('DOMContentLoaded', function() {
     var isSecure = window.isSecureContext || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (isSecure) {
-        startQrScanner();
-    }
+    if (isSecure) startQrScanner();
 });
 
-// ── Cleanup ──
 window.addEventListener('beforeunload', function() {
     stopQrScanner();
 });

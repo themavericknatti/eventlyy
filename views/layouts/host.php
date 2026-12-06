@@ -113,6 +113,9 @@
             defer></script>
     <?php elseif (app()->request->is('host/event/ticket-verification', 'host/event/ticket-verification/*')): ?>
         <script
+            src="{{ route('assets/js/scanner-engine.js') }}?v=<?= asset_version('assets/js/scanner-engine.js') ?>"
+            defer></script>
+        <script
             src="{{ route('assets/js/host/ticket-verification.js') }}?v=<?= $ticketVerifyJsVer ?>"
             defer></script>
     <?php endif; ?>

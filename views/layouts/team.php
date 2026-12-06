@@ -33,6 +33,7 @@ $isLoginPage = app()->request->is('teams/login') || app()->request->is('teams');
     @include('partials/pwa-head')
 
     <script src="{{ route('assets/js/html5qrcode.min.js') }}?v=<?= asset_version('assets/js/html5qrcode.min.js') ?>"></script>
+    <script src="{{ route('assets/js/scanner-engine.js') }}?v=<?= asset_version('assets/js/scanner-engine.js') ?>"></script>
 
     <style>
         body.auth-body.vn-shell {
