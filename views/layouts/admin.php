@@ -29,10 +29,12 @@
 	<meta name="csrf-token" content="<?= e(csrf_token()) ?>" />
     <?php
     $styleVer = asset_version('assets/css/style.css');
+    $modernClientVer = asset_version('assets/css/modern-client.css');
     $scriptVer = asset_version('assets/js/app.js');
     ?>
     <link rel="stylesheet" href="{{ route('assets/css/style.css') }}?v=<?= $styleVer ?>">
     @include('partials/theme-styles')
+    <link rel="stylesheet" href="{{ route('assets/css/modern-client.css') }}?v=<?= $modernClientVer ?>">
     @include('partials/pwa-head')
 </head>
 

@@ -29,6 +29,7 @@ $isLoginPage = app()->request->is('teams/login') || app()->request->is('teams');
     <?= site_favicon_tags() ?>
     <link rel="stylesheet" href="{{ route('assets/css/style.css') }}?v=<?= asset_version('assets/css/style.css') ?>">
     @include('partials/theme-styles')
+    <link rel="stylesheet" href="{{ route('assets/css/modern-client.css') }}?v=<?= asset_version('assets/css/modern-client.css') ?>">
     @include('partials/pwa-head')
 
     <script src="{{ route('assets/js/html5qrcode.min.js') }}?v=<?= asset_version('assets/js/html5qrcode.min.js') ?>"></script>

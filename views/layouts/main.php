@@ -54,10 +54,12 @@
     <?php endif; ?>
     <?php
     $styleVer = asset_version('assets/css/style.css');
+    $modernClientVer = asset_version('assets/css/modern-client.css');
     $successVer = asset_version('assets/css/success.css');
     ?>
     <link rel="stylesheet" href="{{ route('assets/css/style.css') }}?v=<?= $styleVer ?>">
     @include('partials/theme-styles')
+    <link rel="stylesheet" href="{{ route('assets/css/modern-client.css') }}?v=<?= $modernClientVer ?>">
     @include('partials/pwa-head')
 
     <?php if (app()->request->is('success')): ?>
@@ -69,13 +71,6 @@
 
 <body class="vn-shell">
     @include('partials/page-loader')
-    <?php if (app()->request->is('about') || app()->request->is('support')): ?>
-        <!-- Floating decorative background elements -->
-        <div class="hero-orb hero-orb-1" style="top: -10%; left: -10%; width: 50vw; height: 50vw; opacity: 0.15;"
-            aria-hidden="true"></div>
-        <div class="hero-orb hero-orb-2" style="bottom: -10%; right: -10%; width: 40vw; height: 40vw; opacity: 0.1;"
-            aria-hidden="true"></div>
-    <?php endif; ?>
 
     <?php if (app()->request->is('success')): ?>
         <!-- Confetti celebration -->

@@ -29,6 +29,7 @@ $siteName = site_setting('site_title', 'Eventlyy');
     <?= site_favicon_tags() ?>
     <?php
     $styleVer = asset_version('assets/css/style.css');
+    $modernClientVer = asset_version('assets/css/modern-client.css');
     ?>
     <script>
         (function() {
@@ -44,6 +45,7 @@ $siteName = site_setting('site_title', 'Eventlyy');
     </script>
     <link rel="stylesheet" href="{{ route('assets/css/style.css') }}?v=<?= $styleVer ?>">
     @include('partials/theme-styles')
+    <link rel="stylesheet" href="{{ route('assets/css/modern-client.css') }}?v=<?= $modernClientVer ?>">
     @include('partials/pwa-head')
     @yield('style')
 </head>

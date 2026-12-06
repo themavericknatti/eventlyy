@@ -18049,8 +18049,8 @@ button[type="submit"]:disabled,
     transition: transform 0.2s ease;
 }
 .vn-sp-faq-item[open] summary::after {
-    content: 'ÃƒÂ¢Ã‹â€ Ã¢â‚¬â„¢';
-    transform: rotate(180deg);
+    content: '+';
+    transform: rotate(45deg);
 }
 .vn-sp-faq-body {
     padding: 0 1.5rem 1.35rem;

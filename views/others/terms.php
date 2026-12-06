@@ -44,36 +44,36 @@ Terms of Service &amp; Community Guidelines &bull; <?= e($siteName) ?>
         </div>
 
         <span class="vn-lg-pre">
-            <span>✦</span> PLATFORM RULES &bull; NOVEMBER 2026 &bull; NO SURPRISES
+            Platform Rules &bull; Updated November 2026
         </span>
 
         <h1 class="vn-lg-title">Terms of Service &amp; Community Guidelines</h1>
 
         <div class="vn-lg-meta">
-            <span class="vn-lg-meta-item">📅 Last refreshed: November 15, 2026</span>
+            <span class="vn-lg-meta-item">Last updated: November 15, 2026</span>
             <span class="vn-lg-meta-sep">&bull;</span>
-            <span class="vn-lg-meta-item">⏱️ ~12 min read</span>
+            <span class="vn-lg-meta-item">~12 min read</span>
             <span class="vn-lg-meta-sep">&bull;</span>
-            <span class="vn-lg-meta-item">🌐 <?= e($siteName) ?> Community</span>
+            <span class="vn-lg-meta-item"><?= e($siteName) ?></span>
         </div>
 
-        <!-- Plain English Summary Ledger -->
+        <!-- Plain English Summary -->
         <div class="vn-lg-summary">
             <div class="vn-lg-summary-head">
-                <span>⚡</span> The Real-Talk TL;DR (No Legal Jargon)
+                Key Takeaways
             </div>
             <div class="vn-lg-summary-grid">
                 <div class="vn-lg-summary-card">
-                    <strong>🎟️ One Ticket = One Entry</strong>
-                    <span>Every QR ticket is unique and admits exactly the number of people printed on it. Screenshotting someone else's code or reselling above face value = instant void.</span>
+                    <strong>One Ticket = One Entry</strong>
+                    <span>Every QR ticket is unique and admits the exact guest count printed on it. Sharing or reselling above face value voids the pass.</span>
                 </div>
                 <div class="vn-lg-summary-card">
-                    <strong>💰 Layaway Protected by Event Credits</strong>
-                    <span>Pay in flexible installments with pass locked until fully paid. If an event starts before you finish, your funds automatically convert into Event Credits you can spend on any future event.</span>
+                    <strong>Layaway &amp; Event Credits</strong>
+                    <span>Pay in installments with your pass held until paid in full. Unfinished layaways convert to Event Credits you can use on future events.</span>
                 </div>
                 <div class="vn-lg-summary-card">
-                    <strong>🛡️ We're the Tech, Not the Venue</strong>
-                    <span><?= e($siteName) ?> powers the ticketing. Hosts run the show — they handle the venue, the vibes, the safety, and their own refund policies.</span>
+                    <strong>Platform &amp; Organizers</strong>
+                    <span><?= e($siteName) ?> provides the ticketing infrastructure. Event hosts manage the venue, schedule, safety, and refund policies.</span>
                 </div>
             </div>
         </div>

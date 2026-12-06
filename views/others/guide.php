@@ -44,40 +44,40 @@ Platform Guide &amp; Knowledge Base &bull; <?= e($siteName) ?>
         </div>
 
         <span class="vn-lg-pre">
-            <span>✦</span> COMPLETE GUIDE &bull; NOVEMBER 2026 &bull; EVERY FEATURE EXPLAINED
+            Documentation &bull; Updated November 2026
         </span>
 
-        <h1 class="vn-lg-title">The Complete <?= e($siteName) ?> Platform Guide</h1>
+        <h1 class="vn-lg-title"><?= e($siteName) ?> Platform Guide</h1>
 
         <div class="vn-lg-meta">
-            <span class="vn-lg-meta-item">📅 Last refreshed: November 15, 2026</span>
+            <span class="vn-lg-meta-item">Last updated: November 15, 2026</span>
             <span class="vn-lg-meta-sep">&bull;</span>
-            <span class="vn-lg-meta-item">⏱️ ~15 min read</span>
+            <span class="vn-lg-meta-item">~15 min read</span>
             <span class="vn-lg-meta-sep">&bull;</span>
-            <span class="vn-lg-meta-item">🌐 <?= e($siteName) ?> Master Handbook</span>
+            <span class="vn-lg-meta-item"><?= e($siteName) ?> Handbook</span>
         </div>
 
-        <!-- Plain English Summary Ledger -->
+        <!-- Quick Start Summary -->
         <div class="vn-lg-summary">
             <div class="vn-lg-summary-head">
-                <span>📖</span> Quick Start: Choose Your Role
+                Quick Start by Role
             </div>
             <div class="vn-lg-summary-grid">
                 <div class="vn-lg-summary-card">
-                    <strong>🎟️ For Attendees</strong>
-                    <span>Discover events, buy tickets with ease, receive QR passes instantly via Email &amp; WhatsApp, pay bit-by-bit with Layaway, transfer tickets, and recover orders anytime.</span>
+                    <strong>For Attendees</strong>
+                    <span>Discover events, buy tickets, receive QR passes via Email &amp; WhatsApp, use Layaway, transfer tickets, and recover orders anytime.</span>
                 </div>
                 <div class="vn-lg-summary-card">
-                    <strong>🎪 For Event Hosts</strong>
-                    <span>Create events with multi-tier tickets (with admit counts &amp; limits), guest performers, flyer pages, promo codes, referral marketing, automated payouts, and accounting reports.</span>
+                    <strong>For Event Hosts</strong>
+                    <span>Create events with multi-tier tickets, guest lineups, flyer pages, promo codes, referral links, automated payouts, and accounting reports.</span>
                 </div>
                 <div class="vn-lg-summary-card">
-                    <strong>👥 For Event Staff</strong>
-                    <span>Access dedicated gate workstations: ultra-fast Security QR Scanners, Coordinator dashboards, Usher Guides, Support Desk, Tech Ops, and Finance Desks.</span>
+                    <strong>For Event Staff</strong>
+                    <span>Access dedicated gate workstations: Security QR Scanners, Coordinator dashboards, Usher Guides, Support Desk, Tech Ops, and Finance Desks.</span>
                 </div>
                 <div class="vn-lg-summary-card">
-                    <strong>🛡️ Platform Security</strong>
-                    <span>PCI-DSS Level 1 payments via Paystack, cryptographic QR validation, background email queues, anti-scalping controls, and full NDPA 2023 data compliance.</span>
+                    <strong>Platform Security</strong>
+                    <span>PCI-DSS Level 1 payments via Paystack, cryptographic QR validation, anti-scalping controls, and NDPA 2023 data compliance.</span>
                 </div>
             </div>
         </div>

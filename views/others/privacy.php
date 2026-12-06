@@ -44,40 +44,40 @@ Privacy Policy &amp; Your Data &bull; <?= e($siteName) ?>
         </div>
 
         <span class="vn-lg-pre">
-            <span>✦</span> YOUR DATA, YOUR RULES &bull; NOVEMBER 2026
+            Privacy &amp; Data &bull; Updated November 2026
         </span>
 
-        <h1 class="vn-lg-title">Privacy Policy &amp; How We Handle Your Data</h1>
+        <h1 class="vn-lg-title">Privacy Policy &amp; Data Handling</h1>
 
         <div class="vn-lg-meta">
-            <span class="vn-lg-meta-item">📅 Last refreshed: November 15, 2026</span>
+            <span class="vn-lg-meta-item">Last updated: November 15, 2026</span>
             <span class="vn-lg-meta-sep">&bull;</span>
-            <span class="vn-lg-meta-item">⏱️ ~10 min read</span>
+            <span class="vn-lg-meta-item">~10 min read</span>
             <span class="vn-lg-meta-sep">&bull;</span>
-            <span class="vn-lg-meta-item">🌐 <?= e($siteName) ?> Community</span>
+            <span class="vn-lg-meta-item"><?= e($siteName) ?></span>
         </div>
 
-        <!-- Plain English Summary Ledger -->
+        <!-- Plain English Summary -->
         <div class="vn-lg-summary">
             <div class="vn-lg-summary-head">
-                <span>🛡️</span> The Straight-Up Privacy Promise
+                Privacy Summary
             </div>
             <div class="vn-lg-summary-grid">
                 <div class="vn-lg-summary-card">
-                    <strong>🚫 We Never Sell Your Data</strong>
-                    <span>Period. No ads. No shady data brokers. No selling or renting your personal info to third parties. Ever.</span>
+                    <strong>We Never Sell Your Data</strong>
+                    <span>No ad brokers and no selling or renting your personal information to third parties.</span>
                 </div>
                 <div class="vn-lg-summary-card">
-                    <strong>🎟️ Hosts Only See What They Need</strong>
-                    <span>Event hosts and door staff only get the essentials — your name, ticket tier, and scan status. Nothing extra.</span>
+                    <strong>Minimal Host Access</strong>
+                    <span>Event hosts and gate staff only see what's needed for check-in: your name, ticket tier, and scan status.</span>
                 </div>
                 <div class="vn-lg-summary-card">
-                    <strong>💳 Payments Stay Locked</strong>
-                    <span>Your card details are handled by Paystack (PCI-DSS certified). We never see, touch, or store your raw card numbers.</span>
+                    <strong>Encrypted Payments</strong>
+                    <span>Card details are processed by Paystack (PCI-DSS certified). We never store raw card numbers.</span>
                 </div>
                 <div class="vn-lg-summary-card">
-                    <strong>📱 WhatsApp? Only What You Need</strong>
-                    <span>If we send your ticket via WhatsApp, we use your phone number for delivery only. We don't read your messages, access contacts, or keep message history.</span>
+                    <strong>Delivery-Only Messaging</strong>
+                    <span>When you opt into WhatsApp or SMS delivery, your phone number is used strictly to send your ticket.</span>
                 </div>
             </div>
         </div>

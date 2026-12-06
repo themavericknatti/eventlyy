@@ -27,28 +27,18 @@ About <?= e($siteTitle) ?> — Real Moments. Unforgettable Drops.
 @section('content')
 <div class="vn-ab-wrapper">
 
-    <!-- ═══ Archival Gazette Hero Stage ═══ -->
+    <!-- ═══ Hero ═══ -->
     <header class="vn-ab-hero">
-        <div class="vn-ab-masthead">
-            <span class="vn-ab-masthead-vol">
-                <span>✦</span> ISSUE NO. 26 &bull; THE CULTURE GAZETTE &bull; REAL EXPERIENCES ONLY
-            </span>
-            <span class="vn-ab-masthead-stamp">
-                <span>EST. 2024</span> &bull; VERIFIED TICKETING
-            </span>
-        </div>
-
         <div class="vn-ab-hero-grid">
             <div class="vn-ab-hero-text">
-                <span class="vn-ab-chapter">Drop 01 &mdash; Why We're Here</span>
+                <span class="vn-ab-chapter">About <?= e($siteTitle) ?></span>
 
                 <h1 class="vn-ab-title">
-                    Less Screen Time. <em>More Core Memories.</em>
+                    Live events, <em>made simple.</em>
                 </h1>
 
                 <p class="vn-ab-lead">
-                    <span class="vn-ab-dropcap">W</span>e believe the most unforgettable moments happen IRL &mdash; front row at a concert, inside a secret DJ warehouse set, or vibing at a creative pop-up with your people. 
-                    <strong><?= e($siteTitle) ?></strong> was built because locking in tickets shouldn't feel like a scam or an obstacle course. No hidden fees at checkout, zero gate drama &mdash; just instant passes on lock and direct payouts for creators.
+                    <strong><?= e($siteTitle) ?></strong> is built to make discovering events and buying tickets effortless. No hidden surprises at checkout, no fake passes at the door, and direct, transparent payouts for organizers.
                 </p>
 
                 <div class="vn-ab-seals">
@@ -56,69 +46,61 @@ About <?= e($siteTitle) ?> — Real Moments. Unforgettable Drops.
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
-                        Instant QR Passes On Lock
+                        Instant QR Passes
                     </span>
                     <span class="vn-ab-seal">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
-                        Direct &amp; Fast Host Payouts
+                        Direct Host Payouts
                     </span>
                     <span class="vn-ab-seal">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
-                        100% Legit Drops &amp; Safe Checkout
+                        Verified Gate Check-in
                     </span>
                 </div>
             </div>
 
-            <!-- Archival Portrait Frame -->
+            <!-- Editorial Frame -->
             <div class="vn-ab-media">
                 <div class="vn-ab-frame">
                     <div class="vn-ab-frame-inner">
                         <img src="{{ asset('img/evently_hero_graphic.png') }}" 
-                             alt="<?= e($siteTitle) ?> Community In Action" 
+                             alt="<?= e($siteTitle) ?> Live Events" 
                              class="vn-ab-frame-img"
                              loading="lazy">
-                        <div class="vn-ab-frame-caption">
-                            Fig. 1 &mdash; Pulling up to the moments that hit different
-                        </div>
-                    </div>
-                    <div class="vn-ab-wax-stamp">
-                        <span>★</span> 4.9 / 5.0 Vibe Rating
                     </div>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- ═══ 3-Step Archival "Chronicle of Admission" ═══ -->
+    <!-- ═══ 3-Step Overview ═══ -->
     <section class="vn-ab-steps-section">
         <div class="vn-ab-head">
-            <span class="vn-ab-pre">The Blueprint</span>
-            <h2 class="vn-ab-head-title">How <?= e($siteTitle) ?> Moves</h2>
-            <div class="vn-ab-ornament">✦ ✦ ✦</div>
-            <p class="vn-ab-head-desc">From discovering your next obsession to door check-in, here is how we make the whole experience effortless.</p>
+            <h2 class="vn-ab-head-title">How <?= e($siteTitle) ?> works</h2>
+            <p class="vn-ab-head-desc">From finding an event to walking through the door.</p>
         </div>
 
         <div class="vn-ab-steps-grid">
             <div class="vn-ab-ticket-card">
-                <span class="vn-ab-ticket-num">I</span>
+                <span class="vn-ab-ticket-num">01</span>
                 <div class="vn-ab-ticket-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
                 </div>
-                <h3 class="vn-ab-ticket-title">Find Your Move</h3>
+                <h3 class="vn-ab-ticket-title">Discover</h3>
                 <p class="vn-ab-ticket-desc">
-                    Explore curated raves, intimate creative panels, food festivals, and summits &mdash; or publish your own branded drop in under three minutes.
+                    Browse concerts, workshops, conferences, and local gatherings—or publish your own event in minutes.
                 </p>
             </div>
 
             <div class="vn-ab-ticket-card">
-                <span class="vn-ab-ticket-num">II</span>
+                <span class="vn-ab-ticket-num">02</span>
                 <div class="vn-ab-ticket-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2" y="6" width="20" height="12" rx="2"></rect>
@@ -126,34 +108,32 @@ About <?= e($siteTitle) ?> — Real Moments. Unforgettable Drops.
                         <path d="M6 12h.01M18 12h.01"></path>
                     </svg>
                 </div>
-                <h3 class="vn-ab-ticket-title">Lock In Your Pass</h3>
+                <h3 class="vn-ab-ticket-title">Book your pass</h3>
                 <p class="vn-ab-ticket-desc">
-                    Grab your tickets with zero friction. Instant encrypted QR pass delivered straight to your wallet, email, and ready for offline screenshotting.
+                    Check out quickly with transparent pricing. Your QR pass is delivered to your email and account right away.
                 </p>
             </div>
 
             <div class="vn-ab-ticket-card">
-                <span class="vn-ab-ticket-num">III</span>
+                <span class="vn-ab-ticket-num">03</span>
                 <div class="vn-ab-ticket-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                 </div>
-                <h3 class="vn-ab-ticket-title">Pull Up &amp; Vibe</h3>
+                <h3 class="vn-ab-ticket-title">Check in</h3>
                 <p class="vn-ab-ticket-desc">
-                    Door security verifies entry with sub-second camera scans and real-time fraud deterrence. No paper tickets, no line holdups.
+                    Show your QR pass at the entrance for fast camera verification with real-time duplicate protection.
                 </p>
             </div>
         </div>
     </section>
 
-    <!-- ═══ Core Principles (Archival Ledger Cards) ═══ -->
+    <!-- ═══ Core Principles ═══ -->
     <section class="vn-ab-values-section">
         <div class="vn-ab-head">
-            <span class="vn-ab-pre">Our Standards</span>
-            <h2 class="vn-ab-head-title">The Principles We Stand On</h2>
-            <div class="vn-ab-ornament">✦ ✦ ✦</div>
-            <p class="vn-ab-head-desc">We build tools designed with real respect for creators, fans, and community culture.</p>
+            <h2 class="vn-ab-head-title">What we care about</h2>
+            <p class="vn-ab-head-desc">Tools built with respect for organizers and attendees.</p>
         </div>
 
         <div class="vn-ab-values-grid">
@@ -163,9 +143,9 @@ About <?= e($siteTitle) ?> — Real Moments. Unforgettable Drops.
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
                 </div>
-                <h3 class="vn-ab-value-title">Zero Fake Passes</h3>
+                <h3 class="vn-ab-value-title">Verified tickets</h3>
                 <p class="vn-ab-value-desc">
-                    Every ticket is cryptographically verified and backed by Paystack merchant protection. Scalpers and duplicate screenshots get turned away at the door.
+                    Every pass is cryptographically signed and checked at the gate so duplicate screenshots never get through.
                 </p>
             </div>
 
@@ -178,9 +158,9 @@ About <?= e($siteTitle) ?> — Real Moments. Unforgettable Drops.
                         <line x1="15" y1="9" x2="15.01" y2="9"></line>
                     </svg>
                 </div>
-                <h3 class="vn-ab-value-title">Built for the Culture</h3>
+                <h3 class="vn-ab-value-title">Fast checkout</h3>
                 <p class="vn-ab-value-desc">
-                    Speedy single-tap checkout without bloated account walls. Easy ticket transfers to your group chat, calendar sync, and offline Apple/Google-ready cards.
+                    Clean, mobile-friendly checkout with easy ticket transfers and flexible layaway options on eligible events.
                 </p>
             </div>
 
@@ -190,33 +170,33 @@ About <?= e($siteTitle) ?> — Real Moments. Unforgettable Drops.
                         <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
                     </svg>
                 </div>
-                <h3 class="vn-ab-value-title">Creators Get Paid</h3>
+                <h3 class="vn-ab-value-title">Fair host payouts</h3>
                 <p class="vn-ab-value-desc">
-                    Total control over ticket tiers, real-time sales velocity graphs, trusted door scanner roles, and fast payouts sent directly to your bank account.
+                    Full control over ticket tiers, live sales analytics, door scanner staff roles, and direct bank payouts.
                 </p>
             </div>
         </div>
     </section>
 
-    <!-- ═══ Archival Ledger Metrics Ribbon ═══ -->
+    <!-- ═══ Metrics Strip ═══ -->
     <section class="vn-ab-stats-section">
         <div class="vn-ab-ledger">
             <div class="vn-ab-ledger-grid">
                 <div class="vn-ab-ledger-item">
                     <span class="vn-ab-ledger-val">50,000+</span>
-                    <span class="vn-ab-ledger-label">Passes Secured</span>
+                    <span class="vn-ab-ledger-label">Tickets Issued</span>
                 </div>
                 <div class="vn-ab-ledger-item">
                     <span class="vn-ab-ledger-val">99.9%</span>
-                    <span class="vn-ab-ledger-label">Gate Uptime</span>
+                    <span class="vn-ab-ledger-label">Platform Uptime</span>
                 </div>
                 <div class="vn-ab-ledger-item">
-                    <span class="vn-ab-ledger-val">4.9 ★</span>
-                    <span class="vn-ab-ledger-label">Host Satisfaction</span>
+                    <span class="vn-ab-ledger-val">4.9 / 5</span>
+                    <span class="vn-ab-ledger-label">Host Rating</span>
                 </div>
                 <div class="vn-ab-ledger-item">
                     <span class="vn-ab-ledger-val">&lt; 2.5s</span>
-                    <span class="vn-ab-ledger-label">Door Scan Clearance</span>
+                    <span class="vn-ab-ledger-label">Gate Scan Speed</span>
                 </div>
             </div>
         </div>
@@ -225,27 +205,26 @@ About <?= e($siteTitle) ?> — Real Moments. Unforgettable Drops.
     <!-- ═══ Partners & Sponsors Marquee Tape ═══ -->
     @include('partials/sponsors-tape')
 
-    <!-- ═══ Grand Invitation (Call to Action) ═══ -->
+    <!-- ═══ Call to Action ═══ -->
     <section class="vn-ab-cta">
         <div class="vn-ab-cta-inner">
-            <span class="vn-ab-pre">✦ The Move Is Yours ✦</span>
-            <h2 class="vn-ab-cta-title">Ready to Host Something Unforgettable?</h2>
+            <h2 class="vn-ab-cta-title">Ready to host your next event?</h2>
             <p class="vn-ab-cta-desc">
-                Join forward-thinking creators, DJs, organizers, and thousands of attendees who trust <strong><?= e($siteTitle) ?></strong> for tickets, admissions, and verified door check-ins.
+                Join organizers and attendees who trust <strong><?= e($siteTitle) ?></strong> for ticketing and check-in.
             </p>
 
             <div class="vn-ab-cta-actions">
                 <?php if (app()->user && app()->user->isHost()): ?>
                     <a href="{{ route('host/event/create') }}" class="vn-btn-brass">
-                        Drop an Event &rarr;
+                        Create an Event &rarr;
                     </a>
                 <?php else: ?>
                     <a href="{{ route('register') }}" class="vn-btn-brass">
-                        Start Hosting for Free &rarr;
+                        Start Hosting &rarr;
                     </a>
                 <?php endif; ?>
                 <a href="{{ route('/') }}" class="vn-btn-outline">
-                    Explore What's Live
+                    Browse Events
                 </a>
             </div>
         </div>

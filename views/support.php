@@ -27,10 +27,10 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
 <div class="vn-sp-wrapper">
     <!-- ═══ Hero ═══ -->
     <header class="vn-sp-hero">
-        <span class="vn-badge">Patron Assistance &amp; Inquiries</span>
-        <h1 class="vn-sp-title">How May We Assist You?</h1>
+        <span class="vn-badge">Support</span>
+        <h1 class="vn-sp-title">How can we help?</h1>
         <p class="vn-sp-lead">
-            Whether you require counsel regarding your account, wish to partner with our assembly, sponsor a gathering, or champion our community — our dispatch desk stands ready.
+            Questions about your tickets, account, hosting an event, or partnerships? Reach out below and our team will get back to you.
         </p>
     </header>
 
@@ -45,11 +45,11 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
                 </div>
                 <h3 class="vn-sp-card-title">General Support</h3>
                 <p class="vn-sp-card-desc">
-                    Experiencing difficulties with your admission pass, account records, or hosted events? Dispatch an inquiry and our stewards will attend to you within 24 hours.
+                    Need help with a ticket, account access, or an upcoming event? Send us a message and we'll reply within 24 hours.
                 </p>
             </div>
             <a href="mailto:<?= e($supportEmail) ?>?subject=<?= rawurlencode('General Support Inquiry - ' . $siteName) ?>" class="vn-sp-card-link">
-                Dispatch Electronic Letter →
+                Email Support →
             </a>
         </article>
 
@@ -62,13 +62,13 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
                         <line x1="12" y1="17" x2="12.01" y2="17" />
                     </svg>
                 </div>
-                <h3 class="vn-sp-card-title">Archival FAQs</h3>
+                <h3 class="vn-sp-card-title">FAQs</h3>
                 <p class="vn-sp-card-desc">
-                    Examine verified answers regarding the orchestration of events, admission acquisition, revenue disbursements, and gatekeeper verification.
+                    Find quick answers about ticket delivery, refunds, host payouts, and gate scanning.
                 </p>
             </div>
             <a href="#faq-section" class="vn-sp-card-link">
-                Consult Knowledge Base →
+                Browse FAQs →
             </a>
         </article>
 
@@ -80,13 +80,13 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
                         <polyline points="22,6 12,13 2,6" />
                     </svg>
                 </div>
-                <h3 class="vn-sp-card-title">Report an Anomaly</h3>
+                <h3 class="vn-sp-card-title">Report an Issue</h3>
                 <p class="vn-sp-card-desc">
-                    Encountered a malfunction, ledger inconsistency, or security concern? Notify our engineering guild immediately for rapid remediation.
+                    Spotted a bug, payment discrepancy, or security concern? Let our team know right away.
                 </p>
             </div>
             <a href="mailto:<?= e($supportEmail) ?>?subject=<?= rawurlencode('Bug Report & Issue - ' . $siteName) ?>" class="vn-sp-card-link">
-                Report Technical Incident →
+                Report Issue →
             </a>
         </article>
     </section>
@@ -199,9 +199,8 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
     <!-- ═══ FAQ Section ═══ -->
     <section id="faq-section" class="vn-sp-section">
         <div class="vn-sp-section-head">
-            <span class="vn-badge">Knowledge Archives</span>
-            <h2 class="vn-sp-section-title">Frequently Consulted Inquiries</h2>
-            <p class="vn-sp-section-lead">Expeditious answers to common questions regarding our registry and tools.</p>
+            <h2 class="vn-sp-section-title">Frequently asked questions</h2>
+            <p class="vn-sp-section-lead">Quick answers about tickets, payments, and hosting.</p>
         </div>
 
         <div class="vn-sp-faq-list">
@@ -253,10 +252,9 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
     <section class="vn-sp-section vn-sp-section--last">
         <div class="vn-sp-contact-grid">
             <div class="vn-sp-contact-info">
-                <span class="vn-badge">Dispatch Office</span>
-                <h2>Still in Need of Counsel?</h2>
+                <h2>Still need help?</h2>
                 <p>
-                    Compose a transmission directly to our secretariat. Whether your inquiry concerns technical issues, partnership proposals, or archival feedback, we ensure prompt reply.
+                    Send us a message directly. Whether it's a technical question, a partnership inquiry, or feedback, we'll get back to you promptly.
                 </p>
 
                 <div class="vn-sp-channel">
@@ -267,15 +265,15 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
                         </svg>
                     </div>
                     <div class="vn-sp-channel-content">
-                        <strong>Official Inquiries Desk</strong>
+                        <strong>Support Email</strong>
                         <a href="mailto:<?= e($supportEmail) ?>?subject=<?= rawurlencode('General Support Inquiry - ' . $siteName) ?>"><?= e($supportEmail) ?></a>
                     </div>
                 </div>
             </div>
 
             <div class="vn-sp-form-card">
-                <h3>Transmit a Message</h3>
-                <p>Our dispatch officers will reply to your registered correspondence address.</p>
+                <h3>Send a message</h3>
+                <p>We'll reply to the email address you provide.</p>
 
                 <?php
                 $usr = app()->user;
@@ -319,7 +317,7 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
                         </div>
 
                         <button type="submit" class="vn-sp-dispatch-btn">
-                            Transmit Dispatch to Bureau →
+                            Send Message →
                         </button>
                     </div>
                 </form>

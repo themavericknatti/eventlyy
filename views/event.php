@@ -123,26 +123,27 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
     margin-bottom: 0.75rem;
 }
 .ve-series-title {
-    font-family: var(--ve-font-serif);
-    font-size: 1.4rem;
-    color: var(--ve-ink);
+    font-family: inherit;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: rgb(var(--text));
     margin: 0;
 }
 .ve-series-sub {
     font-size: 0.85rem;
-    color: var(--ve-ink-muted);
+    color: rgb(var(--muted));
     margin: 0.2rem 0 0;
 }
 .ve-series-select {
     width: 100%;
     height: 44px;
     padding: 0 0.85rem;
-    border-radius: var(--ve-radius-sm);
-    border: 1px solid var(--ve-border-dark);
-    background: var(--ve-parchment-card);
-    font-family: var(--ve-font-sans);
+    border-radius: 10px;
+    border: 1px solid rgba(var(--muted), 0.22);
+    background: rgb(var(--card));
+    font-family: inherit;
     font-size: 0.9rem;
-    color: var(--ve-ink);
+    color: rgb(var(--text));
 }
 .ve-concluded-icon {
     font-size: 2.75rem;
@@ -150,34 +151,36 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
     margin-bottom: 0.5rem;
 }
 .ve-concluded-title {
-    font-family: var(--ve-font-serif);
-    font-size: 2rem;
-    color: var(--ve-ink);
+    font-family: inherit;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: rgb(var(--text));
     margin: 0 0 0.5rem;
 }
 .ve-concluded-text {
-    color: var(--ve-ink-muted);
+    color: rgb(var(--muted));
     max-width: 500px;
     margin: 0 auto 1.5rem;
 }
 .ve-concluded-btn { display: inline-flex; }
 .ve-empty-tiers-msg {
-    color: var(--ve-ink-muted);
+    color: rgb(var(--muted));
     text-align: center;
     padding: 2rem 0;
 }
 .ve-empty-summary-msg {
     font-size: 0.86rem;
-    color: var(--ve-ink-light);
+    color: rgb(var(--muted));
     text-align: center;
     margin: auto 0;
     font-style: italic;
 }
 .ve-guests-section { margin-bottom: 2rem; }
 .ve-guests-title {
-    font-family: var(--ve-font-serif);
-    font-size: 1.6rem;
-    color: var(--ve-ink);
+    font-family: inherit;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: rgb(var(--text));
     margin: 0 0 1rem;
 }
 .ve-guest-avatar {
@@ -199,10 +202,10 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
 .ve-activity-showcase {
     margin: 2rem 0;
     padding: 1.75rem;
-    background: var(--ve-parchment-card, #fbf8f2);
-    border: 1px solid var(--ve-border-dark, rgba(30, 27, 22, 0.18));
-    border-radius: var(--ve-radius-md, 16px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    background: rgb(var(--card));
+    border: 1px solid rgba(var(--muted), 0.16);
+    border-radius: 18px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
     position: relative;
     overflow: hidden;
 }
@@ -218,9 +221,9 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
     align-items: center;
     gap: 0.45rem;
     padding: 0.28rem 0.85rem;
-    background: rgba(99, 102, 241, 0.1);
-    color: #4f46e5;
-    border: 1px solid rgba(99, 102, 241, 0.28);
+    background: rgba(var(--brand), 0.1);
+    color: rgb(var(--brand));
+    border: 1px solid rgba(var(--brand), 0.25);
     border-radius: 999px;
     font-size: 0.76rem;
     font-weight: 700;
@@ -230,17 +233,18 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
 }
 
 .ve-act-title {
-    font-family: var(--ve-font-serif, 'Instrument Serif', Georgia, serif);
-    font-size: 2rem;
+    font-family: inherit;
+    font-size: 1.75rem;
+    font-weight: 800;
     line-height: 1.2;
-    color: var(--ve-ink, #1e1b16);
+    color: rgb(var(--text));
     margin: 0 0 0.5rem;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
 }
 
 .ve-act-subtitle {
     font-size: 0.92rem;
-    color: var(--ve-ink-muted, #645e54);
+    color: rgb(var(--muted));
     line-height: 1.5;
     margin: 0;
 }
@@ -253,22 +257,22 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
 }
 
 .ve-act-card {
-    background: var(--ve-parchment, #fdfbf7);
-    border: 1px solid rgba(30, 27, 22, 0.12);
-    border-radius: 12px;
+    background: rgb(var(--bg));
+    border: 1px solid rgba(var(--muted), 0.14);
+    border-radius: 14px;
     padding: 1.25rem 1rem;
     display: flex;
     flex-direction: column;
     text-decoration: none;
     color: inherit;
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.2s ease;
     position: relative;
 }
 
 .ve-act-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(99, 102, 241, 0.4);
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.1);
+    transform: translateY(-2px);
+    border-color: rgba(var(--brand), 0.4);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
 }
 
 .ve-act-card-top {
@@ -296,16 +300,17 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
 }
 
 .ve-act-card-name {
-    font-family: var(--ve-font-serif, 'Instrument Serif', Georgia, serif);
-    font-size: 1.25rem;
-    color: var(--ve-ink, #1e1b16);
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: rgb(var(--text));
     margin: 0 0 0.4rem;
     line-height: 1.25;
 }
 
 .ve-act-card-desc {
-    font-size: 0.8rem;
-    color: var(--ve-ink-muted, #645e54);
+    font-size: 0.82rem;
+    color: rgb(var(--muted));
     line-height: 1.45;
     margin: 0;
     flex: 1;
@@ -411,13 +416,13 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
     justify-content: center;
     gap: 0.5rem;
     padding: 0.65rem 1.4rem;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    background: rgb(var(--brand));
     color: #ffffff !important;
     font-weight: 700;
     font-size: 0.88rem;
     border-radius: 10px;
     text-decoration: none;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    box-shadow: 0 4px 14px rgba(var(--brand), 0.25);
     transition: all 0.2s ease;
     min-height: 44px;
 }
@@ -473,24 +478,24 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
             <!-- Badges -->
             <div class="ve-badges-row">
                 <?php if ($isCompleted): ?>
-                    <span class="ve-badge ve-badge--completed">🏁 Concluded</span>
+                    <span class="ve-badge ve-badge--completed">Concluded</span>
                 <?php elseif ($isLiveNow): ?>
-                    <span class="ve-badge ve-badge--live">🔴 Live Now &bull; Gate Admission</span>
+                    <span class="ve-badge ve-badge--live">Live Now</span>
                 <?php elseif ($isToday): ?>
-                    <span class="ve-badge ve-badge--today">⚡ Today's Gathering</span>
+                    <span class="ve-badge ve-badge--today">Today</span>
                 <?php endif; ?>
 
-                <span class="ve-badge"><?= e($event->category ?? 'Special Gathering') ?></span>
+                <span class="ve-badge"><?= e($event->category ?? 'Event') ?></span>
 
                 <?php if (!empty($event->is_recurring)): ?>
                     <a href="#series-date-selector" class="ve-badge ve-badge--series-link">
-                        🔄 Recurring Series<?= !empty($recurringOccurrences) ? ' (' . count($recurringOccurrences) . ' Dates)' : '' ?>
+                        Recurring Series<?= !empty($recurringOccurrences) ? ' (' . count($recurringOccurrences) . ' Dates)' : '' ?>
                     </a>
                 <?php endif; ?>
 
                 <?php if (!empty($event->flyer_page_enabled)): ?>
                     <a href="<?= e(event_flyer_url($event)) ?>" class="ve-badge ve-badge--flyer" title="View dedicated flyer poster">
-                        🎨 Flyer Mode
+                        Flyer View
                     </a>
                 <?php endif; ?>
             </div>
@@ -499,24 +504,21 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
             <h1 class="ve-title"><?= e($event->name) ?></h1>
             <p class="ve-summary"><?= e($heroSummary) ?></p>
 
-            <!-- Postmark Meta Chips -->
+            <!-- Meta Chips -->
             <div class="ve-meta-grid">
                 <div class="ve-meta-card ve-meta-card--date">
-                    <span class="ve-meta-icon" aria-hidden="true">🗓️</span>
                     <div class="ve-meta-content">
                         <span class="ve-meta-label">Date</span>
                         <span class="ve-meta-val"><?= $eventDate ? date('M d, Y', $eventDate) : 'Date TBA' ?></span>
                     </div>
                 </div>
                 <div class="ve-meta-card ve-meta-card--time">
-                    <span class="ve-meta-icon" aria-hidden="true">⏰</span>
                     <div class="ve-meta-content">
                         <span class="ve-meta-label">Time</span>
                         <span class="ve-meta-val"><?= $eventDate ? date('g:i A', $eventDate) : 'Time TBA' ?></span>
                     </div>
                 </div>
                 <div class="ve-meta-card ve-meta-card--venue">
-                    <span class="ve-meta-icon" aria-hidden="true">📍</span>
                     <div class="ve-meta-content">
                         <span class="ve-meta-label">Venue</span>
                         <span class="ve-meta-val" title="<?= e($event->location) ?>"><?= e($event->location) ?></span>
@@ -542,9 +544,9 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
                     </div>
                 </div>
 
-                <!-- Share Dispatch -->
+                <!-- Share -->
                 <div class="ve-share-block">
-                    <span class="ve-block-label">Share This Experience</span>
+                    <span class="ve-block-label">Share Event</span>
                     <div class="ve-share-btns">
                         <a href="https://api.whatsapp.com/send?text=<?= $waShareText ?>" target="_blank" rel="noopener" class="ve-share-btn ve-share-btn--whatsapp" title="Share on WhatsApp">
                             <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>

@@ -34,6 +34,7 @@
 
     <?php
     $styleVer = asset_version('assets/css/style.css');
+    $modernClientVer = asset_version('assets/css/modern-client.css');
     $appJsVer = asset_version('assets/js/app.js');
     $createEventJsVer = asset_version('assets/js/host/create-event.js');
     $ticketDetailJsVer = asset_version('assets/js/host/host-ticket-detail.js');
@@ -44,6 +45,7 @@
 
     <link rel="stylesheet" href="{{ route('assets/css/style.css') }}?v=<?= $styleVer ?>">
     @include('partials/theme-styles')
+    <link rel="stylesheet" href="{{ route('assets/css/modern-client.css') }}?v=<?= $modernClientVer ?>">
     @include('partials/pwa-head')
 
     <?php if (app()->request->is('host/event/ticket-verification', 'host/event/ticket-verification/*')): ?>
