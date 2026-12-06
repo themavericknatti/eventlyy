@@ -1,34 +1,35 @@
 /**
- * Eventlyy — Dedicated Flyer Checkout Stylesheet
- * Ultra-Modern Luxury Cinema / Concert Poster Single-Stage Checkout
- * Responsive: Desktop (1280px+), Laptop (1024px), Tablet (768px-1023px), Mobile (<=767px)
+ * Eventlyy — Editorial Box-Office & Ticket Stub Checkout
+ * Matches the Editorial Broadsheet Flyer aesthetic.
+ * Responsive across Desktop, Tablet, and Mobile + Light & Dark modes.
  */
 
 :root {
-    --flyer-dominant-rgb: 99, 102, 241;
-    --flyer-dominant: rgb(var(--flyer-dominant-rgb));
-    --flyer-dominant-glow: rgba(var(--flyer-dominant-rgb), 0.45);
-    --flyer-accent: #10b981;
-    --flyer-accent-rgb: 16, 185, 129;
-    --flyer-accent-glow: rgba(16, 185, 129, 0.35);
-    --flyer-gradient-duo: linear-gradient(135deg, var(--flyer-dominant) 0%, var(--flyer-accent) 100%);
-    --flyer-gradient-duo-h: linear-gradient(90deg, var(--flyer-dominant) 0%, var(--flyer-accent) 100%);
-    --flyer-gradient-duo-hover: linear-gradient(135deg, var(--flyer-accent) 0%, var(--flyer-dominant) 100%);
-    --flyer-shadow-duo: 0 10px 25px rgba(var(--flyer-dominant-rgb), 0.35), 0 4px 12px rgba(var(--flyer-accent-rgb), 0.25);
-    --flyer-shadow-duo-hover: 0 16px 36px rgba(var(--flyer-dominant-rgb), 0.45), 0 6px 16px rgba(var(--flyer-accent-rgb), 0.35);
-    --flyer-text-main: #ffffff;
-    --flyer-text-muted: #94a3b8;
-    --flyer-bg: #030712;
-    --overlay-glass: rgba(15, 23, 42, 0.78);
-    --overlay-glass-card: rgba(8, 12, 24, 0.65);
-    --overlay-border: rgba(255, 255, 255, 0.14);
-    --overlay-border-hover: rgba(255, 255, 255, 0.28);
-    --radius-xl: 24px;
-    --radius-lg: 18px;
-    --radius-md: 14px;
-    --radius-sm: 10px;
-    --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --flyer-dominant: #108a55;
+    --flyer-dominant-rgb: 16, 138, 85;
+    --flyer-accent: #1aae6c;
+    --flyer-accent-rgb: 26, 174, 108;
+    --co-bg: #fafaf8;
+    --co-surface: #ffffff;
+    --co-tint: rgba(17, 24, 39, 0.04);
+    --co-line: rgba(17, 24, 39, 0.12);
+    --co-line-strong: rgba(17, 24, 39, 0.24);
+    --co-text: #111315;
+    --co-muted: #5c6370;
+    --co-nav-bg: rgba(250, 250, 248, 0.92);
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'Space Grotesk', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root[data-theme='dark'] {
+    --co-bg: #0b0d11;
+    --co-surface: #13161d;
+    --co-tint: rgba(255, 255, 255, 0.04);
+    --co-line: rgba(255, 255, 255, 0.12);
+    --co-line-strong: rgba(255, 255, 255, 0.24);
+    --co-text: #f3f5f7;
+    --co-muted: #98a2b3;
+    --co-nav-bg: rgba(11, 13, 17, 0.92);
 }
 
 *, *::before, *::after {
@@ -39,805 +40,771 @@
 
 html {
     scroll-behavior: smooth;
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
 }
 
 body {
     min-height: 100vh;
     min-height: 100dvh;
-    font-family: var(--font-body);
-    background-color: var(--flyer-bg);
-    color: var(--flyer-text-main);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--co-bg);
+    color: var(--co-text);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
 }
 
-/* ─── 1. Cinematic Background Stage with Ambient Motion ─── */
-.cinematic-bg-container {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    contain: strict;
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
-.cinematic-halo {
-    position: absolute;
-    inset: -60px;
-    background-image: var(--event-bg-image, none);
-    background-size: cover;
-    background-position: center;
-    filter: blur(80px) brightness(0.26) saturate(220%);
-    transform: scale(1.15);
-    opacity: 0.9;
-}
-
-.cinematic-canvas {
-    position: absolute;
-    inset: 0;
-    background-image: var(--event-bg-image, none);
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    opacity: 0.35;
-    animation: cinematicBreath 22s ease-in-out infinite alternate;
-    will-change: transform;
-}
-
-@keyframes cinematicBreath {
-    0% { transform: scale(1.0) translate(0, 0); }
-    50% { transform: scale(1.03) translate(-0.5%, -0.5%); }
-    100% { transform: scale(1.01) translate(0.5%, 0.5%); }
-}
-
-.cinematic-scrim {
-    position: absolute;
-    inset: 0;
-    background: 
-        radial-gradient(ellipse at 50% 25%, rgba(var(--flyer-dominant-rgb), 0.18) 0%, transparent 65%),
-        linear-gradient(180deg, 
-            rgba(3, 7, 18, 0.5) 0%, 
-            rgba(3, 7, 18, 0.78) 45%, 
-            rgba(3, 7, 18, 0.97) 100%
-        );
-}
-
-.cinematic-grain {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
-    background-size: 28px 28px;
-    opacity: 0.45;
-}
-
-/* ─── 2. Single-Stage Stage Wrapper ─── */
-.checkout-single-stage {
-    position: relative;
-    z-index: 10;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    max-width: 1060px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem 4rem;
-}
-
-/* Top Navigation Bar */
-.checkout-top-nav {
-    display: flex;
-    justify-content: space-between;
+/* ─── Site Logo Rendering (Light / Dark / Fallback) ──────────────────────── */
+.brand-logo-wrap {
+    display: inline-flex;
     align-items: center;
-    margin-bottom: 1.5rem;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.45rem;
+    line-height: 1;
+}
+
+.brand-logo-img {
+    height: 28px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    display: block;
+}
+
+.brand-logo-wrap.logo-has-variants .brand-logo-dark {
+    display: none;
+}
+
+:root[data-theme='dark'] .brand-logo-wrap.logo-has-variants .brand-logo-light {
+    display: none;
+}
+
+:root[data-theme='dark'] .brand-logo-wrap.logo-has-variants .brand-logo-dark {
+    display: block;
+}
+
+.brand-logo-wrap .brand-logo-fallback,
+.brand-logo-wrap .brand-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--flyer-dominant);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.9rem;
+}
+
+/* ─── Top Navigation ─────────────────────────────────────────────────────── */
+.co-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--co-nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--co-line);
+}
+
+.co-nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.7rem clamp(16px, 3vw, 36px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.co-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
 }
 
 .back-pill-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    color: #f1f5f9;
-    font-weight: 700;
-    font-size: 0.86rem;
-    text-decoration: none;
-    padding: 0.5rem 1.15rem;
-    min-height: 40px;
-    border-radius: 999px;
-    background: rgba(8, 12, 24, 0.75);
-    border: 1.5px solid var(--overlay-border);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--co-muted);
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--co-line-strong);
+    white-space: nowrap;
 }
 
 .back-pill-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.3);
-    transform: translateX(-3px);
+    color: var(--co-text);
+}
+
+.co-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
 }
 
 .checkout-security-pill {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--co-muted);
+    white-space: nowrap;
+}
+
+.co-theme-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--co-line);
+    background: transparent;
+    color: var(--co-text);
+    font-size: 0.92rem;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--flyer-accent);
-    background: rgba(var(--flyer-accent-rgb), 0.12);
-    border: 1.5px solid rgba(var(--flyer-accent-rgb), 0.3);
-    padding: 0.45rem 0.95rem;
-    border-radius: 999px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    justify-content: center;
 }
 
-/* ─── 3. The Glass Pod Container ─── */
+/* ─── Main Editorial Split Stage ─────────────────────────────────────────── */
+.checkout-single-stage {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 48px) clamp(16px, 3vw, 36px) 4.5rem;
+}
+
 .checkout-glass-pod {
-    background: var(--overlay-glass);
-    border: 1.5px solid var(--overlay-border);
-    border-radius: var(--radius-xl);
-    backdrop-filter: blur(28px) saturate(190%);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    box-shadow: 
-        0 30px 80px -20px rgba(0, 0, 0, 0.7),
-        -15px 0 50px rgba(var(--flyer-dominant-rgb), 0.16),
-        15px 0 50px rgba(var(--flyer-accent-rgb), 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
     display: grid;
-    grid-template-columns: minmax(360px, 1.1fr) minmax(340px, 1fr);
-    overflow: hidden;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(28px, 5vw, 60px);
+    align-items: start;
 }
 
-/* ─── 4. Left Pane: Order Summary Column ─── */
+/* ─── Left: Ticket Stub & Ledger Summary ─────────────────────────────────── */
 .summary-column {
-    padding: 2.5rem 2.25rem;
-    border-right: 1.5px solid var(--overlay-border);
-    background: rgba(8, 12, 24, 0.35);
+    position: sticky;
+    top: 82px;
+    border-top: 2px solid var(--co-text);
+    padding-top: 1.1rem;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 2rem;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.summary-overline {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--flyer-dominant);
+    margin-bottom: 0.35rem;
 }
 
 .summary-header h1 {
-    font-family: var(--font-heading);
-    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: #ffffff;
-    margin-bottom: 0.65rem;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin-bottom: 0.55rem;
+    overflow-wrap: anywhere;
 }
 
 .summary-meta-text {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.25rem;
     font-size: 0.85rem;
-    color: var(--flyer-text-muted);
-}
-
-.summary-meta-text span {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+    color: var(--co-muted);
 }
 
 .summary-section-label {
-    font-size: 0.74rem;
-    font-weight: 800;
-    color: var(--flyer-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 0.75rem;
     display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--co-muted);
+    margin-bottom: 0.5rem;
 }
 
-/* Selected Tickets Card Stack */
 .selected-tickets-box {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    margin-bottom: 1.5rem;
+    border-top: 1px solid var(--co-line);
 }
 
 .ticket-item-pill {
-    background: var(--overlay-glass-card);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-md);
-    padding: 0.85rem 1.15rem;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    transition: border-color 0.2s ease;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--co-line);
 }
 
-.ticket-item-pill:hover {
-    border-color: rgba(255, 255, 255, 0.22);
+.ticket-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    width: 100%;
 }
 
 .ticket-item-title {
-    font-size: 0.96rem;
-    font-weight: 800;
-    color: #ffffff;
-    display: block;
-}
-
-.ticket-item-meta {
-    font-size: 0.76rem;
-    color: var(--flyer-text-muted);
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.15rem;
+    font-size: 0.94rem;
+    font-weight: 750;
 }
 
 .ticket-item-price {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--flyer-accent);
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
+    font-weight: 700;
     white-space: nowrap;
 }
 
-/* Breakdown Charges Box */
+.ticket-item-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+    color: var(--co-muted);
+}
+
+/* Perforated Stub Receipt Ledger */
 .breakdown-charges-box {
-    background: rgba(8, 12, 24, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-lg);
-    padding: 1.25rem 1.4rem;
+    background: var(--co-surface);
+    border: 1px solid var(--co-line);
+    border-top: 2px dashed var(--co-line-strong);
+    padding: 1.05rem 1.15rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
 }
 
 .charge-row {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    font-size: 0.88rem;
-    color: var(--flyer-text-muted);
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: 0.86rem;
+    color: var(--co-muted);
 }
 
 .charge-row strong {
+    font-family: var(--font-mono);
+    color: var(--co-text);
     font-weight: 700;
-    color: #f1f5f9;
-}
-
-.charge-row--discount {
-    color: var(--flyer-accent);
 }
 
 .charge-row--discount strong {
-    color: var(--flyer-accent);
+    color: #059669;
 }
 
-.charge-row--layaway-dep {
-    color: #34d399;
-}
-
-.charge-row--layaway-dep strong {
-    color: #34d399;
-}
-
-.charge-row--layaway-remain {
-    color: #a5b4fc;
-    font-size: 0.85rem;
-    padding-top: 0.2rem;
-    border-top: 1px dashed rgba(255, 255, 255, 0.1);
-}
-
-.charge-row--layaway-remain strong {
-    color: #a5b4fc;
+.charge-row--addons strong {
+    color: var(--flyer-dominant);
 }
 
 .charge-row.grand-total {
-    padding-top: 0.85rem;
     margin-top: 0.35rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.charge-row.grand-total span {
-    font-size: 1rem;
-    font-weight: 800;
-    color: #ffffff;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--co-line);
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--co-text);
 }
 
 .charge-row.grand-total strong {
-    font-size: 1.45rem;
-    font-weight: 900;
-    color: var(--flyer-accent);
+    font-size: 1.3rem;
 }
 
-/* Trust Badges in Left Footer */
 .summary-trust-badges {
     display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: var(--flyer-text-muted);
-    padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
     flex-wrap: wrap;
+    gap: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--co-muted);
 }
 
-.summary-trust-badges span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-}
-
-/* ─── 5. Right Pane: Attendee & Payment Column ─── */
+/* ─── Right: Attendee & Payment Form ─────────────────────────────────────── */
 .form-column {
-    padding: 2.5rem 2.25rem;
-    background: rgba(15, 23, 42, 0.45);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.5rem;
+    border-top: 2px solid var(--co-text);
+    padding-top: 1.1rem;
+    min-width: 0;
 }
 
 .form-header h2 {
-    font-size: 1.25rem;
+    font-size: 1.35rem;
     font-weight: 800;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.35rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
 }
 
 .form-header p {
-    font-size: 0.85rem;
-    color: var(--flyer-text-muted);
+    font-size: 0.88rem;
+    color: var(--co-muted);
 }
 
-/* Input Fields & Groups */
+#flyer-checkout-form {
+    margin-top: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
 .input-group {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    margin-bottom: 1.15rem;
+    gap: 0.38rem;
 }
 
 .input-group label {
     font-size: 0.82rem;
-    font-weight: 800;
-    color: #e2e8f0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    font-weight: 700;
+    color: var(--co-text);
+}
+
+.co-rec-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #16a34a;
+    margin-left: 0.35rem;
 }
 
 .cyber-input {
     width: 100%;
-    min-height: 48px;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
+    min-height: 46px;
+    padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--co-line-strong);
+    border-radius: 6px;
+    background: var(--co-surface);
+    color: var(--co-text);
     font-family: inherit;
-    color: #ffffff;
-    background: rgba(8, 12, 24, 0.75);
-    border: 1.5px solid rgba(255, 255, 255, 0.16);
-    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
     outline: none;
-    transition: all 0.2s ease;
-    -webkit-appearance: none;
-    appearance: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.cyber-input::placeholder {
-    color: #64748b;
-}
-
-.cyber-input:focus,
-.cyber-input:focus-visible {
+.cyber-input:focus {
     border-color: var(--flyer-dominant);
-    background: rgba(8, 12, 24, 0.95);
-    box-shadow: 
-        0 0 0 3px rgba(var(--flyer-dominant-rgb), 0.28),
-        0 0 18px rgba(var(--flyer-accent-rgb), 0.18);
+    box-shadow: 0 0 0 3px rgba(var(--flyer-dominant-rgb), 0.15);
 }
 
-/* Promo Code Flex Wrap */
+/* WhatsApp Delivery Row */
+.co-wa-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    border-left: 3px solid #25D366;
+    background: rgba(37, 211, 102, 0.08);
+}
+
+.co-wa-row input[type='checkbox'] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: #25D366;
+    cursor: pointer;
+}
+
+.co-wa-row label {
+    font-size: 0.84rem;
+    cursor: pointer;
+    line-height: 1.4;
+}
+
+.co-wa-sub {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--co-muted);
+    margin-top: 0.15rem;
+}
+
+/* Promo & Credits */
 .promo-flex-wrap {
     display: flex;
     gap: 0.5rem;
-    align-items: stretch;
 }
 
 .promo-apply-btn {
-    min-height: 48px;
-    padding: 0 1.25rem;
-    font-size: 0.88rem;
-    font-weight: 800;
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1.5px solid rgba(255, 255, 255, 0.18);
-    border-radius: var(--radius-sm);
+    min-height: 46px;
+    padding: 0 1.15rem;
+    border: 1.5px solid var(--co-line-strong);
+    border-radius: 6px;
+    background: var(--co-surface);
+    color: var(--co-text);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
     white-space: nowrap;
-    display: inline-flex;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.promo-apply-btn:hover {
+    border-color: var(--flyer-dominant);
+    color: var(--flyer-dominant);
+}
+
+.promo-status-msg {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.co-credit-box {
+    padding: 0.9rem 1rem;
+    border-top: 1px solid var(--co-line);
+    border-bottom: 1px solid var(--co-line);
+    border-left: 3px solid #d97706;
+    background: rgba(245, 158, 11, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.co-credit-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.co-credit-head label {
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.co-credit-link {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #d97706;
+    text-decoration: underline;
+}
+
+.co-credit-desc {
+    font-size: 0.8rem;
+    color: var(--co-muted);
+}
+
+.co-credit-btn {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid #d97706;
+    border-radius: 6px;
+    background: #d97706;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Add-Ons Shelf */
+.flyer-addons-section {
+    border-top: 1px solid var(--co-line);
+    padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.co-addons-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.co-addons-head h3 {
+    font-size: 0.96rem;
+    font-weight: 800;
+}
+
+.co-addons-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--co-muted);
+}
+
+.co-addons-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--co-line);
+}
+
+.flyer-addon-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--co-line);
+}
+
+.flyer-addon-thumb-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--co-line);
+    background: var(--co-tint);
+    display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.promo-apply-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.35);
+.flyer-addon-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
 }
 
-.promo-status-msg {
+.co-addon-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.co-addon-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.co-addon-title-row strong {
+    font-size: 0.88rem;
+}
+
+.co-addon-price {
+    font-family: var(--font-mono);
     font-size: 0.78rem;
     font-weight: 700;
-    margin-top: 0.35rem;
-    display: block;
+    color: var(--flyer-dominant);
 }
 
-/* ─── Layaway & Payment Plan Options (Flyer Dark Luxury) ─── */
+.co-addon-desc {
+    font-size: 0.76rem;
+    color: var(--co-muted);
+    margin-top: 0.15rem;
+}
+
+.co-addon-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+}
+
+.flyer-addon-minus,
+.flyer-addon-plus {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--co-line-strong);
+    background: var(--co-surface);
+    color: var(--co-text);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.flyer-addon-qty {
+    width: 40px;
+    height: 30px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.86rem;
+    border: 1px solid var(--co-line);
+    border-radius: 6px;
+    background: var(--co-bg);
+    color: var(--co-text);
+}
+
+/* Payment Plan (Full vs Layaway) */
 .payment-plan-section {
-    margin-bottom: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
 }
 
 .payment-plan-label {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--flyer-text-muted);
-    margin-bottom: 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 700;
 }
 
 .payment-plan-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.85rem;
-}
-
-@media (max-width: 600px) {
-    .payment-plan-grid {
-        grid-template-columns: 1fr;
-        gap: 0.65rem;
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
 }
 
 .payment-plan-card {
-    background: rgba(15, 23, 42, 0.6);
-    border: 1.5px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-md);
-    padding: 0.95rem 1.05rem;
-    cursor: pointer;
     text-align: left;
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    position: relative;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.payment-plan-card:hover {
-    border-color: rgba(255, 255, 255, 0.28);
-    background: rgba(15, 23, 42, 0.85);
-    transform: translateY(-1px);
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    border: 1.5px solid var(--co-line);
+    background: var(--co-surface);
+    color: var(--co-text);
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .payment-plan-card--active {
-    border-color: var(--flyer-dominant) !important;
-    background: rgba(var(--flyer-dominant-rgb), 0.12) !important;
-    box-shadow: 0 0 0 1px var(--flyer-dominant), 0 8px 24px rgba(var(--flyer-dominant-rgb), 0.2);
+    border-color: var(--flyer-dominant);
+    background: rgba(var(--flyer-dominant-rgb), 0.06);
 }
 
 .plan-card-header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    width: 100%;
-}
-
-.plan-card-title-wrap {
-    display: flex;
     align-items: center;
-    gap: 0.45rem;
-}
-
-.plan-card-icon {
-    font-size: 1.15rem;
-    line-height: 1;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
 }
 
 .plan-card-title {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: #ffffff;
-    letter-spacing: -0.01em;
+    font-size: 0.9rem;
+    font-weight: 750;
 }
 
 .plan-card-badge {
-    font-size: 0.65rem;
-    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.2rem 0.5rem;
-    border-radius: 999px;
-    white-space: nowrap;
-}
-
-.plan-card-badge--full {
-    background: rgba(var(--flyer-dominant-rgb), 0.25);
-    color: #c7d2fe;
-    border: 1px solid rgba(var(--flyer-dominant-rgb), 0.4);
-}
-
-.plan-card-badge--layaway {
-    background: rgba(16, 185, 129, 0.2);
-    color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--flyer-dominant);
 }
 
 .plan-card-desc {
     font-size: 0.78rem;
-    line-height: 1.45;
-    color: var(--flyer-text-muted);
-    margin: 0;
+    color: var(--co-muted);
+    line-height: 1.4;
 }
 
-.plan-card-desc strong {
-    color: #ffffff;
-    font-weight: 700;
-}
-
-/* Layaway Breakdown Box */
 .layaway-plan-details {
-    margin-top: 0.85rem;
-    padding: 1rem 1.15rem;
-    background: rgba(99, 102, 241, 0.08);
-    border: 1px solid rgba(99, 102, 241, 0.28);
-    border-radius: var(--radius-sm);
-    font-size: 0.84rem;
-    color: #e2e8f0;
-    animation: flyerFadeIn 0.22s ease-out;
-}
-
-@keyframes flyerFadeIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.layaway-details-title {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    color: #c7d2fe;
-    font-size: 0.86rem;
-    font-weight: 800;
-    margin-bottom: 0.6rem;
-}
-
-.layaway-details-grid {
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--flyer-dominant);
+    background: var(--co-tint);
+    font-size: 0.82rem;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.55rem 0;
-    border-top: 1px dashed rgba(255, 255, 255, 0.12);
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+    gap: 0.45rem;
 }
 
 .layaway-details-row {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    font-size: 0.8rem;
-    color: #cbd5e1;
-}
-
-.layaway-details-row strong {
-    color: #ffffff;
-    font-weight: 700;
-}
-
-.layaway-details-row--total {
-    padding-top: 0.45rem;
-    margin-top: 0.2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.86rem;
-}
-
-.layaway-details-row--total strong {
-    color: #34d399;
-    font-size: 0.95rem;
-    font-weight: 900;
-}
-
-.layaway-details-row--remain {
-    color: #c7d2fe;
-    font-weight: 600;
-}
-
-.layaway-details-row--remain strong {
-    color: #a5b4fc;
+    gap: 0.75rem;
 }
 
 .layaway-details-note {
-    margin-top: 0.6rem;
-    font-size: 0.74rem;
-    color: #94a3b8;
-    line-height: 1.4;
+    font-size: 0.76rem;
+    color: var(--co-muted);
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--co-line);
 }
 
-/* Payment Method Visual Badge */
+/* Payment Gateway Strip & Submit Button */
 .payment-method-indicator {
-    background: rgba(8, 12, 24, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-sm);
-    padding: 0.75rem 1rem;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    margin-bottom: 1.25rem;
-}
-
-.payment-method-info {
-    display: flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #cbd5e1;
+    gap: 0.75rem;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid var(--co-line);
+    border-radius: 6px;
+    background: var(--co-surface);
+    font-size: 0.84rem;
+    font-weight: 600;
 }
 
 .payment-badge {
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: var(--flyer-accent);
-    background: rgba(var(--flyer-accent-rgb), 0.12);
-    border: 1px solid rgba(var(--flyer-accent-rgb), 0.25);
-    padding: 0.2rem 0.55rem;
-    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--flyer-dominant);
 }
 
-/* Primary Pay Action CTA (Duo-Tone Theme Aura) */
 .pay-action-btn {
     width: 100%;
-    min-height: 54px;
-    padding: 0.85rem 1.5rem;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: #ffffff;
-    background: var(--flyer-gradient-duo, linear-gradient(135deg, var(--flyer-dominant) 0%, var(--flyer-accent) 100%));
+    min-height: 50px;
     border: none;
-    border-radius: var(--radius-md);
+    border-radius: 6px;
+    background: var(--flyer-dominant);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    box-shadow: var(--flyer-shadow-duo, 0 10px 25px rgba(var(--flyer-dominant-rgb), 0.35), 0 4px 12px rgba(var(--flyer-accent-rgb), 0.25));
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    gap: 0.5rem;
+    transition: opacity 0.15s ease;
 }
 
 .pay-action-btn:hover:not(:disabled) {
-    background: var(--flyer-gradient-duo-hover, linear-gradient(135deg, var(--flyer-accent) 0%, var(--flyer-dominant) 100%));
-    transform: translateY(-2px);
-    box-shadow: var(--flyer-shadow-duo-hover, 0 16px 36px rgba(var(--flyer-dominant-rgb), 0.45), 0 6px 16px rgba(var(--flyer-accent-rgb), 0.35));
-}
-
-.pay-action-btn:active:not(:disabled) {
-    transform: translateY(0);
+    opacity: 0.92;
 }
 
 .pay-action-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: none;
 }
 
 .form-trust-note {
-    font-size: 0.75rem;
-    color: var(--flyer-text-muted);
+    margin-top: 0.6rem;
+    font-size: 0.76rem;
+    color: var(--co-muted);
     text-align: center;
-    margin-top: 0.85rem;
-    line-height: 1.45;
 }
 
-/* ─── 6. Multi-Device Responsiveness ─── */
-
-/* Desktop Large (>= 1200px) */
-@media (min-width: 1200px) {
-    .checkout-single-stage {
-        max-width: 1100px;
-    }
-}
-
-/* Tablet Landscape & Medium Screens (821px - 1023px) */
-@media (max-width: 1023px) and (min-width: 821px) {
-    .checkout-single-stage {
-        padding: 1.75rem 1.25rem 3rem;
-    }
-    .summary-column {
-        padding: 2rem 1.75rem;
-    }
-    .form-column {
-        padding: 2rem 1.75rem;
-    }
-}
-
-/* Mobile & Tablet Portrait (<= 820px) */
-@media (max-width: 820px) {
-    .checkout-single-stage {
-        padding: 1.25rem 1rem 3rem;
-        min-height: auto;
-    }
-
-    .checkout-top-nav {
-        margin-bottom: 1rem;
-    }
-
+/* ─── Responsive Breakpoints (Tablet & Mobile) ───────────────────────────── */
+@media (max-width: 960px) {
     .checkout-glass-pod {
         grid-template-columns: 1fr;
-        border-radius: var(--radius-lg);
+        max-width: 680px;
+        margin: 0 auto;
     }
 
     .summary-column {
-        padding: 1.5rem 1.25rem;
-        border-right: none;
-        border-bottom: 1.5px solid var(--overlay-border);
-        gap: 1.5rem;
-    }
-
-    .summary-header h1 {
-        font-size: 1.4rem;
-    }
-
-    .breakdown-charges-box {
-        padding: 1rem 1.15rem;
-    }
-
-    .form-column {
-        padding: 1.5rem 1.25rem;
-    }
-
-    .pay-action-btn {
-        min-height: 50px;
-        font-size: 1rem;
+        position: static;
     }
 }
 
-/* Small Phones (<= 480px) */
-@media (max-width: 480px) {
+@media (max-width: 640px) {
     .checkout-security-pill {
         display: none;
     }
-    .summary-column, .form-column {
-        padding: 1.25rem 1rem;
+
+    .payment-plan-grid {
+        grid-template-columns: 1fr;
     }
-    .ticket-item-pill {
-        padding: 0.75rem 0.95rem;
+
+    .promo-flex-wrap {
+        flex-direction: column;
     }
-    .ticket-item-title {
-        font-size: 0.9rem;
-    }
-    .ticket-item-price {
-        font-size: 0.98rem;
+
+    .cyber-input {
+        font-size: 16px;
     }
 }
