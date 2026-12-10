@@ -18,6 +18,7 @@ use Ace\Controller;
 use Ace\Request;
 use App\Middlewares\AdminMiddleware;
 use App\Services\AdminAttendeeService;
+use App\Services\ExcelExportService;
 
 class AdminAttendeeController extends Controller
 {
@@ -64,39 +65,68 @@ class AdminAttendeeController extends Controller
 
         $attendees = $this->attendeeService->getAllAttendeesForExport($search, $type, $eventId);
 
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="evently_attendee_contacts_' . date('Y-m-d_H-i') . '.csv"');
-
-        $output = fopen('php://output', 'w');
-        // Write UTF-8 BOM for Microsoft Excel compatibility
-        fputs($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-
-        fputcsv($output, [
-            'Attendee Name',
-            'Attendee Email',
-            'Account Type',
-            'Total Tickets Purchased',
-            'Events Attended',
-            'Total Amount Spent',
-            'Events List',
-            'Most Recent Purchase Date'
-        ]);
-
-        foreach ($attendees as $row) {
-            fputcsv($output, [
-                $row['attendee_name'],
-                $row['attendee_email'],
-                $row['attendee_type'],
-                $row['total_tickets'],
-                $row['total_events'],
-                format_price($row['total_spent']),
-                $row['event_names'] ?? 'N/A',
-                date('Y-m-d H:i:s', strtotime($row['last_purchase_date']))
-            ]);
+        $eventSlug = 'all_events';
+        $sheetTitle = 'Attendee Contacts';
+        if (!empty($eventId)) {
+            $db = \Ace\Application::$app->db->pdo;
+            $evtStmt = $db->prepare("SELECT name FROM events WHERE id = :id LIMIT 1");
+            $evtStmt->execute(['id' => $eventId]);
+            $evtName = $evtStmt->fetchColumn();
+            if ($evtName) {
+                $eventSlug = preg_replace('/[^a-zA-Z0-9_-]+/', '_', strtolower($evtName));
+                $sheetTitle = (string)$evtName;
+            }
         }
 
-        fclose($output);
-        exit;
+        $headers = [
+            'First Name',
+            'Last Name',
+            'Full Name',
+            'Email Address',
+            'Phone / WhatsApp',
+            'Account Type',
+            'Marketing Segment',
+            'Events Attended',
+            'Event Categories',
+            'Total Tickets',
+            'Events Count',
+            'Total Spent',
+            'First Purchase',
+            'Last Purchase'
+        ];
+
+        $rows = [];
+        foreach ($attendees as $row) {
+            $fullName = trim((string)($row['attendee_name'] ?? ''));
+            $parts = preg_split('/\s+/', $fullName, 2) ?: [''];
+            $firstName = $parts[0] ?? '';
+            $lastName = $parts[1] ?? '';
+            $totalEvents = (int)($row['total_events'] ?? 0);
+            $totalTickets = (int)($row['total_tickets'] ?? 0);
+            $segment = ($totalEvents > 1 || $totalTickets >= 3)
+                ? 'VIP / Repeat Buyer'
+                : (($row['attendee_type'] ?? '') === 'Registered User' ? 'Registered Member' : 'Guest Lead');
+
+            $rows[] = [
+                $firstName,
+                $lastName,
+                $fullName,
+                (string)($row['attendee_email'] ?? ''),
+                (string)($row['attendee_phone'] ?? ''),
+                (string)($row['attendee_type'] ?? 'Guest Attendee'),
+                $segment,
+                (string)($row['event_names'] ?? ''),
+                (string)($row['event_categories'] ?? ''),
+                $totalTickets,
+                $totalEvents,
+                round((float)($row['total_spent'] ?? 0), 2),
+                !empty($row['first_purchase_date']) ? date('Y-m-d', strtotime($row['first_purchase_date'])) : '',
+                !empty($row['last_purchase_date']) ? date('Y-m-d H:i', strtotime($row['last_purchase_date'])) : ''
+            ];
+        }
+
+        $filename = 'eventlyy_marketing_contacts_' . trim($eventSlug, '_') . '_' . date('Y-m-d') . '.xlsx';
+        ExcelExportService::downloadXlsx($filename, $sheetTitle, $headers, $rows);
     }
 
     public function exportPdf(Request $request)
@@ -121,7 +151,7 @@ class AdminAttendeeController extends Controller
             }
 
             $stmt = $db->prepare("
-                SELECT t.id, t.attendee_name, t.attendee_email, 
+                SELECT t.id, t.attendee_name, t.attendee_email, t.attendee_phone,
                        tt.name as ticket_tier, t.price, t.status, t.status_detail, t.checked_in, 
                        t.checked_in_at, t.purchase_date
                 FROM tickets t

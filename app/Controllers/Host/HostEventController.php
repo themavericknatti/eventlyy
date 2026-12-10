@@ -1167,50 +1167,44 @@ class HostEventController extends Controller
         $stmt->execute(['event_id' => $event->id]);
         $attendees = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
-        $filename = "attendees_" . preg_replace('/[^a-zA-Z0-9_-]/', '_', strtolower($event->name)) . "_" . date('Ymd_His') . ".csv";
+        $filename = "attendees_" . preg_replace('/[^a-zA-Z0-9_-]+/', '_', strtolower($event->name)) . "_" . date('Y-m-d') . ".xlsx";
 
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-
-        $output = fopen('php://output', 'w');
-        // Add UTF-8 BOM for Excel compatibility
-        fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
-
-        // CSV Header
-        fputcsv($output, [
-            'Ticket Code / ID',
-            'Attendee Name',
-            'Attendee Email',
-            'Attendee Phone / WhatsApp',
+        $headers = [
+            'First Name',
+            'Last Name',
+            'Full Name',
+            'Email Address',
+            'Phone / WhatsApp',
+            'Ticket Code',
             'Ticket Tier',
-            'Price Paid',
+            'Amount Paid',
             'Payment Status',
-            'Status Detail',
             'Checked In',
             'Checked In Time',
             'Purchase Date'
-        ]);
+        ];
 
+        $rows = [];
         foreach ($attendees as $row) {
-            fputcsv($output, [
-                $row['id'],
-                $row['attendee_name'],
-                $row['attendee_email'],
-                $row['attendee_phone'] ?? '',
-                $row['ticket_tier'],
-                number_format((float)$row['price'], 2),
-                $row['status'],
-                $row['status_detail'] ?? '',
-                $row['checked_in'] ? 'Yes' : 'No',
-                $row['checked_in_at'] ? date('Y-m-d H:i:s', strtotime($row['checked_in_at'])) : 'N/A',
-                !empty($row['purchase_date']) ? date('Y-m-d H:i:s', strtotime($row['purchase_date'])) : 'N/A'
-            ]);
+            $fullName = trim((string)($row['attendee_name'] ?? ''));
+            $parts = preg_split('/\s+/', $fullName, 2) ?: [''];
+            $rows[] = [
+                $parts[0] ?? '',
+                $parts[1] ?? '',
+                $fullName,
+                (string)($row['attendee_email'] ?? ''),
+                (string)($row['attendee_phone'] ?? ''),
+                (string)($row['id'] ?? ''),
+                (string)($row['ticket_tier'] ?? ''),
+                round((float)($row['price'] ?? 0), 2),
+                (string)($row['status'] ?? ''),
+                !empty($row['checked_in']) ? 'Yes' : 'No',
+                !empty($row['checked_in_at']) ? date('Y-m-d H:i', strtotime($row['checked_in_at'])) : '',
+                !empty($row['purchase_date']) ? date('Y-m-d H:i', strtotime($row['purchase_date'])) : ''
+            ];
         }
 
-        fclose($output);
-        exit;
+        \App\Services\ExcelExportService::downloadXlsx($filename, (string)$event->name, $headers, $rows);
     }
 
     public function exportAttendeesPdf(Request $request, int|string $id)

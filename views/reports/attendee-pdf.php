@@ -80,35 +80,40 @@ if ($isDetailedEventMode) {
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ── A4 Page Sheet Canvas (Screen Preview) ───────────────────────── */
+        /* ── A4 Page Sheet Canvas (Responsive Screen Preview) ─────────────── */
         .page-sheet {
             background: #ffffff;
-            width: 210mm;
+            width: 100%;
+            max-width: 210mm;
             min-height: 297mm;
             margin: 0 auto 30px auto;
-            padding: 20mm 20mm 22mm 20mm;
-            border-radius: 4px;
+            padding: clamp(14px, 3vw, 20mm);
+            border-radius: 6px;
             box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
             position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            overflow: hidden;
         }
 
         /* ── Action Toolbar (Hidden during print) ────────────────────────── */
         .action-toolbar {
             position: sticky;
-            top: 15px;
+            top: 12px;
             z-index: 1000;
+            width: 100%;
             max-width: 210mm;
             margin: 0 auto 20px auto;
             background: rgba(15, 23, 42, 0.94);
             backdrop-filter: blur(12px);
             border-radius: 14px;
-            padding: 12px 20px;
+            padding: 12px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.25);
             color: #ffffff;
         }
@@ -116,7 +121,8 @@ if ($isDetailedEventMode) {
         .toolbar-info {
             display: flex;
             align-items: center;
-            gap: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
             font-size: 0.9rem;
             font-weight: 600;
         }
@@ -314,14 +320,18 @@ if ($isDetailedEventMode) {
 
         /* ── Roster Table ───────────────────────────────────────────────── */
         .table-wrap {
+            width: 100%;
             margin-bottom: 20px;
             flex-grow: 1;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         table.manifest-table {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
-            font-size: 11px;
+            font-size: 10.5px;
             text-align: left;
         }
 
@@ -330,19 +340,46 @@ if ($isDetailedEventMode) {
             color: #ffffff;
             font-weight: 700;
             text-transform: uppercase;
-            font-size: 9.5px;
-            letter-spacing: 0.05em;
-            padding: 7px 8px;
+            font-size: 9px;
+            letter-spacing: 0.04em;
+            padding: 7px 6px;
             border: 1px solid var(--ink);
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         table.manifest-table td {
-            padding: 6px 8px;
+            padding: 6px;
             border-bottom: 1px solid var(--border);
             border-right: 1px solid var(--border);
             border-left: 1px solid var(--border);
             vertical-align: middle;
             color: var(--ink);
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 12px 8px;
+            }
+            .letterhead-top-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .letterhead-doc-meta {
+                text-align: left;
+            }
+            .summary-card {
+                grid-template-columns: 1fr;
+            }
+            .signoff-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            table.manifest-table {
+                min-width: 580px;
+            }
         }
 
         table.manifest-table tbody tr:nth-child(even) {
@@ -507,11 +544,11 @@ if ($isDetailedEventMode) {
             </button>
             <?php if ($isDetailedEventMode): ?>
                 <a href="{{ route('host/event/management/' . $event->id . '/export') }}" class="btn-tool btn-tool-secondary">
-                    📥 Download CSV
+                    📥 Download Excel (.xlsx)
                 </a>
             <?php else: ?>
                 <a href="{{ route('admin/attendees/export') }}" class="btn-tool btn-tool-secondary">
-                    📥 Download CSV
+                    📥 Download Excel (.xlsx)
                 </a>
             <?php endif; ?>
             <button onclick="window.close()" class="btn-tool btn-tool-secondary">
@@ -599,14 +636,14 @@ if ($isDetailedEventMode) {
                 <table class="manifest-table">
                     <thead>
                         <tr>
-                            <th style="width:32px; text-align:center;">#</th>
-                            <th style="width:90px;">Pass Ref</th>
-                            <th>Attendee Name</th>
-                            <th>Email Address</th>
-                            <th style="width:110px;">Tier / Category</th>
-                            <th style="width:75px; text-align:right;">Amount</th>
-                            <th style="width:95px; text-align:center;">Check-In</th>
-                            <th style="width:85px;">Purchased</th>
+                            <th style="width:4%; text-align:center;">#</th>
+                            <th style="width:13%;">Pass Ref</th>
+                            <th style="width:18%;">Attendee Name</th>
+                            <th style="width:26%;">Email &amp; Phone</th>
+                            <th style="width:14%;">Tier / Type</th>
+                            <th style="width:10%; text-align:right;">Amount</th>
+                            <th style="width:8%; text-align:center;">Check-In</th>
+                            <th style="width:7%;">Date</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -629,7 +666,10 @@ if ($isDetailedEventMode) {
                                         <strong style="color:var(--ink);"><?= e($row['attendee_name'] ?? 'Guest Attendee') ?></strong>
                                     </td>
                                     <td style="color:var(--ink-muted);">
-                                        <?= e($row['attendee_email'] ?? 'N/A') ?>
+                                        <div><?= e($row['attendee_email'] ?? 'N/A') ?></div>
+                                        <?php if (!empty($row['attendee_phone'])): ?>
+                                            <div style="font-size:9.5px; color:var(--primary); font-weight:600; margin-top:2px;"><?= e($row['attendee_phone']) ?></div>
+                                        <?php endif; ?>
                                     </td>
                                     <td>
                                         <span class="status-badge"><?= e($row['ticket_tier'] ?? ($row['attendee_type'] ?? 'General Admission')) ?></span>

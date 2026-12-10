@@ -115,13 +115,13 @@ Admin Attendees Directory - Deduplicated Contact Records
                 aria-label="Search attendees" value="<?= e($search ?? '') ?>" />
         </div>
         <div class="au-filter-group">
-            <select name="type" id="attendees-type-filter" aria-label="Filter by buyer type">
+            <select name="type" id="attendees-type-filter" aria-label="Filter by buyer type" onchange="this.form.submit()">
                 <option value="">All Account Types</option>
                 <option value="guest" <?= ($type ?? '') === 'guest' ? 'selected' : '' ?>>Guest Buyers (Unregistered)</option>
                 <option value="registered" <?= ($type ?? '') === 'registered' ? 'selected' : '' ?>>Registered Accounts</option>
             </select>
 
-            <select name="event_id" id="attendees-event-filter" aria-label="Filter by event">
+            <select name="event_id" id="attendees-event-filter" aria-label="Filter by event" onchange="this.form.submit()">
                 <option value="">All Events</option>
                 <?php foreach ($events as $evt): ?>
                     <option value="<?= $evt['id'] ?>" <?= ((string)$eventId === (string)$evt['id']) ? 'selected' : '' ?>>
@@ -143,7 +143,7 @@ Admin Attendees Directory - Deduplicated Contact Records
 <!-- Grouped Attendees Table Section -->
 <section class="admin-users-table-section">
     <div class="au-table-header">
-        <h2>Deduplicated Contact Records</h2>
+        <h2>Deduplicated Marketing &amp; Contact Directory</h2>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <a href="{{ route('admin/attendees/export-pdf') }}?q=<?= urlencode($search ?? '') ?>&type=<?= urlencode($type ?? '') ?>&event_id=<?= urlencode($eventId ?? '') ?>" target="_blank" class="admin-action-btn primary" style="background:#0284c7; border-color:#0284c7; display:inline-flex; align-items:center; gap:0.35rem;">
                 <span>📄</span> Export A4 PDF
@@ -155,7 +155,7 @@ Admin Attendees Directory - Deduplicated Contact Records
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            Export CSV
+            Export Excel (.xlsx)
             </a>
         </div>
     </div>
@@ -188,11 +188,14 @@ Admin Attendees Directory - Deduplicated Contact Records
                     ?>
                     <tr>
                         <td>
-                            <div class="au-user-cell">
-                                <span class="au-avatar" style="--avatar-hue:<?= $hue ?>"><?= $initials ?></span>
-                                <div>
-                                    <span class="au-user-name" style="font-weight:700; color:rgb(var(--text));"><?= e($att['attendee_name']) ?></span>
-                                    <span class="au-card-email" style="font-size:0.82rem; color:rgb(var(--muted)); display:block;"><?= e($att['attendee_email']) ?></span>
+                            <div class="au-user-cell" style="min-width:0; max-width:260px;">
+                                <span class="au-avatar" style="--avatar-hue:<?= $hue ?>; flex-shrink:0;"><?= $initials ?></span>
+                                <div style="min-width:0;">
+                                    <span class="au-user-name" style="font-weight:700; color:rgb(var(--text)); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<?= e($att['attendee_name']) ?>"><?= e($att['attendee_name']) ?></span>
+                                    <span class="au-card-email" style="font-size:0.8rem; color:rgb(var(--muted)); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<?= e($att['attendee_email']) ?>"><?= e($att['attendee_email']) ?></span>
+                                    <?php if (!empty($att['attendee_phone'])): ?>
+                                        <span style="font-size:0.76rem; color:rgb(var(--brand)); font-weight:600; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📱 <?= e($att['attendee_phone']) ?></span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </td>
@@ -239,11 +242,14 @@ Admin Attendees Directory - Deduplicated Contact Records
             ?>
             <article class="au-user-card">
                 <div class="au-card-top">
-                    <div class="au-user-cell">
-                        <span class="au-avatar" style="--avatar-hue:<?= $hue ?>"><?= $initials ?></span>
-                        <div>
-                            <span class="au-user-name"><?= e($att['attendee_name']) ?></span>
-                            <span class="au-card-email"><?= e($att['attendee_email']) ?></span>
+                    <div class="au-user-cell" style="min-width:0; flex:1;">
+                        <span class="au-avatar" style="--avatar-hue:<?= $hue ?>; flex-shrink:0;"><?= $initials ?></span>
+                        <div style="min-width:0;">
+                            <span class="au-user-name" style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><?= e($att['attendee_name']) ?></span>
+                            <span class="au-card-email" style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><?= e($att['attendee_email']) ?></span>
+                            <?php if (!empty($att['attendee_phone'])): ?>
+                                <span style="font-size:0.76rem; color:rgb(var(--brand)); font-weight:600; display:block;">📱 <?= e($att['attendee_phone']) ?></span>
+                            <?php endif; ?>
                         </div>
                     </div>
                     <?php if ($isRegistered): ?>

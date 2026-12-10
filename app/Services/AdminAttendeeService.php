@@ -40,7 +40,8 @@ class AdminAttendeeService
         $binds = [];
 
         if (!empty($search)) {
-            $conditions[] = "(t.attendee_name LIKE ? OR t.attendee_email LIKE ? OR e.name LIKE ?)";
+            $conditions[] = "(t.attendee_name LIKE ? OR t.attendee_email LIKE ? OR t.attendee_phone LIKE ? OR e.name LIKE ?)";
+            $binds[] = "%$search%";
             $binds[] = "%$search%";
             $binds[] = "%$search%";
             $binds[] = "%$search%";
@@ -76,15 +77,19 @@ class AdminAttendeeService
         $stmt = $db->prepare("
             SELECT t.attendee_email,
                    MAX(t.attendee_name) as attendee_name,
+                   COALESCE(NULLIF(MAX(TRIM(t.attendee_phone)), ''), MAX(NULLIF(TRIM(u.phone), ''))) as attendee_phone,
                    MAX(t.user_id) as user_id,
                    COUNT(t.id) as total_tickets,
                    COUNT(DISTINCT t.event_id) as total_events,
                    SUM(t.price) as total_spent,
+                   MIN(t.purchase_date) as first_purchase_date,
                    MAX(t.purchase_date) as last_purchase_date,
-                   GROUP_CONCAT(DISTINCT e.name) as event_names,
+                   GROUP_CONCAT(DISTINCT e.name SEPARATOR ', ') as event_names,
+                   GROUP_CONCAT(DISTINCT NULLIF(TRIM(e.category), '') SEPARATOR ', ') as event_categories,
                    CASE WHEN MAX(t.user_id) IS NOT NULL THEN 'Registered User' ELSE 'Guest Attendee' END as attendee_type
             FROM tickets t
             LEFT JOIN events e ON t.event_id = e.id
+            LEFT JOIN users u ON u.id = t.user_id
             WHERE {$whereClause}
             GROUP BY t.attendee_email
             ORDER BY last_purchase_date DESC
@@ -120,7 +125,8 @@ class AdminAttendeeService
         $binds = [];
 
         if (!empty($search)) {
-            $conditions[] = "(t.attendee_name LIKE ? OR t.attendee_email LIKE ? OR e.name LIKE ?)";
+            $conditions[] = "(t.attendee_name LIKE ? OR t.attendee_email LIKE ? OR t.attendee_phone LIKE ? OR e.name LIKE ?)";
+            $binds[] = "%$search%";
             $binds[] = "%$search%";
             $binds[] = "%$search%";
             $binds[] = "%$search%";
@@ -142,14 +148,18 @@ class AdminAttendeeService
         $stmt = $db->prepare("
             SELECT t.attendee_email,
                    MAX(t.attendee_name) as attendee_name,
+                   COALESCE(NULLIF(MAX(TRIM(t.attendee_phone)), ''), MAX(NULLIF(TRIM(u.phone), ''))) as attendee_phone,
                    CASE WHEN MAX(t.user_id) IS NOT NULL THEN 'Registered User' ELSE 'Guest Attendee' END as attendee_type,
                    COUNT(t.id) as total_tickets,
                    COUNT(DISTINCT t.event_id) as total_events,
                    SUM(t.price) as total_spent,
+                   MIN(t.purchase_date) as first_purchase_date,
                    MAX(t.purchase_date) as last_purchase_date,
-                   GROUP_CONCAT(DISTINCT e.name) as event_names
+                   GROUP_CONCAT(DISTINCT e.name SEPARATOR ', ') as event_names,
+                   GROUP_CONCAT(DISTINCT NULLIF(TRIM(e.category), '') SEPARATOR ', ') as event_categories
             FROM tickets t
             LEFT JOIN events e ON t.event_id = e.id
+            LEFT JOIN users u ON u.id = t.user_id
             WHERE {$whereClause}
             GROUP BY t.attendee_email
             ORDER BY last_purchase_date DESC
