@@ -1177,7 +1177,6 @@ class HostEventController extends Controller
             'Phone / WhatsApp',
             'Ticket Code',
             'Ticket Tier',
-            'Amount Paid',
             'Payment Status',
             'Checked In',
             'Checked In Time',
@@ -1196,7 +1195,6 @@ class HostEventController extends Controller
                 (string)($row['attendee_phone'] ?? ''),
                 (string)($row['id'] ?? ''),
                 (string)($row['ticket_tier'] ?? ''),
-                round((float)($row['price'] ?? 0), 2),
                 (string)($row['status'] ?? ''),
                 !empty($row['checked_in']) ? 'Yes' : 'No',
                 !empty($row['checked_in_at']) ? date('Y-m-d H:i', strtotime($row['checked_in_at'])) : '',
@@ -1236,7 +1234,8 @@ class HostEventController extends Controller
         return $this->render('reports/attendee-pdf', [
             'event' => $event,
             'attendees' => $attendees,
-            'host' => $host
+            'host' => $host,
+            'includeFinance' => true
         ]);
     }
 

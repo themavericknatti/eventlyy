@@ -20,6 +20,10 @@ $primaryRgb   = function_exists('hex_to_rgb_triple') ? str_replace(' ', ', ', he
 
 $generationTime = date('F j, Y - g:i A');
 $manifestRef    = 'EVT-MAN-' . strtoupper(substr(md5(($event->id ?? 'DIR') . time()), 0, 8));
+$includeFinance = !empty($includeFinance);
+$search = $search ?? '';
+$type = $type ?? '';
+$eventId = $eventId ?? ($event->id ?? '');
 
 // Calculations
 $totalTickets  = count($attendees ?? []);
@@ -27,8 +31,13 @@ $totalCheckedIn = 0;
 $totalRevenue   = 0;
 
 $isDetailedEventMode = !empty($event);
+$isTicketRoster = false;
+if (!empty($attendees)) {
+    $sample = $attendees[0];
+    $isTicketRoster = array_key_exists('price', $sample) || array_key_exists('checked_in', $sample);
+}
 
-if ($isDetailedEventMode) {
+if ($isTicketRoster) {
     foreach ($attendees as $att) {
         if (!empty($att['checked_in'])) {
             $totalCheckedIn++;
@@ -41,13 +50,24 @@ if ($isDetailedEventMode) {
         $totalRevenue += (float)($att['total_spent'] ?? 0);
     }
 }
+
+$adminExcelQs = http_build_query(array_filter([
+    'q' => $search,
+    'type' => $type,
+    'event_id' => $eventId,
+    'finance' => $includeFinance ? '1' : null,
+], static fn($value) => $value !== null && $value !== ''));
+
+$colCount = $isTicketRoster
+    ? (6 + ($includeFinance ? 2 : 0))
+    : (7 + ($includeFinance ? 1 : 0));
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($isDetailedEventMode ? ($event->name . ' - Attendee Manifest') : 'Attendee Directory Manifest') ?> | <?= e($siteTitle) ?></title>
+    <title><?= e($isDetailedEventMode ? ($event->name . ' - ' . ($includeFinance ? 'Attendee Manifest' : 'Contact Directory')) : ($includeFinance ? 'Attendee Finance Directory' : 'Marketing Contact Directory')) ?> | <?= e($siteTitle) ?></title>
     <link rel="icon" href="<?= e(asset($siteLogo ?: 'assets/img/branding/pwa-icon-192.png')) ?>">
     <style>
         /* ── Typography & Variables ─────────────────────────────────────── */
@@ -530,9 +550,9 @@ if ($isDetailedEventMode) {
     <!-- On-Screen Action Toolbar -->
     <aside class="action-toolbar no-print" aria-label="Manifest Actions">
         <div class="toolbar-info">
-            <span>📄 Official Admission Manifest</span>
+            <span>📄 <?= $includeFinance ? 'Official Admission Manifest' : 'Marketing Contact Directory' ?></span>
             <span class="toolbar-pill"><?= $totalTickets ?> Total Records</span>
-            <?php if ($isDetailedEventMode): ?>
+            <?php if ($includeFinance && $isTicketRoster): ?>
                 <span class="toolbar-pill" style="background:rgba(16, 185, 129, 0.25); color:#34d399;">
                     <?= $totalCheckedIn ?> (<?= $checkInRate ?>%) Checked In
                 </span>
@@ -547,7 +567,7 @@ if ($isDetailedEventMode) {
                     📥 Download Excel (.xlsx)
                 </a>
             <?php else: ?>
-                <a href="{{ route('admin/attendees/export') }}" class="btn-tool btn-tool-secondary">
+                <a href="{{ route('admin/attendees/export') }}?<?= e($adminExcelQs) ?>" class="btn-tool btn-tool-secondary">
                     📥 Download Excel (.xlsx)
                 </a>
             <?php endif; ?>
@@ -575,7 +595,7 @@ if ($isDetailedEventMode) {
                         </div>
                     </div>
                     <div class="letterhead-doc-meta">
-                        <div class="letterhead-doc-title">Official Attendee Manifest</div>
+                        <div class="letterhead-doc-title"><?= $includeFinance ? 'Official Attendee Manifest' : 'Marketing Contact Directory' ?></div>
                         <div><strong>Doc Ref:</strong> <?= e($manifestRef) ?></div>
                         <div><strong>Generated:</strong> <?= $generationTime ?></div>
                         <div><strong>Platform:</strong> <?= e($appUrl) ?></div>
@@ -595,9 +615,9 @@ if ($isDetailedEventMode) {
                             <div><strong>Event Schedule:</strong> <?= date('l, F j, Y', strtotime($event->start_date ?? $event->date ?? 'now')) ?><?= !empty($event->start_time) ? ' at ' . date('g:i A', strtotime($event->start_time)) : '' ?></div>
                         </div>
                     <?php else: ?>
-                        <h2>Master Attendee Directory Manifest</h2>
+                        <h2><?= $includeFinance ? 'Attendee Finance Directory' : 'Master Marketing Contact Directory' ?></h2>
                         <div class="summary-details">
-                            <div><strong>Scope:</strong> Filtered Cross-Event Attendee Audit Directory</div>
+                            <div><strong>Scope:</strong> <?= $includeFinance ? 'Filtered attendee directory with spend and status' : 'Filtered contact list for marketing (no spend or payment status)' ?></div>
                             <div><strong>Exported By:</strong> Platform Administration</div>
                             <div><strong>Support Contact:</strong> <?= e($supportEmail) ?></div>
                         </div>
@@ -607,9 +627,9 @@ if ($isDetailedEventMode) {
                 <div class="summary-stats-box">
                     <div class="stat-badge">
                         <div class="stat-badge-val"><?= $totalTickets ?></div>
-                        <div class="stat-badge-lbl">Total Passes</div>
+                        <div class="stat-badge-lbl"><?= $isTicketRoster ? 'Total Passes' : 'Contacts' ?></div>
                     </div>
-                    <?php if ($isDetailedEventMode): ?>
+                    <?php if ($includeFinance && $isTicketRoster): ?>
                         <div class="stat-badge">
                             <div class="stat-badge-val" style="color:#059669;"><?= $totalCheckedIn ?></div>
                             <div class="stat-badge-lbl">Checked In</div>
@@ -622,7 +642,7 @@ if ($isDetailedEventMode) {
                             <div class="stat-badge-val" style="color:var(--ink);"><?= format_price($totalRevenue) ?></div>
                             <div class="stat-badge-lbl">Gross Value</div>
                         </div>
-                    <?php else: ?>
+                    <?php elseif ($includeFinance): ?>
                         <div class="stat-badge">
                             <div class="stat-badge-val" style="color:var(--ink);"><?= format_price($totalRevenue) ?></div>
                             <div class="stat-badge-lbl">Total Spent</div>
@@ -637,19 +657,33 @@ if ($isDetailedEventMode) {
                     <thead>
                         <tr>
                             <th style="width:4%; text-align:center;">#</th>
-                            <th style="width:13%;">Pass Ref</th>
-                            <th style="width:18%;">Attendee Name</th>
-                            <th style="width:26%;">Email &amp; Phone</th>
-                            <th style="width:14%;">Tier / Type</th>
-                            <th style="width:10%; text-align:right;">Amount</th>
-                            <th style="width:8%; text-align:center;">Check-In</th>
-                            <th style="width:7%;">Date</th>
+                            <?php if ($isTicketRoster): ?>
+                                <th style="width:13%;">Pass Ref</th>
+                                <th style="width:18%;">Attendee Name</th>
+                                <th style="width:26%;">Email &amp; Phone</th>
+                                <th style="width:14%;">Tier / Type</th>
+                                <?php if ($includeFinance): ?>
+                                    <th style="width:10%; text-align:right;">Amount</th>
+                                    <th style="width:8%; text-align:center;">Status / Check-In</th>
+                                <?php endif; ?>
+                                <th style="width:7%;">Date</th>
+                            <?php else: ?>
+                                <th>Attendee Name</th>
+                                <th>Email &amp; Phone</th>
+                                <th>Account Type</th>
+                                <th>Events</th>
+                                <th>Tickets</th>
+                                <?php if ($includeFinance): ?>
+                                    <th style="text-align:right;">Total Spent</th>
+                                <?php endif; ?>
+                                <th>Last Purchase</th>
+                            <?php endif; ?>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($attendees)): ?>
                             <tr>
-                                <td colspan="8" style="text-align:center; padding: 25px; color:#64748b;">
+                                <td colspan="<?= (int)$colCount ?>" style="text-align:center; padding: 25px; color:#64748b;">
                                     No attendee records found matching the specified parameters.
                                 </td>
                             </tr>
@@ -659,34 +693,64 @@ if ($isDetailedEventMode) {
                                     <td style="text-align:center; font-weight:700; color:var(--ink-muted);">
                                         <?= $idx + 1 ?>
                                     </td>
-                                    <td class="code-cell">
-                                        <?= e($row['id'] ?? ('REF-' . str_pad($idx + 1, 4, '0', STR_PAD_LEFT))) ?>
-                                    </td>
-                                    <td>
-                                        <strong style="color:var(--ink);"><?= e($row['attendee_name'] ?? 'Guest Attendee') ?></strong>
-                                    </td>
-                                    <td style="color:var(--ink-muted);">
-                                        <div><?= e($row['attendee_email'] ?? 'N/A') ?></div>
-                                        <?php if (!empty($row['attendee_phone'])): ?>
-                                            <div style="font-size:9.5px; color:var(--primary); font-weight:600; margin-top:2px;"><?= e($row['attendee_phone']) ?></div>
+                                    <?php if ($isTicketRoster): ?>
+                                        <td class="code-cell">
+                                            <?= e($row['id'] ?? ('REF-' . str_pad($idx + 1, 4, '0', STR_PAD_LEFT))) ?>
+                                        </td>
+                                        <td>
+                                            <strong style="color:var(--ink);"><?= e($row['attendee_name'] ?? 'Guest Attendee') ?></strong>
+                                        </td>
+                                        <td style="color:var(--ink-muted);">
+                                            <div><?= e($row['attendee_email'] ?? 'N/A') ?></div>
+                                            <?php if (!empty($row['attendee_phone'])): ?>
+                                                <div style="font-size:9.5px; color:var(--primary); font-weight:600; margin-top:2px;"><?= e($row['attendee_phone']) ?></div>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <span class="status-badge"><?= e($row['ticket_tier'] ?? ($row['attendee_type'] ?? 'General Admission')) ?></span>
+                                        </td>
+                                        <?php if ($includeFinance): ?>
+                                            <td style="text-align:right; font-weight:700;">
+                                                <?= format_price((float)($row['price'] ?? 0)) ?>
+                                            </td>
+                                            <td style="text-align:center;">
+                                                <?php if (!empty($row['status'])): ?>
+                                                    <div class="status-badge" style="margin-bottom:3px;"><?= e($row['status']) ?></div>
+                                                <?php endif; ?>
+                                                <?php if (!empty($row['checked_in'])): ?>
+                                                    <span class="check-pill checked">✓ In<?= !empty($row['checked_in_at']) ? ' ' . date('H:i', strtotime($row['checked_in_at'])) : '' ?></span>
+                                                <?php else: ?>
+                                                    <span class="check-pill pending">Pending</span>
+                                                <?php endif; ?>
+                                            </td>
                                         <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <span class="status-badge"><?= e($row['ticket_tier'] ?? ($row['attendee_type'] ?? 'General Admission')) ?></span>
-                                    </td>
-                                    <td style="text-align:right; font-weight:700;">
-                                        <?= isset($row['price']) ? format_price((float)$row['price']) : format_price((float)($row['total_spent'] ?? 0)) ?>
-                                    </td>
-                                    <td style="text-align:center;">
-                                        <?php if (!empty($row['checked_in'])): ?>
-                                            <span class="check-pill checked">✓ In<?= !empty($row['checked_in_at']) ? ' ' . date('H:i', strtotime($row['checked_in_at'])) : '' ?></span>
-                                        <?php else: ?>
-                                            <span class="check-pill pending">Pending</span>
+                                        <td style="font-size:10px; color:var(--ink-muted);">
+                                            <?= !empty($row['purchase_date']) ? date('M j, Y', strtotime($row['purchase_date'])) : '—' ?>
+                                        </td>
+                                    <?php else: ?>
+                                        <td>
+                                            <strong style="color:var(--ink);"><?= e($row['attendee_name'] ?? 'Guest Attendee') ?></strong>
+                                        </td>
+                                        <td style="color:var(--ink-muted);">
+                                            <div><?= e($row['attendee_email'] ?? 'N/A') ?></div>
+                                            <?php if (!empty($row['attendee_phone'])): ?>
+                                                <div style="font-size:9.5px; color:var(--primary); font-weight:600; margin-top:2px;"><?= e($row['attendee_phone']) ?></div>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <span class="status-badge"><?= e($row['attendee_type'] ?? 'Guest Attendee') ?></span>
+                                        </td>
+                                        <td><?= e($row['event_names'] ?? '—') ?></td>
+                                        <td><?= (int)($row['total_tickets'] ?? 0) ?></td>
+                                        <?php if ($includeFinance): ?>
+                                            <td style="text-align:right; font-weight:700;">
+                                                <?= format_price((float)($row['total_spent'] ?? 0)) ?>
+                                            </td>
                                         <?php endif; ?>
-                                    </td>
-                                    <td style="font-size:10px; color:var(--ink-muted);">
-                                        <?= !empty($row['purchase_date']) ? date('M j, Y', strtotime($row['purchase_date'])) : (!empty($row['last_purchase_date']) ? date('M j, Y', strtotime($row['last_purchase_date'])) : '—') ?>
-                                    </td>
+                                        <td style="font-size:10px; color:var(--ink-muted);">
+                                            <?= !empty($row['last_purchase_date']) ? date('M j, Y', strtotime($row['last_purchase_date'])) : '—' ?>
+                                        </td>
+                                    <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
@@ -712,8 +776,11 @@ if ($isDetailedEventMode) {
                 </div>
             </div>
             <div class="letterhead-footer-note">
-                CONFIDENTIAL: This admission manifest is an official operational document generated by <?= e($siteTitle) ?> (<?= e($appUrl) ?>).
-                Contains protected attendee personal data. Authorized for physical event gate administration, capacity control, and financial auditing only.
+                CONFIDENTIAL: This document is generated by <?= e($siteTitle) ?> (<?= e($appUrl) ?>).
+                Contains protected attendee personal data.
+                <?= $includeFinance
+                    ? 'Authorized for event administration, capacity control, and financial auditing only.'
+                    : 'Prepared as a marketing contact list. Spend, ticket amounts, and payment status are omitted by default.' ?>
             </div>
         </footer>
     </main>

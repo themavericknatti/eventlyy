@@ -37,6 +37,7 @@ class AdminAttendeeController extends Controller
         $search = $request->getBody()['q'] ?? '';
         $type = $request->getBody()['type'] ?? '';
         $eventId = $request->getBody()['event_id'] ?? '';
+        $includeFinance = $this->wantsFinance($request);
         $page = (int)($request->getBody()['page'] ?? 1);
         if ($page < 1) $page = 1;
         $limit = 15;
@@ -51,6 +52,7 @@ class AdminAttendeeController extends Controller
             'search' => $search,
             'type' => $type,
             'eventId' => $eventId,
+            'includeFinance' => $includeFinance,
             'page' => $page,
             'totalPages' => $totalPages,
             'events' => $events
@@ -62,6 +64,7 @@ class AdminAttendeeController extends Controller
         $search = $request->getBody()['q'] ?? '';
         $type = $request->getBody()['type'] ?? '';
         $eventId = $request->getBody()['event_id'] ?? '';
+        $includeFinance = $this->wantsFinance($request);
 
         $attendees = $this->attendeeService->getAllAttendeesForExport($search, $type, $eventId);
 
@@ -90,10 +93,13 @@ class AdminAttendeeController extends Controller
             'Event Categories',
             'Total Tickets',
             'Events Count',
-            'Total Spent',
             'First Purchase',
             'Last Purchase'
         ];
+
+        if ($includeFinance) {
+            $headers[] = 'Total Spent';
+        }
 
         $rows = [];
         foreach ($attendees as $row) {
@@ -107,7 +113,7 @@ class AdminAttendeeController extends Controller
                 ? 'VIP / Repeat Buyer'
                 : (($row['attendee_type'] ?? '') === 'Registered User' ? 'Registered Member' : 'Guest Lead');
 
-            $rows[] = [
+            $excelRow = [
                 $firstName,
                 $lastName,
                 $fullName,
@@ -119,13 +125,19 @@ class AdminAttendeeController extends Controller
                 (string)($row['event_categories'] ?? ''),
                 $totalTickets,
                 $totalEvents,
-                round((float)($row['total_spent'] ?? 0), 2),
                 !empty($row['first_purchase_date']) ? date('Y-m-d', strtotime($row['first_purchase_date'])) : '',
                 !empty($row['last_purchase_date']) ? date('Y-m-d H:i', strtotime($row['last_purchase_date'])) : ''
             ];
+
+            if ($includeFinance) {
+                $excelRow[] = round((float)($row['total_spent'] ?? 0), 2);
+            }
+
+            $rows[] = $excelRow;
         }
 
-        $filename = 'eventlyy_marketing_contacts_' . trim($eventSlug, '_') . '_' . date('Y-m-d') . '.xlsx';
+        $filenamePrefix = $includeFinance ? 'eventlyy_attendee_finance_' : 'eventlyy_marketing_contacts_';
+        $filename = $filenamePrefix . trim($eventSlug, '_') . '_' . date('Y-m-d') . '.xlsx';
         ExcelExportService::downloadXlsx($filename, $sheetTitle, $headers, $rows);
     }
 
@@ -134,6 +146,7 @@ class AdminAttendeeController extends Controller
         $search = $request->getBody()['q'] ?? '';
         $type = $request->getBody()['type'] ?? '';
         $eventId = $request->getBody()['event_id'] ?? '';
+        $includeFinance = $this->wantsFinance($request);
 
         $db = \Ace\Application::$app->db->pdo;
         $event = null;
@@ -149,10 +162,12 @@ class AdminAttendeeController extends Controller
                 $hostStmt->execute(['id' => $event->organizer_id]);
                 $host = $hostStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
             }
+        }
 
+        if ($includeFinance && !empty($eventId)) {
             $stmt = $db->prepare("
                 SELECT t.id, t.attendee_name, t.attendee_email, t.attendee_phone,
-                       tt.name as ticket_tier, t.price, t.status, t.status_detail, t.checked_in, 
+                       tt.name as ticket_tier, t.price, t.status, t.status_detail, t.checked_in,
                        t.checked_in_at, t.purchase_date
                 FROM tickets t
                 LEFT JOIN ticket_types tt ON t.ticket_type_id = tt.id
@@ -162,7 +177,7 @@ class AdminAttendeeController extends Controller
             $stmt->execute(['event_id' => $eventId]);
             $attendees = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } else {
-            $attendees = $this->attendeeService->getAllAttendeesForExport($search, $type, '');
+            $attendees = $this->attendeeService->getAllAttendeesForExport($search, $type, $eventId);
         }
 
         return $this->render('reports/attendee-pdf', [
@@ -170,7 +185,15 @@ class AdminAttendeeController extends Controller
             'attendees' => $attendees,
             'host' => $host,
             'search' => $search,
-            'type' => $type
+            'type' => $type,
+            'eventId' => $eventId,
+            'includeFinance' => $includeFinance
         ]);
+    }
+
+    private function wantsFinance(Request $request): bool
+    {
+        $value = strtolower(trim((string)($request->getBody()['finance'] ?? '')));
+        return in_array($value, ['1', 'true', 'yes', 'on'], true);
     }
 }

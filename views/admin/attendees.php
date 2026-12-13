@@ -24,6 +24,26 @@ $type = $type ?? '';
 $eventId = $eventId ?? '';
 $page = $page ?? 1;
 $totalPages = $totalPages ?? 1;
+$includeFinance = !empty($includeFinance);
+
+$directoryQuery = array_filter([
+    'q' => $search,
+    'type' => $type,
+    'event_id' => $eventId,
+    'finance' => $includeFinance ? '1' : null,
+], static fn($value) => $value !== null && $value !== '');
+$directoryQs = http_build_query($directoryQuery);
+$financeOnQs = http_build_query(array_filter([
+    'q' => $search,
+    'type' => $type,
+    'event_id' => $eventId,
+    'finance' => '1',
+], static fn($value) => $value !== null && $value !== ''));
+$financeOffQs = http_build_query(array_filter([
+    'q' => $search,
+    'type' => $type,
+    'event_id' => $eventId,
+], static fn($value) => $value !== null && $value !== ''));
 
 ?>
 
@@ -40,7 +60,7 @@ Admin Attendees Directory - Deduplicated Contact Records
         <br>
         <span class="panel-badge">Admin — Attendees & Customers</span>
         <h1>Attendee Contact Directory</h1>
-        <p class="lede">Unique contact records grouped by email for all registered users and guest ticket buyers.</p>
+        <p class="lede">Unique contact records grouped by email for marketers. Spend, ticket amount, and payment status stay hidden unless you turn them on.</p>
     </div>
 </section>
 
@@ -129,6 +149,11 @@ Admin Attendees Directory - Deduplicated Contact Records
                     </option>
                 <?php endforeach; ?>
             </select>
+
+            <label style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.82rem; font-weight:700; color:rgb(var(--text)); white-space:nowrap;">
+                <input type="checkbox" name="finance" value="1" <?= $includeFinance ? 'checked' : '' ?> onchange="this.form.submit()" />
+                Show spend &amp; status
+            </label>
         </div>
         <button type="submit" class="admin-action-btn primary">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -144,18 +169,24 @@ Admin Attendees Directory - Deduplicated Contact Records
 <section class="admin-users-table-section">
     <div class="au-table-header">
         <h2>Deduplicated Marketing &amp; Contact Directory</h2>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <a href="{{ route('admin/attendees/export-pdf') }}?q=<?= urlencode($search ?? '') ?>&type=<?= urlencode($type ?? '') ?>&event_id=<?= urlencode($eventId ?? '') ?>" target="_blank" class="admin-action-btn primary" style="background:#0284c7; border-color:#0284c7; display:inline-flex; align-items:center; gap:0.35rem;">
-                <span>📄</span> Export A4 PDF
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+            <a href="{{ route('admin/attendees/export-pdf') }}?<?= e($financeOffQs) ?>" target="_blank" class="admin-action-btn primary" style="background:#0284c7; border-color:#0284c7; display:inline-flex; align-items:center; gap:0.35rem;">
+                <span>📄</span> PDF (contacts)
             </a>
-            <a href="{{ route('admin/attendees/export') }}?q=<?= urlencode($search ?? '') ?>&type=<?= urlencode($type ?? '') ?>&event_id=<?= urlencode($eventId ?? '') ?>" class="admin-action-btn primary" style="background:#10b981; border-color:#10b981;">
+            <a href="{{ route('admin/attendees/export') }}?<?= e($financeOffQs) ?>" class="admin-action-btn primary" style="background:#10b981; border-color:#10b981;">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            Export Excel (.xlsx)
+            Excel (contacts)
+            </a>
+            <a href="{{ route('admin/attendees/export-pdf') }}?<?= e($financeOnQs) ?>" target="_blank" class="admin-action-btn" style="display:inline-flex; align-items:center; gap:0.35rem;">
+                PDF with spend
+            </a>
+            <a href="{{ route('admin/attendees/export') }}?<?= e($financeOnQs) ?>" class="admin-action-btn">
+                Excel with spend
             </a>
         </div>
     </div>
@@ -169,14 +200,16 @@ Admin Attendees Directory - Deduplicated Contact Records
                     <th>Account Type</th>
                     <th>Events Purchased</th>
                     <th>Tickets</th>
+                    <?php if ($includeFinance): ?>
                     <th>Total Spent</th>
+                    <?php endif; ?>
                     <th>Last Purchase Date</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($attendees)): ?>
                     <tr>
-                        <td colspan="6" class="text-center" style="padding:2.5rem; color:rgb(var(--muted));">
+                        <td colspan="<?= $includeFinance ? 6 : 5 ?>" class="text-center" style="padding:2.5rem; color:rgb(var(--muted));">
                             No contact records found matching your filters.
                         </td>
                     </tr>
@@ -219,9 +252,11 @@ Admin Attendees Directory - Deduplicated Contact Records
                         <td>
                             <span style="font-size:0.88rem; font-weight:700; color:rgb(var(--text));"><?= (int)$att['total_tickets'] ?> ticket(s)</span>
                         </td>
+                        <?php if ($includeFinance): ?>
                         <td>
                             <strong style="color:#10b981; font-size:0.92rem; font-weight:800;"><?= format_price($att['total_spent'] ?? 0) ?></strong>
                         </td>
+                        <?php endif; ?>
                         <td>
                             <span style="font-size:0.82rem; color:rgb(var(--muted));"><?= date('M d, Y • g:i A', strtotime($att['last_purchase_date'])) ?></span>
                         </td>
@@ -260,7 +295,7 @@ Admin Attendees Directory - Deduplicated Contact Records
                 </div>
                 <div class="au-card-meta" style="flex-direction: column; align-items: flex-start; gap: 0.35rem;">
                     <span style="font-weight:700; font-size:0.88rem; color:rgb(var(--text));">🎟️ Events: <?= e($att['event_names'] ?? 'N/A') ?></span>
-                    <span style="font-size:0.8rem; color:rgb(var(--muted));">Tickets: <?= (int)$att['total_tickets'] ?> • Total Spent: <strong style="color:#10b981;"><?= format_price($att['total_spent'] ?? 0) ?></strong></span>
+                    <span style="font-size:0.8rem; color:rgb(var(--muted));">Tickets: <?= (int)$att['total_tickets'] ?><?php if ($includeFinance): ?> • Total Spent: <strong style="color:#10b981;"><?= format_price($att['total_spent'] ?? 0) ?></strong><?php endif; ?></span>
                     <span style="font-size:0.76rem; color:rgb(var(--muted));">Last Active: <?= date('M d, Y', strtotime($att['last_purchase_date'])) ?></span>
                 </div>
             </article>
@@ -272,7 +307,7 @@ Admin Attendees Directory - Deduplicated Contact Records
     <?php if (($totalPages ?? 1) > 1): ?>
     <nav class="au-pagination" aria-label="Attendees pagination" id="attendees-pagination">
         <?php if ($page > 1): ?>
-            <a href="?page=<?= $page - 1 ?>&q=<?= urlencode($search ?? '') ?>&type=<?= urlencode($type ?? '') ?>&event_id=<?= urlencode($eventId ?? '') ?>" class="au-page-btn">
+            <a href="?page=<?= $page - 1 ?>&<?= e($directoryQs) ?>" class="au-page-btn">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
                     stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="15 18 9 12 15 6" />
@@ -295,12 +330,12 @@ Admin Attendees Directory - Deduplicated Contact Records
             <?php elseif ($pNum === $page): ?>
                 <span class="au-page-num active" aria-current="page"><?= $pNum ?></span>
             <?php else: ?>
-                <a href="?page=<?= $pNum ?>&q=<?= urlencode($search ?? '') ?>&type=<?= urlencode($type ?? '') ?>&event_id=<?= urlencode($eventId ?? '') ?>" class="au-page-num"><?= $pNum ?></a>
+                <a href="?page=<?= $pNum ?>&<?= e($directoryQs) ?>" class="au-page-num"><?= $pNum ?></a>
             <?php endif; ?>
         <?php endforeach; ?>
 
         <?php if ($page < $totalPages): ?>
-            <a href="?page=<?= $page + 1 ?>&q=<?= urlencode($search ?? '') ?>&type=<?= urlencode($type ?? '') ?>&event_id=<?= urlencode($eventId ?? '') ?>" class="au-page-btn">
+            <a href="?page=<?= $page + 1 ?>&<?= e($directoryQs) ?>" class="au-page-btn">
                 Next
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
                     stroke-linecap="round" stroke-linejoin="round">
