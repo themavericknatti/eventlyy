@@ -1889,6 +1889,16 @@ class CheckoutController extends Controller
 
             $db->commit();
 
+            (new \App\Services\HostPurchaseNotificationService())->notifyOfTicketPurchase(
+                $event,
+                $createdTickets,
+                $name,
+                $email,
+                $totalPaid,
+                $reference,
+                $paymentMethodStr
+            );
+
             // ── Queue confirmation emails for background delivery ──────────
             $formattedDate = !empty($event['date']) ? date('D, M d, Y • g:i A', strtotime($event['date'])) : 'TBA';
             $emailMessages = [];

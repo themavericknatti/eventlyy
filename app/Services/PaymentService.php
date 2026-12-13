@@ -606,6 +606,16 @@ class PaymentService
             ];
         }
 
+        (new HostPurchaseNotificationService())->notifyOfTicketPurchase(
+            $event,
+            $createdTickets,
+            $name,
+            $email,
+            $totalAmount,
+            $reference,
+            !empty($orderData['is_layaway']) ? 'Layaway deposit' : 'Paystack'
+        );
+
         // 3. Dispatch Ticket / Layaway Confirmation and Individual Guest Passes Resiliently
         $this->dispatchOrderEmails($reference, $event, $createdTickets, $name, $email, $totalAmount, $orderData);
 

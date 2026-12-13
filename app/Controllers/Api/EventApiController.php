@@ -631,6 +631,16 @@ class EventApiController extends Controller
 
                 $db->commit();
 
+                (new \App\Services\HostPurchaseNotificationService())->notifyOfTicketPurchase(
+                    $event,
+                    $createdTickets,
+                    $name,
+                    $email,
+                    0.0,
+                    $reference,
+                    'FREE'
+                );
+
                 // Send email confirmation
                 try {
                     \Ace\Mail::send(
