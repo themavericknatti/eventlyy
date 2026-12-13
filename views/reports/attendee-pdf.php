@@ -32,9 +32,11 @@ $totalRevenue   = 0;
 
 $isDetailedEventMode = !empty($event);
 $isTicketRoster = false;
-if (!empty($attendees)) {
-    $sample = $attendees[0];
-    $isTicketRoster = array_key_exists('price', $sample) || array_key_exists('checked_in', $sample);
+foreach ($attendees ?? [] as $sample) {
+    if (is_array($sample)) {
+        $isTicketRoster = array_key_exists('price', $sample) || array_key_exists('checked_in', $sample);
+        break;
+    }
 }
 
 if ($isTicketRoster) {
