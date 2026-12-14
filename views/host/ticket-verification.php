@@ -263,11 +263,11 @@ $checkedInCount = count($verified_tickets ?? []);
 }
 
 .scanner-preview-wrapper video {
+    display: block;
     width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
+    height: auto !important;
+    max-height: 320px;
+    object-fit: contain !important;
 }
 
 .scanner-focus-ring {

@@ -396,7 +396,7 @@
                 scanner = new Html5Qrcode(containerId, {
                     formatsToSupport: formats,
                     verbose: false,
-                    experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+                    experimentalFeatures: { useBarCodeDetectorIfSupported: false }
                 });
             } catch (e) {
                 onError('Could not initialize camera scanner: ' + e.message);
@@ -407,10 +407,10 @@
             var config = {
                 fps: 15,
                 qrbox: function (vw, vh) {
-                    var box = Math.max(190, Math.min(340, Math.floor(Math.min(vw || 300, vh || 300) * 0.76)));
+                    var dimension = Math.min(vw || 300, vh || 300);
+                    var box = Math.min(dimension, Math.max(190, Math.min(400, Math.floor(dimension * 0.88))));
                     return { width: box, height: box };
-                },
-                experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+                }
             };
 
             onStatus('Starting camera...', 'info');
@@ -435,27 +435,38 @@
             };
 
             var startWithParam = function (param) {
-                return scanner.start(param, config, onScan, function () {});
+                var videoConstraints = {
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                };
+                if (typeof param === 'string') {
+                    videoConstraints.deviceId = { exact: param };
+                } else if (param && param.facingMode) {
+                    videoConstraints.facingMode = { ideal: param.facingMode };
+                }
+
+                var scanConfig = Object.assign({}, config, {
+                    videoConstraints: videoConstraints
+                });
+                return scanner.start(param, scanConfig, onScan, function () {});
             };
 
-            var attemptChain = (typeof Html5Qrcode.getCameras === 'function')
-                ? Html5Qrcode.getCameras().then(function (cams) {
-                    var best = selectOptimalBackCamera(cams);
-                    return startWithParam((best && best.id) ? best.id : { facingMode: 'environment' });
-                })
-                : startWithParam({ facingMode: 'environment' });
-
-            attemptChain
-                .then(onReady)
+            startWithParam({ facingMode: 'environment' })
                 .catch(function () {
-                    return startWithParam({ facingMode: 'environment' })
-                        .then(onReady)
-                        .catch(function () {
-                            return startWithParam({ facingMode: 'user' })
-                                .then(onReady)
-                                .catch(onFail);
-                        });
-                });
+                    if (typeof Html5Qrcode.getCameras !== 'function') {
+                        return Promise.reject();
+                    }
+                    return Html5Qrcode.getCameras().then(function (cams) {
+                        var best = selectOptimalBackCamera(cams);
+                        if (!best || !best.id) return Promise.reject();
+                        return startWithParam(best.id);
+                    });
+                })
+                .catch(function () {
+                    return startWithParam({ facingMode: 'user' });
+                })
+                .then(onReady)
+                .catch(onFail);
         }
 
         function resumeNow() {

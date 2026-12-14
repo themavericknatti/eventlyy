@@ -475,9 +475,11 @@ Gate Security Scanner - <?= e($event['name'] ?? 'Evently') ?>
 }
 
 #qr-reader video {
+    display: block;
     border-radius: 16px;
     width: 100% !important;
-    object-fit: cover;
+    height: auto !important;
+    object-fit: contain;
 }
 
 .scanner-focus-ring {
@@ -499,7 +501,6 @@ Gate Security Scanner - <?= e($event['name'] ?? 'Evently') ?>
 }
 
 #qr-reader__scan_region {
-    min-height: 270px;
     background: #09090b;
 }
 
