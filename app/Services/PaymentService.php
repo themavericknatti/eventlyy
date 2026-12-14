@@ -381,8 +381,16 @@ class PaymentService
 
             // Fee calculations
             $platformFeePercent = (float)site_setting('platform_fee', 5);
-            $feeAmount = !empty($event['pass_fee']) ? ($calculatedSubtotal * ($platformFeePercent / 100)) : 0.00;
-            $extraCharge = (float)site_setting('extra_charge', 100.00);
+            $feeAmount = isset($tx['fee_amount'])
+                ? (float)$tx['fee_amount']
+                : (isset($orderData['fee_amount'])
+                    ? (float)$orderData['fee_amount']
+                    : (!empty($event['pass_fee']) ? ($calculatedSubtotal * ($platformFeePercent / 100)) : 0.00));
+            $extraCharge = isset($tx['extra_charge_amount'])
+                ? (float)$tx['extra_charge_amount']
+                : (isset($orderData['extra_charge_amount'])
+                    ? (float)$orderData['extra_charge_amount']
+                    : (float)site_setting('extra_charge', 100.00));
             $totalAmount = (float)($orderData['total_amount'] ?? ($tx['total_amount'] ?? ($calculatedSubtotal + $feeAmount + $extraCharge)));
             $referralId = !empty($orderData['referral_id']) ? (int)$orderData['referral_id'] : (!empty($tx['referral_id']) ? (int)$tx['referral_id'] : null);
             if (!$referralId && class_exists('\Ace\Application') && Application::$app->session) {

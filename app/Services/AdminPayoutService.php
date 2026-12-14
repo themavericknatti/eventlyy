@@ -184,6 +184,7 @@ class AdminPayoutService
     protected function enrichPayoutsWithEventMetrics(array $items): array
     {
         $db = Application::$app->db->pdo;
+        $hostRetentionRate = number_format(1 - (max(0.00, min(100.00, (float)site_setting('platform_fee', 5))) / 100), 8, '.', '');
 
         foreach ($items as &$item) {
             $eid = (int)($item['event_id'] ?? 0);
@@ -192,7 +193,7 @@ class AdminPayoutService
                 $tStmt = $db->prepare("
                     SELECT COUNT(t.id) as ticket_count,
                            COALESCE(SUM(t.price), 0) as gross_sales,
-                           COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END), 0) as net_sales
+                           COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END), 0) as net_sales
                     FROM events e
                     LEFT JOIN tickets t ON e.id = t.event_id 
                         AND t.status = 'Paid'
@@ -203,24 +204,9 @@ class AdminPayoutService
                 $tStmt->execute(['eid' => $eid]);
                 $tData = $tStmt->fetch(\PDO::FETCH_ASSOC);
 
-                // Fetch Power Vote activity revenue and platform fees
-                $actStmt = $db->prepare("
-                    SELECT COALESCE(SUM(total_amount), 0.00) as gross_activity,
-                           COALESCE(SUM(fee_amount), 0.00) as fee_activity
-                    FROM transactions
-                    WHERE event_id = :eid 
-                      AND payment_method = 'paystack_powervote' 
-                      AND status = 'completed'
-                ");
-                $actStmt->execute(['eid' => $eid]);
-                $actRow = $actStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
-                $actGross = (float)($actRow['gross_activity'] ?? 0.00);
-                $actFee = (float)($actRow['fee_activity'] ?? 0.00);
-                $actNet = max(0.00, $actGross - $actFee);
-
                 $item['event_tickets_count'] = (int)($tData['ticket_count'] ?? 0);
-                $item['event_gross_sales'] = (float)($tData['gross_sales'] ?? 0.00) + $actGross;
-                $item['event_net_sales'] = (float)($tData['net_sales'] ?? 0.00) + $actNet;
+                $item['event_gross_sales'] = (float)($tData['gross_sales'] ?? 0.00);
+                $item['event_net_sales'] = (float)($tData['net_sales'] ?? 0.00);
 
                 // Prior disbursements for this event excluding current payout
                 $pStmt = $db->prepare("

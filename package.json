@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "build:scanner": "node scripts/build-scanner.js",
+    "test:scanner": "node --test tests/scanner-engine.test.js"
+  },
+  "dependencies": {
+    "@zxing/browser": "0.2.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

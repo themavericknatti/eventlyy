@@ -12,6 +12,7 @@ class HostService
     public function getDashboardStats(int|string $hostId): array
     {
         $db = Application::$app->db->pdo;
+        $hostRetentionRate = number_format(1 - (max(0.00, min(100.00, (float)site_setting('platform_fee', 5))) / 100), 8, '.', '');
         AutoPayoutService::ensureTicketsPassFeeColumn($db);
         AutoPayoutService::reconcileDiscountedTickets($db);
 
@@ -39,13 +40,26 @@ class HostService
         $stmt = $db->prepare("
             SELECT e.id, e.pass_fee, e.date, e.status,
                    COALESCE((
-                       SELECT SUM(t.price) FROM tickets t 
+                       SELECT SUM(t.price) FROM tickets t
                        WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
                    ), 0.00) as ticket_sales,
                    COALESCE((
-                       SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END) FROM tickets t 
+                       SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) FROM tickets t
                        WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
-                   ), 0.00) as host_net_sales
+                   ), 0.00) as host_net_sales,
+                   COALESCE((
+                       SELECT SUM(tx.total_amount)
+                       FROM transactions tx
+                       WHERE tx.event_id = e.id AND tx.type = 'payment'
+                         AND tx.payment_method = 'paystack_powervote' AND tx.status = 'completed'
+                   ), 0.00) as activity_gross,
+                   COALESCE((
+                       SELECT SUM(oa.total_price)
+                       FROM order_addons oa
+                       INNER JOIN transactions tx ON tx.id = oa.transaction_id
+                       WHERE oa.event_id = e.id AND oa.redemption_status != 'cancelled'
+                         AND tx.type = 'payment' AND tx.status = 'completed'
+                   ), 0.00) as addon_sales
             FROM events e
             WHERE e.organizer_id = :organizer_id
         ");
@@ -54,6 +68,7 @@ class HostService
 
         $totalRevenue = 0.00;
         $totalNetRevenue = 0.00;
+        $supplementalSales = 0.00;
         $completedNetRevenue = 0.00;
         $grossEscrowRevenue = 0.00;
 
@@ -61,24 +76,27 @@ class HostService
             $ticketSales = (float)$hEvt['ticket_sales'];
             // Host entitlement: per-ticket fee resolution.
             // If buyer paid platform fee on that ticket (t.pass_fee=1), host receives 100% of ticket sold price.
-            // If fee absorbed by host (t.pass_fee=0), 5% platform fee was deducted.
-            // Platform charges and the 5% fee are NEVER added to host payout/escrow.
-            $hostNet = round((float)$hEvt['host_net_sales'], 2);
+            // If fee absorbed by host (t.pass_fee=0), the configured platform fee is deducted.
+            // Platform charges and the configured platform fee are never added to host payout/escrow.
+            $activityGross = (float)($hEvt['activity_gross'] ?? 0.00);
+            $addonSales = (float)($hEvt['addon_sales'] ?? 0.00);
+            $ticketNet = round((float)$hEvt['host_net_sales'], 2);
 
             $eventTime = strtotime($hEvt['date']);
             $isPassed = ($eventTime + ($completionHours * 3600)) < time() || in_array($hEvt['status'], ['completed', 'past']);
 
             $totalRevenue += $ticketSales;
-            $totalNetRevenue += $hostNet;
+            $totalNetRevenue += $ticketNet;
+            $supplementalSales += $activityGross + $addonSales;
 
             if ($isPassed) {
-                $completedNetRevenue += $hostNet;
+                $completedNetRevenue += $ticketNet;
             } else {
-                $grossEscrowRevenue += $hostNet;
+                $grossEscrowRevenue += $ticketNet;
             }
         }
 
-        // Total platform fees deducted from this host's earnings
+        // Only host-absorbed ticket fees reduce the host's payout entitlement.
         $totalPlatformFees = max(0.00, $totalRevenue - $totalNetRevenue);
 
         // 5. Tickets Sold (Online purchases)
@@ -86,7 +104,7 @@ class HostService
             SELECT COUNT(*) FROM tickets t
             INNER JOIN events e ON t.event_id = e.id
             WHERE e.organizer_id = :organizer_id 
-              AND t.status IN ('Paid', 'Comped')
+              AND t.status = 'Paid'
               AND (t.is_issued = 0 OR t.is_issued IS NULL)
         ");
         $stmt->execute(['organizer_id' => $hostId]);
@@ -131,7 +149,7 @@ class HostService
         $stmt->execute(['organizer_id' => $hostId]);
         $disbursedPayouts = (float)($stmt->fetchColumn() ?: 0.00);
 
-        $stmt = $db->prepare("SELECT SUM(amount) FROM payouts WHERE organizer_id = :organizer_id AND status IN ('pending', 'failed')");
+        $stmt = $db->prepare("SELECT SUM(amount) FROM payouts WHERE organizer_id = :organizer_id AND status = 'pending'");
         $stmt->execute(['organizer_id' => $hostId]);
         $pendingPayouts = (float)($stmt->fetchColumn() ?: 0.00);
 
@@ -171,9 +189,10 @@ class HostService
         // Total combined withdrawable balance (Completed + Escrow)
         $totalAvailableBalance = max(0.00, $availableBalance + $availableEscrowBalance);
 
-        // 8. Layaway In-Progress Funds (Locked in platform reserve; NOT accessible for early escrow withdrawal until 100% complete)
+        // Separate cash held for active layaways from non-cash event credits applied to them.
         $stmt = $db->prepare("
-            SELECT COALESCE(SUM(lp.amount), 0.00)
+            SELECT COALESCE(SUM(CASE WHEN lp.payment_method = 'event_credit' THEN 0 ELSE lp.amount END), 0.00) as cash_held,
+                   COALESCE(SUM(CASE WHEN lp.payment_method = 'event_credit' THEN lp.amount ELSE 0 END), 0.00) as credits_applied
             FROM layaway_payments lp
             INNER JOIN tickets t ON lp.layaway_ticket_id = t.id
             INNER JOIN events e ON t.event_id = e.id
@@ -182,7 +201,9 @@ class HostService
               AND t.status = 'Layaway'
         ");
         $stmt->execute(['organizer_id' => $hostId]);
-        $layawayPendingRevenue = (float)$stmt->fetchColumn();
+        $layawayReserve = $stmt->fetch(\PDO::FETCH_ASSOC) ?: [];
+        $layawayPendingRevenue = (float)($layawayReserve['cash_held'] ?? 0.00);
+        $layawayPendingCredit = (float)($layawayReserve['credits_applied'] ?? 0.00);
 
         // 8b. Active incomplete layaway ticket count
         $stmt = $db->prepare("
@@ -201,6 +222,7 @@ class HostService
             'totalRevenue' => $totalRevenue,
             'totalNetRevenue' => $totalNetRevenue,
             'totalPlatformFees' => $totalPlatformFees,
+            'supplementalSales' => $supplementalSales,
             'completedNetRevenue' => $completedNetRevenue,
             'grossEscrowRevenue' => $grossEscrowRevenue,
             'escrowRevenue' => $remainingEscrowBalance,
@@ -213,6 +235,7 @@ class HostService
             'availableEscrowBalance' => $availableEscrowBalance,
             'totalAvailableBalance' => $totalAvailableBalance,
             'layawayPendingRevenue' => $layawayPendingRevenue,
+            'layawayPendingCredit' => $layawayPendingCredit,
             'layawayPendingCount' => $layawayPendingCount
         ];
     }
@@ -249,6 +272,8 @@ class HostService
     public function getHostEventsFinancials(int|string $hostId): array
     {
         $db = Application::$app->db->pdo;
+        $platformFeePercent = max(0.00, min(100.00, (float)site_setting('platform_fee', 5)));
+        $hostRetentionRate = number_format(1 - ($platformFeePercent / 100), 8, '.', '');
 
         $completionHours = event_completion_hours();
         $stmt = $db->prepare("
@@ -266,12 +291,15 @@ class HostService
                        WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
                    ), 0.00) as ticket_sales,
                    COALESCE((
-                       SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END) FROM tickets t
+                       SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) FROM tickets t
                        WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
                    ), 0.00) as net_ticket_sales,
                    COALESCE((
-                       SELECT SUM(oa.total_price) FROM order_addons oa
+                       SELECT SUM(oa.total_price)
+                       FROM order_addons oa
+                       INNER JOIN transactions tx ON tx.id = oa.transaction_id
                        WHERE oa.event_id = e.id AND oa.redemption_status != 'cancelled'
+                         AND tx.type = 'payment' AND tx.status = 'completed'
                    ), 0.00) as addon_sales,
                    COALESCE((
                        SELECT SUM(tx.discount_amount) FROM transactions tx
@@ -333,11 +361,10 @@ class HostService
             $pStmt->execute(['event_id' => $eid]);
             $pData = $pStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
 
-            // Strict formula: based solely on online ticket sold price, resolved per ticket
-            // Direct host-issued tickets (is_issued=1) and platform charges (+5% & extra charge) are excluded
+            // Host payout excludes issued passes and platform charges; add-on/activity proceeds are added separately.
             $ticketSales = (float)($evt['ticket_sales'] ?? 0.00);
             $isPassFee = !empty($evt['pass_fee']);
-            $netSales = isset($evt['net_ticket_sales']) ? round((float)$evt['net_ticket_sales'], 2) : ($isPassFee ? $ticketSales : round($ticketSales * 0.95, 2));
+            $netSales = isset($evt['net_ticket_sales']) ? round((float)$evt['net_ticket_sales'], 2) : ($isPassFee ? $ticketSales : round($ticketSales * $hostRetentionRate, 2));
 
             // Power Vote Activity Sales for this event
             $actStmt = $db->prepare("
@@ -352,19 +379,17 @@ class HostService
             $actData = $actStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
             $activityGross = (float)($actData['gross_activity'] ?? 0.00);
             $activityFees = (float)($actData['platform_activity_fees'] ?? 0.00);
-            $activityNet = max(0.00, $activityGross - $activityFees);
-
             $evt['ticket_sales'] = $ticketSales;
-            $evt['addon_sales'] = 0.00;
+            $evt['addon_sales'] = (float)($evt['addon_sales'] ?? 0.00);
             $evt['activity_sales'] = $activityGross;
             $evt['activity_fees'] = $activityFees;
-            $evt['activity_net'] = $activityNet;
-            $evt['discounts'] = 0.00;
-            $evt['gross_sales'] = $ticketSales + $activityGross;
-            $evt['net_sales'] = $netSales + $activityNet;
+            $evt['discounts'] = (float)($evt['discounts'] ?? 0.00);
+            $evt['gross_sales'] = $ticketSales + $activityGross + $evt['addon_sales'];
+            $evt['net_sales'] = $netSales;
+            $evt['supplemental_sales'] = $activityGross + $evt['addon_sales'];
             $evt['issued_count'] = (int)($evt['issued_count'] ?? 0);
             $evt['issued_nominal'] = (float)($evt['issued_nominal'] ?? 0.00);
-            $evt['platform_fees'] = max(0.00, ($ticketSales - $netSales) + $activityFees);
+            $evt['platform_fees'] = max(0.00, $ticketSales - $netSales);
             $evt['escrow_disbursed'] = (float)($pData['escrow_disbursed'] ?? 0.00);
             $evt['completed_disbursed'] = (float)($pData['completed_disbursed'] ?? 0.00);
             $evt['total_disbursed'] = (float)($pData['total_disbursed'] ?? 0.00);
@@ -421,6 +446,7 @@ class HostService
     public function getMonthlyRevenueTrend(int|string $hostId): array
     {
         $db = Application::$app->db->pdo;
+        $hostRetentionRate = number_format(1 - (max(0.00, min(100.00, (float)site_setting('platform_fee', 5))) / 100), 8, '.', '');
 
         // Generate last 6 months
         $months = [];
@@ -441,11 +467,11 @@ class HostService
             SELECT DATE_FORMAT(COALESCE(t.purchase_date, NOW()), '%Y-%m') as month_key,
                    COUNT(t.id) as ticket_count,
                    COALESCE(SUM(t.price), 0) as gross_sales,
-                   COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END), 0) as net_sales
+                   COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END), 0) as net_sales
             FROM tickets t
             INNER JOIN events e ON t.event_id = e.id
             WHERE e.organizer_id = :host_id
-              AND t.status IN ('Paid', 'Comped')
+              AND t.status = 'Paid'
               AND (t.is_issued = 0 OR t.is_issued IS NULL)
               AND COALESCE(t.purchase_date, NOW()) >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
             GROUP BY DATE_FORMAT(COALESCE(t.purchase_date, NOW()), '%Y-%m')
@@ -480,7 +506,7 @@ class HostService
             INNER JOIN events e ON t.event_id = e.id
             LEFT JOIN ticket_types tt ON t.ticket_type_id = tt.id
             WHERE e.organizer_id = :host_id
-              AND t.status IN ('Paid', 'Comped')
+              AND t.status = 'Paid'
               AND (t.is_issued = 0 OR t.is_issued IS NULL)
             GROUP BY COALESCE(tt.name, 'Standard')
             ORDER BY total_revenue DESC
@@ -522,14 +548,15 @@ class HostService
     public function getNextUpcomingEvent(int|string $hostId): ?array
     {
         $db = Application::$app->db->pdo;
+        $hostRetentionRate = number_format(1 - (max(0.00, min(100.00, (float)site_setting('platform_fee', 5))) / 100), 8, '.', '');
         $completionHours = event_completion_hours();
 
         $stmt = $db->prepare("
             SELECT e.id, e.name, e.date, e.location, e.image, e.status, e.pass_fee,
-                   COUNT(CASE WHEN (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.id END) as sold_count,
+                   COUNT(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.id END) as sold_count,
                    COUNT(CASE WHEN t.is_issued = 1 THEN t.id END) as issued_count,
-                   COALESCE(SUM(CASE WHEN (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.price ELSE 0 END), 0) as gross_sales,
-                   COALESCE(SUM(CASE WHEN (t.is_issued = 0 OR t.is_issued IS NULL) THEN (CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END) ELSE 0 END), 0) as net_sales,
+                   COALESCE(SUM(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.price ELSE 0 END), 0) as gross_sales,
+                   COALESCE(SUM(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN (CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) ELSE 0 END), 0) as net_sales,
                    COALESCE(SUM(CASE WHEN t.checked_in = 1 THEN 1 ELSE 0 END), 0) as checked_in_count,
                    (SELECT COALESCE(SUM(capacity), 0) FROM ticket_types WHERE event_id = e.id) as total_capacity
             FROM events e
@@ -570,14 +597,15 @@ class HostService
     public function getLastCompletedEvent(int|string $hostId): ?array
     {
         $db = Application::$app->db->pdo;
+        $hostRetentionRate = number_format(1 - (max(0.00, min(100.00, (float)site_setting('platform_fee', 5))) / 100), 8, '.', '');
         $completionHours = event_completion_hours();
 
         $stmt = $db->prepare("
             SELECT e.id, e.name, e.date, e.location, e.image, e.status, e.pass_fee,
-                   COUNT(CASE WHEN (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.id END) as sold_count,
+                   COUNT(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.id END) as sold_count,
                    COUNT(CASE WHEN t.is_issued = 1 THEN t.id END) as issued_count,
-                   COALESCE(SUM(CASE WHEN (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.price ELSE 0 END), 0) as gross_sales,
-                   COALESCE(SUM(CASE WHEN (t.is_issued = 0 OR t.is_issued IS NULL) THEN (CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END) ELSE 0 END), 0) as net_sales,
+                   COALESCE(SUM(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.price ELSE 0 END), 0) as gross_sales,
+                   COALESCE(SUM(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN (CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) ELSE 0 END), 0) as net_sales,
                    COALESCE(SUM(CASE WHEN t.checked_in = 1 THEN 1 ELSE 0 END), 0) as checked_in_count,
                    (SELECT COALESCE(SUM(capacity), 0) FROM ticket_types WHERE event_id = e.id) as total_capacity
             FROM events e

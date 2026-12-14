@@ -4,6 +4,8 @@ namespace Ace;
 
 class EmailQueue
 {
+    private const CLAIM_LEASE_MINUTES = 10;
+
     /**
      * Get the PDO instance from the application.
      */
@@ -65,48 +67,74 @@ class EmailQueue
 
         $pdo = self::pdo();
         $count = 0;
+        $ownsTransaction = !$pdo->inTransaction();
+        $savepoint = 'email_queue_' . bin2hex(random_bytes(4));
 
         $stmt = $pdo->prepare("
             INSERT INTO email_queue (recipient_email, recipient_name, subject, view_template, view_params, reference, priority)
             VALUES (:email, :name, :subject, :view, :params, :reference, :priority)
         ");
 
-        foreach ($messages as $msg) {
-            $to = trim($msg['to'] ?? '');
-            $name = trim($msg['name'] ?? '');
-            $subject = $msg['subject'] ?? '';
-            $view = $msg['view'] ?? '';
-            $params = $msg['params'] ?? [];
-
-            if (empty($to) || empty($view)) {
-                continue;
-            }
-
-            // Handle "Name <email>" format
-            if (empty($name) && preg_match('/^(.+?)\s*<([^>]+)>$/', $to, $m)) {
-                $name = trim($m[1]);
-                $to = trim($m[2]);
-            }
-
-            $stmt->execute([
-                ':email'     => $to,
-                ':name'      => $name,
-                ':subject'   => $subject,
-                ':view'      => $view,
-                ':params'    => json_encode($params, JSON_UNESCAPED_UNICODE),
-                ':reference' => $reference,
-                ':priority'  => $priority,
-            ]);
-
-            $count++;
+        if ($ownsTransaction) {
+            $pdo->beginTransaction();
+        } else {
+            $pdo->exec('SAVEPOINT ' . $savepoint);
         }
 
-        return $count;
+        try {
+            foreach ($messages as $msg) {
+                $to = trim($msg['to'] ?? '');
+                $name = trim($msg['name'] ?? '');
+                $subject = $msg['subject'] ?? '';
+                $view = $msg['view'] ?? '';
+                $params = $msg['params'] ?? [];
+
+                if (empty($to) || empty($view)) {
+                    continue;
+                }
+
+                // Handle "Name <email>" format
+                if (empty($name) && preg_match('/^(.+?)\s*<([^>]+)>$/', $to, $m)) {
+                    $name = trim($m[1]);
+                    $to = trim($m[2]);
+                }
+
+                $stmt->execute([
+                    ':email'     => $to,
+                    ':name'      => $name,
+                    ':subject'   => $subject,
+                    ':view'      => $view,
+                    ':params'    => json_encode($params, JSON_UNESCAPED_UNICODE),
+                    ':reference' => $reference,
+                    ':priority'  => $priority,
+                ]);
+
+                $count++;
+            }
+
+            if ($ownsTransaction) {
+                $pdo->commit();
+            } else {
+                $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
+            }
+
+            return $count;
+        } catch (\Throwable $e) {
+            if ($ownsTransaction) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+            } else {
+                $pdo->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
+                $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
+            }
+            throw $e;
+        }
     }
 
     /**
      * Process pending emails from the queue (up to $limit).
-     * Sends via Mail::send() with retry handling.
+     * Sends via Mail::send() and retries failed messages through later queue runs.
      * Marks as 'sent' or 'failed' with last_error.
      *
      * @return array ['processed'=>int, 'sent'=>int, 'failed'=>int]
@@ -116,59 +144,43 @@ class EmailQueue
         $pdo = self::pdo();
         $result = ['processed' => 0, 'sent' => 0, 'failed' => 0];
 
-        // Claim a batch by updating status to 'processing'
-        $claimStmt = $pdo->prepare("
-            UPDATE email_queue
-            SET status = 'processing', attempts = attempts + 1
-            WHERE status = 'pending' AND attempts < max_attempts
-            ORDER BY priority ASC, created_at ASC
-            LIMIT :lim
-        ");
-        $claimStmt->bindValue(':lim', $limit, \PDO::PARAM_INT);
-        $claimStmt->execute();
-
-        $claimed = $claimStmt->rowCount();
-        if ($claimed === 0) {
-            return $result;
-        }
-
-        // Fetch the claimed rows
-        $fetchStmt = $pdo->prepare("
-            SELECT id, recipient_email, recipient_name, subject, view_template, view_params, reference
-            FROM email_queue
-            WHERE status = 'processing'
-            ORDER BY priority ASC, created_at ASC
-            LIMIT :lim
-        ");
-        $fetchStmt->bindValue(':lim', $limit, \PDO::PARAM_INT);
-        $fetchStmt->execute();
-
-        $rows = $fetchStmt->fetchAll(\PDO::FETCH_ASSOC);
-
+        $limit = max(1, min(100, $limit));
+        self::recoverExpiredClaims($pdo);
         $successStmt = $pdo->prepare("
-            UPDATE email_queue SET status = 'sent', processed_at = NOW(), last_error = NULL WHERE id = :id
+            UPDATE email_queue
+            SET status = 'sent', processed_at = NOW(), claimed_at = NULL, last_error = NULL
+            WHERE id = :id AND status = 'processing'
         ");
         $failStmt = $pdo->prepare("
             UPDATE email_queue
             SET status = CASE WHEN attempts >= max_attempts THEN 'failed' ELSE 'pending' END,
+                claimed_at = NULL,
+                available_at = CASE WHEN attempts >= max_attempts THEN available_at ELSE DATE_ADD(NOW(), INTERVAL 1 MINUTE) END,
                 last_error = :error
-            WHERE id = :id
+            WHERE id = :id AND status = 'processing'
         ");
 
         $broadcastLogSentStmt = $pdo->prepare("
             UPDATE admin_broadcast_logs 
             SET status = 'sent' 
-            WHERE recipient_email = :email AND status = 'queued' 
-            ORDER BY sent_at DESC LIMIT 1
+            WHERE queue_reference = :reference
+              AND recipient_email = :email
+              AND status = 'queued'
         ");
         $broadcastLogFailStmt = $pdo->prepare("
             UPDATE admin_broadcast_logs 
             SET status = 'failed' 
-            WHERE recipient_email = :email AND status = 'queued' 
-            ORDER BY sent_at DESC LIMIT 1
+            WHERE queue_reference = :reference
+              AND recipient_email = :email
+              AND status = 'queued'
         ");
 
-        foreach ($rows as $row) {
+        for ($i = 0; $i < $limit; $i++) {
+            $row = self::claimNext($pdo);
+            if ($row === null) {
+                break;
+            }
+
             $result['processed']++;
 
             $params = json_decode($row['view_params'], true);
@@ -181,7 +193,8 @@ class EmailQueue
                     $row['recipient_email'],
                     $row['subject'],
                     $row['view_template'],
-                    $params
+                    $params,
+                    0
                 );
 
                 if ($sent) {
@@ -191,7 +204,10 @@ class EmailQueue
                     // Sync status in admin_broadcast_logs if part of a broadcast
                     if (!empty($row['reference']) && str_starts_with($row['reference'], 'BROADCAST-')) {
                         try {
-                            $broadcastLogSentStmt->execute([':email' => $row['recipient_email']]);
+                            $broadcastLogSentStmt->execute([
+                                ':reference' => $row['reference'],
+                                ':email' => $row['recipient_email']
+                            ]);
                         } catch (\Throwable $eLog) {
                             // Non-blocking log sync failure
                         }
@@ -203,7 +219,12 @@ class EmailQueue
 
                     if (!empty($row['reference']) && str_starts_with($row['reference'], 'BROADCAST-')) {
                         try {
-                            $broadcastLogFailStmt->execute([':email' => $row['recipient_email']]);
+                            if ((int) $row['attempts'] >= (int) $row['max_attempts']) {
+                                $broadcastLogFailStmt->execute([
+                                    ':reference' => $row['reference'],
+                                    ':email' => $row['recipient_email']
+                                ]);
+                            }
                         } catch (\Throwable $eLog) {
                             // Non-blocking log sync failure
                         }
@@ -216,7 +237,12 @@ class EmailQueue
 
                 if (!empty($row['reference']) && str_starts_with($row['reference'], 'BROADCAST-')) {
                     try {
-                        $broadcastLogFailStmt->execute([':email' => $row['recipient_email']]);
+                        if ((int) $row['attempts'] >= (int) $row['max_attempts']) {
+                            $broadcastLogFailStmt->execute([
+                                ':reference' => $row['reference'],
+                                ':email' => $row['recipient_email']
+                            ]);
+                        }
                     } catch (\Throwable $eLog) {
                         // Non-blocking log sync failure
                     }
@@ -225,6 +251,77 @@ class EmailQueue
         }
 
         return $result;
+    }
+
+    private static function recoverExpiredClaims(\PDO $pdo): void
+    {
+        $stmt = $pdo->prepare("
+            UPDATE email_queue
+            SET status = CASE WHEN attempts >= max_attempts THEN 'failed' ELSE 'pending' END,
+                claimed_at = NULL,
+                available_at = NOW(),
+                last_error = 'Worker stopped before completing this email; it was returned to the queue.'
+            WHERE status = 'processing'
+              AND (claimed_at IS NULL OR claimed_at <= DATE_SUB(NOW(), INTERVAL " . self::CLAIM_LEASE_MINUTES . " MINUTE))
+        ");
+        $stmt->execute();
+        if ($stmt->rowCount() > 0) {
+            error_log('EmailQueue: Recovered ' . $stmt->rowCount() . ' email(s) from expired worker claims.');
+        }
+
+        $broadcastStmt = $pdo->prepare("
+            UPDATE admin_broadcast_logs bl
+            INNER JOIN email_queue q
+                ON q.reference COLLATE utf8mb4_unicode_ci = bl.queue_reference COLLATE utf8mb4_unicode_ci
+                AND q.recipient_email COLLATE utf8mb4_unicode_ci = bl.recipient_email COLLATE utf8mb4_unicode_ci
+            SET bl.status = 'failed'
+            WHERE bl.status = 'queued'
+              AND q.status = 'failed'
+              AND q.reference LIKE 'BROADCAST-%'
+        ");
+        $broadcastStmt->execute();
+    }
+
+    private static function claimNext(\PDO $pdo): ?array
+    {
+        $pdo->beginTransaction();
+        try {
+            $row = $pdo->query("
+                SELECT id, recipient_email, recipient_name, subject, view_template, view_params,
+                       reference, attempts, max_attempts
+                FROM email_queue
+                WHERE status = 'pending'
+                  AND attempts < max_attempts
+                  AND available_at <= NOW()
+                ORDER BY priority ASC, created_at ASC
+                LIMIT 1
+                FOR UPDATE
+            ")->fetch(\PDO::FETCH_ASSOC);
+
+            if (!$row) {
+                $pdo->commit();
+                return null;
+            }
+
+            $claimStmt = $pdo->prepare("
+                UPDATE email_queue
+                SET status = 'processing', attempts = attempts + 1, claimed_at = NOW()
+                WHERE id = :id AND status = 'pending'
+            ");
+            $claimStmt->execute([':id' => $row['id']]);
+            if ($claimStmt->rowCount() !== 1) {
+                throw new \RuntimeException('Unable to claim email queue row ' . $row['id'] . '.');
+            }
+
+            $pdo->commit();
+            $row['attempts'] = (int) $row['attempts'] + 1;
+            return $row;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /**
@@ -265,7 +362,10 @@ class EmailQueue
             set_time_limit(120);
 
             try {
-                self::processQueue($limit);
+                $result = self::processQueue($limit);
+                if ($result['failed'] > 0) {
+                    error_log('EmailQueue background dispatch: ' . $result['failed'] . ' email(s) failed during this attempt.');
+                }
             } catch (\Throwable $e) {
                 error_log("EmailQueue background processing error: " . $e->getMessage());
             }

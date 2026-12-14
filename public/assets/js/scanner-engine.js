@@ -1,82 +1,43 @@
 /*
- * Eventlyy Unified Ticket Scanner Engine
- * Shared by Admin, Host, and Event Security Scanners.
- * Eliminates pause/resume camera freezes and processing deadlocks.
+ * Shared QR camera and image scanner for host, admin, and security check-in.
  */
 (function (global) {
     'use strict';
 
-    var audioCtx = null;
+    var audioContext = null;
 
     function getAudioContext() {
-        if (!audioCtx) {
-            var AC = global.AudioContext || global.webkitAudioContext;
-            if (AC) audioCtx = new AC();
+        if (!audioContext) {
+            var AudioContextClass = global.AudioContext || global.webkitAudioContext;
+            if (AudioContextClass) audioContext = new AudioContextClass();
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(function () {});
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume().catch(function () {});
         }
-        return audioCtx;
+        return audioContext;
     }
-
-    function unlockAudio() {
-        getAudioContext();
-    }
-
-    document.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
-    document.addEventListener('click', unlockAudio, { once: true });
 
     function playSound(type) {
         try {
-            var ctx = getAudioContext();
-            if (!ctx) return;
-            var now = ctx.currentTime;
+            var context = getAudioContext();
+            if (!context) return;
+            var now = context.currentTime;
+            var oscillator = context.createOscillator();
+            var gain = context.createGain();
+            var tones = type === 'success' ? [587.33, 880] : (type === 'duplicate' ? [220, 180] : [145, 85]);
 
-            if (type === 'success') {
-                var o1 = ctx.createOscillator();
-                var o2 = ctx.createOscillator();
-                var g = ctx.createGain();
-                o1.type = 'sine';
-                o1.frequency.setValueAtTime(587.33, now);
-                o2.type = 'sine';
-                o2.frequency.setValueAtTime(880, now + 0.09);
-                g.gain.setValueAtTime(0.2, now);
-                g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-                o1.connect(g);
-                o2.connect(g);
-                g.connect(ctx.destination);
-                o1.start(now);
-                o1.stop(now + 0.09);
-                o2.start(now + 0.09);
-                o2.stop(now + 0.32);
-            } else if (type === 'duplicate') {
-                var od = ctx.createOscillator();
-                var gd = ctx.createGain();
-                od.type = 'sawtooth';
-                od.frequency.setValueAtTime(220, now);
-                od.frequency.setValueAtTime(180, now + 0.12);
-                gd.gain.setValueAtTime(0.22, now);
-                gd.gain.setValueAtTime(0.01, now + 0.09);
-                gd.gain.setValueAtTime(0.22, now + 0.12);
-                gd.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-                od.connect(gd);
-                gd.connect(ctx.destination);
-                od.start(now);
-                od.stop(now + 0.32);
-            } else {
-                var oe = ctx.createOscillator();
-                var ge = ctx.createGain();
-                oe.type = 'sawtooth';
-                oe.frequency.setValueAtTime(145, now);
-                oe.frequency.exponentialRampToValueAtTime(85, now + 0.28);
-                ge.gain.setValueAtTime(0.24, now);
-                ge.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-                oe.connect(ge);
-                ge.connect(ctx.destination);
-                oe.start(now);
-                oe.stop(now + 0.28);
-            }
-        } catch (e) {}
+            oscillator.type = type === 'success' ? 'sine' : 'sawtooth';
+            oscillator.frequency.setValueAtTime(tones[0], now);
+            if (tones[1]) oscillator.frequency.setValueAtTime(tones[1], now + 0.12);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+            oscillator.start(now);
+            oscillator.stop(now + 0.3);
+        } catch (error) {
+            // Audio feedback is optional; camera and verification must continue.
+        }
     }
 
     function vibrate(type) {
@@ -86,143 +47,29 @@
         else navigator.vibrate([320]);
     }
 
-    function extractTicketCode(raw) {
-        if (!raw) return '';
-        var str = String(raw).trim();
-        var urlMatch = str.match(/(?:ticket\/|qr\/|pass\/|code=)([A-Za-z0-9\-_]+)/i);
-        if (urlMatch && urlMatch[1]) {
-            return urlMatch[1].trim();
-        }
-        if (str.charAt(0) === '{' && str.charAt(str.length - 1) === '}') {
+    function extractTicketCode(rawValue) {
+        if (!rawValue) return '';
+        var value = String(rawValue).trim();
+        var urlMatch = value.match(/(?:ticket\/|qr\/|pass\/|code=)([A-Za-z0-9\-_]+)/i);
+        if (urlMatch && urlMatch[1]) return urlMatch[1].trim();
+
+        if (value.charAt(0) === '{' && value.charAt(value.length - 1) === '}') {
             try {
-                var parsed = JSON.parse(str);
-                if (parsed.ticket_code || parsed.code || parsed.id) {
-                    return String(parsed.ticket_code || parsed.code || parsed.id).trim();
-                }
-            } catch (e) {}
+                var parsed = JSON.parse(value);
+                var code = parsed.ticket_code || parsed.code || parsed.id;
+                if (code) return String(code).trim();
+            } catch (error) {
+                return value;
+            }
         }
-        return str;
-    }
-
-    function selectOptimalBackCamera(cameras) {
-        if (!cameras || cameras.length === 0) return null;
-        if (cameras.length === 1) return cameras[0];
-
-        var scored = cameras.map(function (cam) {
-            var lbl = (cam.label || '').toLowerCase();
-            var score = 0;
-            if (lbl.indexOf('back') !== -1 || lbl.indexOf('rear') !== -1 || lbl.indexOf('environment') !== -1) score += 100;
-            if (lbl.indexOf('ultra') !== -1 || lbl.indexOf('0.5') !== -1 || lbl.indexOf('wide angle') !== -1) score -= 80;
-            if (lbl.indexOf('telephoto') !== -1 || lbl.indexOf('zoom') !== -1 || lbl.indexOf('2x') !== -1 || lbl.indexOf('3x') !== -1) score -= 60;
-            if (lbl.indexOf('main') !== -1 || lbl.indexOf('primary') !== -1 || lbl.indexOf('camera 0') !== -1 || lbl.indexOf('1x') !== -1) score += 50;
-            return { cam: cam, score: score };
-        });
-
-        scored.sort(function (a, b) { return b.score - a.score; });
-        return scored[0].cam;
-    }
-
-    function decodeQrFromImageFile(file, containerId) {
-        return new Promise(function (resolve, reject) {
-            if (!file) return reject(new Error('No image selected.'));
-
-            function runHtml5Scan(target) {
-                if (typeof Html5Qrcode === 'undefined') {
-                    return reject(new Error('QR library not loaded.'));
-                }
-                var formats = (typeof Html5QrcodeSupportedFormats !== 'undefined')
-                    ? [Html5QrcodeSupportedFormats.QR_CODE]
-                    : undefined;
-                var temp = new Html5Qrcode(containerId, {
-                    formatsToSupport: formats,
-                    verbose: false,
-                    experimentalFeatures: { useBarCodeDetectorIfSupported: true }
-                });
-                temp.scanFile(target, false)
-                    .then(function (txt) {
-                        try { temp.clear(); } catch (e) {}
-                        resolve(txt);
-                    })
-                    .catch(function (err) {
-                        if (target !== file) {
-                            temp.scanFile(file, false)
-                                .then(function (txt2) {
-                                    try { temp.clear(); } catch (e) {}
-                                    resolve(txt2);
-                                })
-                                .catch(function (err2) {
-                                    try { temp.clear(); } catch (e) {}
-                                    reject(err2);
-                                });
-                        } else {
-                            try { temp.clear(); } catch (e) {}
-                            reject(err);
-                        }
-                    });
-            }
-
-            function canvasFallback() {
-                var reader = new FileReader();
-                reader.onload = function (ev) {
-                    var img = new Image();
-                    img.onload = function () {
-                        var maxDim = 1280;
-                        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-                        var w = Math.max(1, Math.round(img.width * scale));
-                        var h = Math.max(1, Math.round(img.height * scale));
-                        var canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        var ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-
-                        if (typeof global.BarcodeDetector !== 'undefined') {
-                            try {
-                                var det = new global.BarcodeDetector({ formats: ['qr_code'] });
-                                det.detect(canvas).then(function (codes) {
-                                    if (codes && codes.length && codes[0].rawValue) {
-                                        return resolve(codes[0].rawValue);
-                                    }
-                                    canvas.toBlob(function (b) { runHtml5Scan(b || file); }, 'image/jpeg', 0.92);
-                                }).catch(function () {
-                                    canvas.toBlob(function (b) { runHtml5Scan(b || file); }, 'image/jpeg', 0.92);
-                                });
-                                return;
-                            } catch (e) {}
-                        }
-                        canvas.toBlob(function (b) { runHtml5Scan(b || file); }, 'image/jpeg', 0.92);
-                    };
-                    img.onerror = function () { runHtml5Scan(file); };
-                    img.src = ev.target.result;
-                };
-                reader.onerror = function () { runHtml5Scan(file); };
-                reader.readAsDataURL(file);
-            }
-
-            if (typeof global.BarcodeDetector !== 'undefined' && typeof global.createImageBitmap === 'function') {
-                try {
-                    var detector = new global.BarcodeDetector({ formats: ['qr_code'] });
-                    global.createImageBitmap(file).then(function (bitmap) {
-                        return detector.detect(bitmap).then(function (codes) {
-                            if (bitmap.close) bitmap.close();
-                            if (codes && codes.length && codes[0].rawValue) {
-                                return resolve(codes[0].rawValue);
-                            }
-                            canvasFallback();
-                        });
-                    }).catch(canvasFallback);
-                    return;
-                } catch (e) {}
-            }
-            canvasFallback();
-        });
+        return value;
     }
 
     function postVerifyJson(url, payload, csrfToken) {
         var params = new URLSearchParams();
-        Object.keys(payload).forEach(function (k) {
-            if (payload[k] !== undefined && payload[k] !== null) {
-                params.append(k, String(payload[k]));
+        Object.keys(payload).forEach(function (key) {
+            if (payload[key] !== undefined && payload[key] !== null) {
+                params.append(key, String(payload[key]));
             }
         });
         if (csrfToken) params.append('csrf_token', csrfToken);
@@ -235,290 +82,283 @@
                 'X-CSRF-TOKEN': csrfToken || ''
             },
             body: params.toString()
-        }).then(function (res) {
-            return res.text().then(function (txt) {
-                var data = null;
-                try { data = JSON.parse(txt); } catch (e) {}
-                if (!data) {
-                    throw new Error('Server returned HTTP ' + res.status + '. Please refresh and try again.');
+        }).then(function (response) {
+            return response.text().then(function (text) {
+                try {
+                    return JSON.parse(text);
+                } catch (error) {
+                    throw new Error('Server returned HTTP ' + response.status + '. Please refresh and try again.');
                 }
-                return data;
             });
         });
     }
 
-    function createController(opts) {
-        var containerId = opts.containerId;
-        var focusWrapperId = opts.focusWrapperId || null;
-        var torchBtnId = opts.torchBtnId || null;
-        var cooldownMs = opts.cooldownMs || 2600;
-        var onStatus = opts.onStatus || function () {};
-        var onError = opts.onError || function () {};
-        var onVerify = opts.onVerify;
-
-        var scanner = null;
+    function createController(options) {
+        var containerId = options.containerId;
+        var torchButtonId = options.torchBtnId || null;
+        var onStatus = options.onStatus || function () {};
+        var onError = options.onError || function () {};
+        var onVerify = options.onVerify;
+        var initialMarkup = '';
+        var controls = null;
+        var video = null;
         var activeTrack = null;
-        var isTorchOn = false;
+        var isStarting = false;
         var isVerifying = false;
-        var cooldownUntil = 0;
-        var lastCode = '';
-        var lastScanAt = 0;
-        var resumeTimer = null;
+        var torchEnabled = false;
+        var lastCameraCode = '';
+        var runId = 0;
+        var container = document.getElementById(containerId);
+        if (container) initialMarkup = container.innerHTML;
 
-        function setTorchVisible(visible) {
-            if (!torchBtnId) return;
-            var btn = document.getElementById(torchBtnId);
-            if (btn) btn.style.display = visible ? 'inline-flex' : 'none';
+        function setTorchButton(visible) {
+            if (!torchButtonId) return;
+            var button = document.getElementById(torchButtonId);
+            if (button) button.style.display = visible ? 'inline-flex' : 'none';
         }
 
-        function enhanceVideo() {
-            var el = document.getElementById(containerId);
-            if (!el) return;
-            var video = el.querySelector('video');
-            if (!video) return;
-            video.setAttribute('playsinline', 'true');
-            video.setAttribute('webkit-playsinline', 'true');
-            video.muted = true;
-
-            if (video.srcObject && video.srcObject.getVideoTracks) {
-                var tracks = video.srcObject.getVideoTracks();
-                if (tracks && tracks.length) {
-                    activeTrack = tracks[0];
-                    var caps = typeof activeTrack.getCapabilities === 'function' ? activeTrack.getCapabilities() : null;
-                    if (caps) {
-                        var adv = {};
-                        if (caps.focusMode && caps.focusMode.indexOf('continuous') !== -1) adv.focusMode = 'continuous';
-                        if (caps.exposureMode && caps.exposureMode.indexOf('continuous') !== -1) adv.exposureMode = 'continuous';
-                        if (Object.keys(adv).length && activeTrack.applyConstraints) {
-                            activeTrack.applyConstraints({ advanced: [adv] }).catch(function () {});
-                        }
-                        setTorchVisible(!!caps.torch);
-                    }
-                }
-            }
-        }
-
-        if (focusWrapperId) {
-            var wrap = document.getElementById(focusWrapperId);
-            if (wrap && !wrap.dataset.scannerFocusBound) {
-                wrap.dataset.scannerFocusBound = 'true';
-                wrap.addEventListener('click', function (e) {
-                    if (!activeTrack || typeof activeTrack.applyConstraints !== 'function') return;
-                    var rect = wrap.getBoundingClientRect();
-                    var caps = typeof activeTrack.getCapabilities === 'function' ? activeTrack.getCapabilities() : null;
-                    var adv = {};
-                    if (caps && caps.pointsOfInterest) {
-                        adv.pointsOfInterest = [{
-                            x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
-                            y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
-                        }];
-                    }
-                    if (caps && caps.focusMode && caps.focusMode.indexOf('continuous') !== -1) adv.focusMode = 'continuous';
-                    if (Object.keys(adv).length) activeTrack.applyConstraints({ advanced: [adv] }).catch(function () {});
+        function restoreContainer() {
+            if (video && video.srcObject && video.srcObject.getTracks) {
+                video.srcObject.getTracks().forEach(function (track) {
+                    track.stop();
                 });
+            }
+            video = null;
+            activeTrack = null;
+            if (container) container.innerHTML = initialMarkup;
+            setTorchButton(false);
+            torchEnabled = false;
+        }
+
+        function cameraErrorMessage(error) {
+            if (!global.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                return 'Live camera access requires HTTPS. Use photo upload or manual entry instead.';
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                return 'This browser does not support camera access. Use photo upload or manual entry instead.';
+            }
+            if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError')) {
+                return 'Camera access was denied. Allow camera access in browser settings, then tap Retry Camera.';
+            }
+            if (error && error.name === 'NotFoundError') {
+                return 'No camera was found on this device. Use photo upload or manual entry instead.';
+            }
+            if (error && error.name === 'NotReadableError') {
+                return 'The camera is busy in another app. Close other camera apps and try again.';
+            }
+            return 'Could not start the camera. Check browser permissions and try again, or use photo upload or manual entry.';
+        }
+
+        function prepareVideo() {
+            if (!container) throw new Error('Scanner preview is unavailable.');
+            container.innerHTML = '';
+            video = document.createElement('video');
+            video.autoplay = true;
+            video.muted = true;
+            video.playsInline = true;
+            video.setAttribute('playsinline', '');
+            video.setAttribute('webkit-playsinline', '');
+            video.setAttribute('aria-label', 'Live QR code camera preview');
+            video.style.display = 'block';
+            video.style.width = '100%';
+            video.style.height = '320px';
+            video.style.objectFit = 'cover';
+            container.appendChild(video);
+        }
+
+        function configureTrack() {
+            if (!video || !video.srcObject || !video.srcObject.getVideoTracks) return;
+            var tracks = video.srcObject.getVideoTracks();
+            if (!tracks.length) return;
+            activeTrack = tracks[0];
+
+            if (typeof activeTrack.getCapabilities !== 'function') return;
+            var capabilities = activeTrack.getCapabilities();
+            setTorchButton(!!capabilities.torch);
+
+            var advanced = {};
+            if (capabilities.focusMode && capabilities.focusMode.indexOf('continuous') !== -1) {
+                advanced.focusMode = 'continuous';
+            }
+            if (capabilities.exposureMode && capabilities.exposureMode.indexOf('continuous') !== -1) {
+                advanced.exposureMode = 'continuous';
+            }
+            if (Object.keys(advanced).length && activeTrack.applyConstraints) {
+                activeTrack.applyConstraints({ advanced: [advanced] }).catch(function () {});
             }
         }
 
         function submitCode(rawCode, fromCamera) {
             var code = extractTicketCode(rawCode);
-            if (!code) return Promise.resolve();
+            if (!code || isVerifying) return Promise.resolve();
+            if (fromCamera && code === lastCameraCode) return Promise.resolve();
 
-            var now = Date.now();
-            if (isVerifying) return Promise.resolve();
-            if (fromCamera && now < cooldownUntil) return Promise.resolve();
-            if (fromCamera && code === lastCode && (now - lastScanAt) < 4500) return Promise.resolve();
-
+            if (fromCamera) lastCameraCode = code;
             isVerifying = true;
-            lastCode = code;
-            lastScanAt = now;
-            cooldownUntil = now + cooldownMs;
-            unlockAudio();
-
             onStatus('Verifying ' + code + '...', 'info');
 
-            return Promise.resolve(onVerify(code, !!fromCamera))
-                .finally(function () {
-                    isVerifying = false;
-                    if (resumeTimer) clearTimeout(resumeTimer);
-                    resumeTimer = setTimeout(function () {
-                        cooldownUntil = 0;
-                        onStatus('Ready — point camera at QR code', 'info');
-                    }, cooldownMs);
-                });
+            return Promise.resolve().then(function () {
+                return onVerify(code, !!fromCamera);
+            }).finally(function () {
+                isVerifying = false;
+            });
         }
 
-        function stop() {
-            if (resumeTimer) {
-                clearTimeout(resumeTimer);
-                resumeTimer = null;
-            }
-            if (activeTrack && isTorchOn && typeof activeTrack.applyConstraints === 'function') {
-                activeTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(function () {});
-            }
-            activeTrack = null;
-            isTorchOn = false;
-            setTorchVisible(false);
-
-            if (!scanner) return;
-            var inst = scanner;
-            scanner = null;
-            try {
-                if (inst.isScanning) {
-                    inst.stop().then(function () {
-                        try { inst.clear(); } catch (e) {}
-                    }).catch(function () {
-                        try { inst.clear(); } catch (e) {}
-                    });
-                } else {
-                    try { inst.clear(); } catch (e) {}
-                }
-            } catch (e) {}
+        function handleDecoded(result) {
+            if (!result) return;
+            submitCode(result.getText(), true).catch(function (error) {
+                onError(error.message || 'Ticket verification failed.');
+            });
         }
 
         function start() {
-            stop();
-            if (typeof Html5Qrcode === 'undefined') {
-                onError('QR scanner library failed to load. Please refresh or use Manual Entry.');
-                return;
+            if (isStarting || controls) return Promise.resolve();
+            if (!global.ZXingBrowser || !global.ZXingBrowser.BrowserQRCodeReader) {
+                onError('QR scanner failed to load. Refresh the page or use manual entry.');
+                return Promise.resolve();
+            }
+            if (!global.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                onError(cameraErrorMessage());
+                return Promise.resolve();
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                onError(cameraErrorMessage());
+                return Promise.resolve();
             }
 
-            var isSecure = global.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-            if (!isSecure && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
-                onError('Live camera requires HTTPS on mobile browsers. Use "Snap Photo / Upload QR" or Manual Entry.');
-                return;
-            }
-
-            var formats = (typeof Html5QrcodeSupportedFormats !== 'undefined')
-                ? [Html5QrcodeSupportedFormats.QR_CODE]
-                : undefined;
-
-            try {
-                scanner = new Html5Qrcode(containerId, {
-                    formatsToSupport: formats,
-                    verbose: false,
-                    experimentalFeatures: { useBarCodeDetectorIfSupported: false }
-                });
-            } catch (e) {
-                onError('Could not initialize camera scanner: ' + e.message);
-                scanner = null;
-                return;
-            }
-
-            var config = {
-                fps: 15,
-                qrbox: function (vw, vh) {
-                    var dimension = Math.min(vw || 300, vh || 300);
-                    var box = Math.min(dimension, Math.max(190, Math.min(400, Math.floor(dimension * 0.88))));
-                    return { width: box, height: box };
-                }
-            };
-
+            var currentRun = ++runId;
+            isStarting = true;
             onStatus('Starting camera...', 'info');
 
-            var onScan = function (decodedText) {
-                submitCode(decodedText, true);
-            };
-            var onReady = function () {
-                enhanceVideo();
-                onStatus('Ready — point camera at QR code', 'info');
-            };
-            var onFail = function (err) {
-                var msg = (err && err.message) ? err.message : String(err || '');
-                if (!isSecure) {
-                    onError('Live camera requires HTTPS on mobile browsers. Use "Snap Photo / Upload QR" or Manual Entry.');
-                } else if (msg.indexOf('NotAllowed') !== -1 || msg.indexOf('Permission') !== -1) {
-                    onError('Camera permission denied. Allow camera access in browser settings or use "Snap Photo / Upload QR".');
-                } else {
-                    onError('Unable to start camera. Try "Snap Photo / Upload QR" or Manual Entry.');
-                }
-                stop();
-            };
+            try {
+                prepareVideo();
+                var reader = new global.ZXingBrowser.BrowserQRCodeReader(undefined, {
+                    delayBetweenScanAttempts: 250,
+                    delayBetweenScanSuccess: 250
+                });
+            } catch (error) {
+                isStarting = false;
+                restoreContainer();
+                onError(error.message || 'Could not initialize the QR scanner.');
+                return Promise.resolve();
+            }
 
-            var startWithParam = function (param) {
-                var videoConstraints = {
+            var constraints = {
+                audio: false,
+                video: {
+                    facingMode: { ideal: 'environment' },
                     width: { ideal: 1280 },
                     height: { ideal: 720 }
-                };
-                if (typeof param === 'string') {
-                    videoConstraints.deviceId = { exact: param };
-                } else if (param && param.facingMode) {
-                    videoConstraints.facingMode = { ideal: param.facingMode };
                 }
-
-                var scanConfig = Object.assign({}, config, {
-                    videoConstraints: videoConstraints
-                });
-                return scanner.start(param, scanConfig, onScan, function () {});
             };
 
-            startWithParam({ facingMode: 'environment' })
-                .catch(function () {
-                    if (typeof Html5Qrcode.getCameras !== 'function') {
-                        return Promise.reject();
-                    }
-                    return Html5Qrcode.getCameras().then(function (cams) {
-                        var best = selectOptimalBackCamera(cams);
-                        if (!best || !best.id) return Promise.reject();
-                        return startWithParam(best.id);
-                    });
-                })
-                .catch(function () {
-                    return startWithParam({ facingMode: 'user' });
-                })
-                .then(onReady)
-                .catch(onFail);
+            return reader.decodeFromConstraints(constraints, video, function (result) {
+                handleDecoded(result);
+            }).then(function (cameraControls) {
+                if (currentRun !== runId) {
+                    cameraControls.stop();
+                    return;
+                }
+                controls = cameraControls;
+                isStarting = false;
+                try {
+                    configureTrack();
+                } catch (error) {
+                    activeTrack = null;
+                    setTorchButton(false);
+                }
+                onStatus('Ready — point camera at QR code', 'info');
+            }).catch(function (error) {
+                if (currentRun !== runId) return;
+                isStarting = false;
+                controls = null;
+                restoreContainer();
+                onError(cameraErrorMessage(error));
+            });
         }
 
-        function resumeNow() {
-            if (resumeTimer) {
-                clearTimeout(resumeTimer);
-                resumeTimer = null;
+        function stop() {
+            runId++;
+            isStarting = false;
+            if (activeTrack && torchEnabled && activeTrack.applyConstraints) {
+                activeTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(function () {});
             }
-            cooldownUntil = 0;
-            lastCode = '';
-            onStatus('Ready — point camera at QR code', 'info');
+            if (controls) {
+                controls.stop();
+                controls = null;
+            }
+            restoreContainer();
         }
 
         function toggleTorch() {
-            if (!activeTrack || typeof activeTrack.applyConstraints !== 'function') return;
-            isTorchOn = !isTorchOn;
-            activeTrack.applyConstraints({ advanced: [{ torch: isTorchOn }] })
-                .then(function () {
-                    if (!torchBtnId) return;
-                    var btn = document.getElementById(torchBtnId);
-                    if (btn) {
-                        btn.textContent = isTorchOn ? '🔦 Torch ON' : '⚡ Torch';
-                        btn.style.background = isTorchOn ? '#f59e0b' : '';
-                        btn.style.color = isTorchOn ? '#000000' : '';
-                    }
-                })
-                .catch(function () { isTorchOn = false; });
+            if (!activeTrack || !activeTrack.applyConstraints) return;
+            var nextState = !torchEnabled;
+            activeTrack.applyConstraints({ advanced: [{ torch: nextState }] }).then(function () {
+                torchEnabled = nextState;
+                var button = torchButtonId ? document.getElementById(torchButtonId) : null;
+                if (button) {
+                    button.textContent = torchEnabled ? '🔦 Torch ON' : '⚡ Torch';
+                    button.style.background = torchEnabled ? '#f59e0b' : '';
+                    button.style.color = torchEnabled ? '#000000' : '';
+                }
+            }).catch(function () {
+                onStatus('Torch is not available on this camera.', 'error');
+            });
         }
 
         function scanFile(file) {
             if (!file) return Promise.resolve();
+            if (!global.ZXingBrowser || !global.ZXingBrowser.BrowserQRCodeReader) {
+                return Promise.reject(new Error('QR scanner failed to load.'));
+            }
+
             onStatus('Decoding QR from photo...', 'info');
-            return decodeQrFromImageFile(file, containerId)
-                .then(function (decoded) {
-                    return submitCode(decoded, false);
-                });
+            var objectUrl = URL.createObjectURL(file);
+            var image = new Image();
+            var imageReader = new global.ZXingBrowser.BrowserQRCodeReader();
+
+            return new Promise(function (resolve, reject) {
+                image.onload = function () {
+                    imageReader.decodeFromImageElement(image)
+                        .then(function (result) {
+                            resolve(result.getText());
+                        })
+                        .catch(reject)
+                        .finally(function () {
+                            URL.revokeObjectURL(objectUrl);
+                        });
+                };
+                image.onerror = function () {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(new Error('The selected image could not be opened.'));
+                };
+                image.src = objectUrl;
+            }).then(function (decoded) {
+                return submitCode(decoded, false);
+            });
         }
 
         return {
             start: start,
             stop: stop,
-            resumeNow: resumeNow,
+            resumeNow: function () {
+                lastCameraCode = '';
+                onStatus('Ready — point camera at QR code', 'info');
+            },
             toggleTorch: toggleTorch,
             scanFile: scanFile,
             submitCode: submitCode
         };
     }
 
+    document.addEventListener('touchstart', getAudioContext, { once: true, passive: true });
+    document.addEventListener('click', getAudioContext, { once: true });
+
     global.EventlyyScanner = {
         extractTicketCode: extractTicketCode,
         playSound: playSound,
         vibrate: vibrate,
-        unlockAudio: unlockAudio,
+        unlockAudio: getAudioContext,
         postVerifyJson: postVerifyJson,
         createController: createController
     };

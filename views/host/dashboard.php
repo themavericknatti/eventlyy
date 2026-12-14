@@ -1105,16 +1105,16 @@ main.container:has(.admin-dashboard-hero) {
     <section class="host-summary-grid" style="margin-bottom:2rem;">
         <article class="summary-card">
             <div>
-                <span class="card-label">Total Net Earnings</span>
+                <span class="card-label">Net Ticket Earnings</span>
                 <h3 id="total-revenue" class="card-value"><?= format_price($totalNetRevenue ?? ($totalRevenue ?? 0)) ?></h3>
             </div>
             <?php if (($totalPlatformFees ?? 0) > 0): ?>
                 <div>
-                    <p class="card-meta" style="font-size:0.78rem;">Gross sales: <?= format_price($totalRevenue ?? 0) ?></p>
-                    <p class="card-meta" style="font-size:0.75rem; color: #ef4444; font-weight: 600;">− <?= format_price($totalPlatformFees ?? 0) ?> platform fee (5%)</p>
+                    <p class="card-meta" style="font-size:0.78rem;">Paid online ticket sales: <?= format_price($totalRevenue ?? 0) ?></p>
+                    <p class="card-meta" style="font-size:0.75rem; color: #ef4444; font-weight: 600;">− <?= format_price($totalPlatformFees ?? 0) ?> host-absorbed ticket fees</p>
                 </div>
             <?php else: ?>
-                <p class="card-meta">From online ticket sales</p>
+                <p class="card-meta">Paid online tickets only; add-ons and Power Vote are excluded from payouts.</p>
             <?php endif; ?>
         </article>
 
@@ -1144,9 +1144,9 @@ main.container:has(.admin-dashboard-hero) {
                 <span class="card-label" style="color: var(--vn-brass);">🔒 Escrow (Active Events)</span>
                 <h3 id="escrow-revenue" class="card-value" style="color: var(--vn-brass);"><?= format_price($escrowRevenue ?? 0) ?></h3>
                 <p class="card-meta" style="font-size:0.78rem;">Withdrawable: <strong><?= format_price($availableEscrowBalance ?? 0) ?></strong></p>
-                <?php if (($layawayPendingRevenue ?? 0) > 0): ?>
+                <?php if (($layawayPendingRevenue ?? 0) > 0 || ($layawayPendingCredit ?? 0) > 0): ?>
                 <p class="card-meta" style="font-size:0.74rem; color:#b45309; margin-top:0.25rem;">
-                    ⏳ <?= format_price($layawayPendingRevenue) ?> layaway reserved (<?= (int)($layawayPendingCount ?? 0) ?> plan<?= (int)($layawayPendingCount ?? 0) !== 1 ? 's' : '' ?>) — locked until full payment
+                    ⏳ <?= format_price($layawayPendingRevenue ?? 0) ?> cash held; <?= format_price($layawayPendingCredit ?? 0) ?> credits applied across <?= (int)($layawayPendingCount ?? 0) ?> plan<?= (int)($layawayPendingCount ?? 0) !== 1 ? 's' : '' ?> — locked until full payment
                 </p>
                 <?php endif; ?>
             </div>
@@ -1665,10 +1665,10 @@ main.container:has(.admin-dashboard-hero) {
             <?= csrf_field() ?>
             <input type="hidden" name="withdraw_type" value="escrow">
             <input type="hidden" name="escrow_agreed" value="1">
-            <?php if (($layawayPendingRevenue ?? 0) > 0): ?>
+            <?php if (($layawayPendingRevenue ?? 0) > 0 || ($layawayPendingCredit ?? 0) > 0): ?>
             <div style="background:rgba(251, 191, 36, 0.08); border:1px solid rgba(251, 191, 36, 0.25); border-radius:var(--vn-radius-sm); padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.82rem; color:#92400e; display:flex; align-items:flex-start; gap:0.5rem;">
                 <span>⏳</span>
-                <span><strong><?= format_price($layawayPendingRevenue) ?></strong> from <?= (int)($layawayPendingCount ?? 0) ?> layaway plan<?= (int)($layawayPendingCount ?? 0) !== 1 ? 's' : '' ?> is <strong>not included</strong> in this balance. These deposits are locked until attendees complete full payment.</span>
+                <span><strong><?= format_price($layawayPendingRevenue ?? 0) ?></strong> cash is held and <strong><?= format_price($layawayPendingCredit ?? 0) ?></strong> in credits is applied across <?= (int)($layawayPendingCount ?? 0) ?> plans. Neither amount is <strong>included</strong> in this balance until attendees complete full payment.</span>
             </div>
             <?php endif; ?>
             <div style="background:var(--vn-parchment-warm); border:1px solid var(--vn-border); border-radius:var(--vn-radius-sm); padding:1rem; margin-bottom:1rem; font-size:0.85rem; color:var(--vn-ink-muted); line-height:1.5;">

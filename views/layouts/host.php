@@ -40,7 +40,7 @@
     $ticketDetailJsVer = asset_version('assets/js/host/host-ticket-detail.js');
     $eventMgmtJsVer = asset_version('assets/js/host/host-event-management.js');
     $ticketVerifyJsVer = asset_version('assets/js/host/ticket-verification.js');
-    $html5QrcodeJsVer = asset_version('assets/js/html5qrcode.min.js');
+    $zxingBrowserJsVer = asset_version('assets/js/zxing-browser.min.js');
     ?>
 
     <link rel="stylesheet" href="{{ route('assets/css/style.css') }}?v=<?= $styleVer ?>">
@@ -49,7 +49,7 @@
     @include('partials/pwa-head')
 
     <?php if (app()->request->is('host/event/ticket-verification', 'host/event/ticket-verification/*')): ?>
-        <script src="{{ route('assets/js/html5qrcode.min.js') }}?v=<?= $html5QrcodeJsVer ?>"></script>
+        <script src="{{ route('assets/js/zxing-browser.min.js') }}?v=<?= $zxingBrowserJsVer ?>"></script>
     <?php endif; ?>
 </head>
 

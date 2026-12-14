@@ -1573,6 +1573,27 @@ class CheckoutController extends Controller
      */
     public function processEmailQueueCron(Request $request)
     {
+        $secret = trim((string) env('EMAIL_QUEUE_CRON_SECRET', ''));
+        $authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+        $providedSecret = '';
+        if (preg_match('/^Bearer\s+(.+)$/i', $authorization, $matches)) {
+            $providedSecret = trim($matches[1]);
+        } elseif (!empty($_SERVER['HTTP_X_EMAIL_QUEUE_SECRET'])) {
+            $providedSecret = trim($_SERVER['HTTP_X_EMAIL_QUEUE_SECRET']);
+        }
+
+        if ($secret === '' || $providedSecret === '' || !hash_equals($secret, $providedSecret)) {
+            if (!headers_sent()) {
+                header('Content-Type: application/json');
+            }
+            http_response_code($secret === '' ? 503 : 403);
+            echo json_encode([
+                'status' => false,
+                'error' => $secret === '' ? 'Email queue worker is not configured.' : 'Unauthorized.'
+            ]);
+            exit;
+        }
+
         $limit = isset($_GET['limit']) ? max(1, min(100, (int)$_GET['limit'])) : 30;
         $result = \Ace\EmailQueue::processQueue($limit);
 

@@ -2249,6 +2249,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     // Layaways & Transfers & Inquiries
                     const layaway = data.layaway_payments || [];
                     const inquiries = data.support_inquiries || [];
+                    const escapeSupportText = value => String(value == null ? '' : value)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;');
                     htmlOutput += `
                         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1rem;">
                             <div style="background:rgba(var(--card),0.5); border:1px solid rgba(var(--muted),0.15); border-radius:14px; padding:1.15rem;">
@@ -2257,7 +2263,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             </div>
                             <div style="background:rgba(var(--card),0.5); border:1px solid rgba(var(--muted),0.15); border-radius:14px; padding:1.15rem;">
                                 <h4 style="margin:0 0 0.75rem; font-size:0.95rem; font-weight:700;">Support Inquiries (${inquiries.length})</h4>
-                                ${inquiries.length > 0 ? inquiries.map(inq => `<div style="padding:0.35rem 0; font-size:0.82rem; border-bottom:1px solid rgba(var(--muted),0.08); display:flex; justify-content:space-between;"><span>${inq.subject || 'Inquiry'}</span><span class="au-status-badge">${inq.status}</span></div>`).join('') : '<p style="margin:0; font-size:0.82rem; color:rgb(var(--muted));">No inquiries.</p>'}
+                                ${inquiries.length > 0 ? inquiries.map(inq => `<div style="padding:0.35rem 0; font-size:0.82rem; border-bottom:1px solid rgba(var(--muted),0.08); display:flex; justify-content:space-between;"><span>${escapeSupportText(inq.subject || 'Inquiry')}</span><span class="au-status-badge">${escapeSupportText(inq.status || '')}</span></div>`).join('') : '<p style="margin:0; font-size:0.82rem; color:rgb(var(--muted));">No inquiries.</p>'}
                             </div>
                         </div>
                     `;

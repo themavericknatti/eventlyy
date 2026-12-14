@@ -49,8 +49,18 @@ class AccountingExportService
         // Separate tickets into Online / Paystack Purchases vs Issued / Comp Tickets
         $onlineTickets = [];
         $issuedTickets = [];
+        $layawayTickets = [];
 
         foreach ($tickets as $t) {
+            if (($t['status'] ?? '') === 'Layaway') {
+                $layawayTickets[] = $t;
+                continue;
+            }
+
+            if (!in_array(($t['status'] ?? ''), ['Paid', 'Comped'], true)) {
+                continue;
+            }
+
             $isComp = ($t['status'] === 'Comped') || !empty($t['is_issued']);
             $statusDetail = $t['status_detail'] ?? '';
             $isGateSale = str_contains($statusDetail, 'Gate Sale');
@@ -72,6 +82,7 @@ class AccountingExportService
             '  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' . "\n" .
             '  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' . "\n" .
             '  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' . "\n" .
+            '  <Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' . "\n" .
             '</Types>';
         $zip->addFromString('[Content_Types].xml', $contentTypes);
 
@@ -88,7 +99,8 @@ class AccountingExportService
             '  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' . "\n" .
             '  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' . "\n" .
             '  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>' . "\n" .
-            '  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' . "\n" .
+            '  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/>' . "\n" .
+            '  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' . "\n" .
             '</Relationships>';
         $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRels);
 
@@ -102,6 +114,7 @@ class AccountingExportService
             '    <sheet name="Online &amp; Paystack Sales" sheetId="1" r:id="rId1"/>' . "\n" .
             '    <sheet name="Issued &amp; Comp Tickets" sheetId="2" r:id="rId2"/>' . "\n" .
             '    <sheet name="Financial Reconciliation" sheetId="3" r:id="rId3"/>' . "\n" .
+            '    <sheet name="Layaway Reservations" sheetId="4" r:id="rId4"/>' . "\n" .
             '  </sheets>' . "\n" .
             '</workbook>';
         $zip->addFromString('xl/workbook.xml', $workbook);
@@ -112,7 +125,8 @@ class AccountingExportService
         // 6. Generate Worksheets
         $zip->addFromString('xl/worksheets/sheet1.xml', $this->buildOnlineSalesSheet($event, $onlineTickets, $txMap));
         $zip->addFromString('xl/worksheets/sheet2.xml', $this->buildIssuedTicketsSheet($event, $issuedTickets, $txMap));
-        $zip->addFromString('xl/worksheets/sheet3.xml', $this->buildFinancialReconciliationSheet($event, $onlineTickets, $issuedTickets, $ticketTypes, $transactions, $payout));
+        $zip->addFromString('xl/worksheets/sheet3.xml', $this->buildFinancialReconciliationSheet($event, $onlineTickets, $issuedTickets, $layawayTickets, $ticketTypes, $transactions, $payout));
+        $zip->addFromString('xl/worksheets/sheet4.xml', $this->buildLayawayReservationsSheet($event, $layawayTickets));
 
         $zip->close();
 
@@ -471,7 +485,7 @@ class AccountingExportService
     /**
      * SHEET 3: Financial Reconciliation & Executive Balance
      */
-    protected function buildFinancialReconciliationSheet(Event $event, array $onlineTickets, array $issuedTickets, array $ticketTypes, array $transactions, ?array $payout): string
+    protected function buildFinancialReconciliationSheet(Event $event, array $onlineTickets, array $issuedTickets, array $layawayTickets, array $ticketTypes, array $transactions, ?array $payout): string
     {
         $colWidths = [4, 34, 24, 30, 24];
 
@@ -542,6 +556,7 @@ class AccountingExportService
             ['Total Venue / Ticket Capacity', number_format($totalCapacity) . ' tickets', 'Aggregated capacity across all tiers'],
             ['Online / Paystack Sold Tickets', number_format($totalSold) . ' tickets', 'Purchased organically online via Paystack'],
             ['Host / Gate Issued Tickets', number_format($totalIssued) . ' tickets', 'Issued complimentary or gate cash box office'],
+            ['Incomplete Layaway Reservations', number_format(count($layawayTickets)) . ' tickets', 'Reserved only; face value is excluded from completed ticket sales'],
             ['Total Attendees on Roster', number_format($totalSold + $totalIssued) . ' attendees', 'All active event ticket holders'],
             ['Gate Checked-In Turnout', number_format($totalCheckedIn) . ' attendees (' . $turnoutRate . '%)', 'Verified through gate ticket scanner'],
             ['Total Capacity Sold / Occupancy', $occupancyRate . '%', 'Percentage of available capacity taken']
@@ -586,6 +601,9 @@ class AccountingExportService
                 $compNominal += $p;
             }
         }
+        $layawayCashHeld = array_sum(array_column($layawayTickets, 'layaway_cash_paid'));
+        $layawayCreditsApplied = array_sum(array_column($layawayTickets, 'layaway_credits_applied'));
+        $layawayOutstanding = array_sum(array_column($layawayTickets, 'layaway_remaining_balance'));
 
         // Payout status
         $payoutStatus = 'Pending Event Conformance / Settlement';
@@ -599,6 +617,9 @@ class AccountingExportService
             ['Net Host Platform Earnings (Payout Share)', $netHostEarnings, true, 'Amount disbursed to host bank for online sales'],
             ['Gross Gate / Door Cash Sales (Retained Offline)', $gateCashGross, true, 'On-site cash received directly by host'],
             ['Complimentary / Free Ticket Nominal Value', $compNominal, true, 'Face value absorbed by organizer offline'],
+            ['Incomplete Layaway Cash Held (not host earnings)', $layawayCashHeld, true, 'Deposit cash held separately until the ticket is fully paid'],
+            ['Incomplete Layaway Credits Applied (non-cash)', $layawayCreditsApplied, true, 'Non-cash value; excluded from realized sales'],
+            ['Incomplete Layaway Balance Remaining', $layawayOutstanding, true, 'Outstanding reservation balance; not earned ticket revenue'],
             ['Settlement & Payout Status', $payoutStatus, false, 'Settlement processing state']
         ];
 
@@ -626,6 +647,70 @@ class AccountingExportService
         $xml .= '  <pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' . "\n";
         $xml .= '</worksheet>';
 
+        return $xml;
+    }
+
+    /**
+     * SHEET 4: Incomplete Layaway Reservations (excluded from realized sales)
+     */
+    protected function buildLayawayReservationsSheet(Event $event, array $tickets): string
+    {
+        $headers = ['Ticket Code', 'Attendee', 'Ticket Face Value', 'Cash Paid', 'Credits Applied', 'Remaining Balance', 'Accounting Status'];
+        $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
+        $xml .= '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' . "\n";
+        $xml .= '  <sheetData>' . "\n";
+        $xml .= '    <row r="1" height="26"><c r="A1" s="6" t="inlineStr"><is><t>' . htmlspecialchars($event->name . ' — Incomplete Layaway Reservations') . '</t></is></c></row>' . "\n";
+        $xml .= '    <row r="2" height="20"><c r="A2" s="7" t="inlineStr"><is><t>Reservation amounts are not completed ticket sales or host payout earnings until full payment is received.</t></is></c></row>' . "\n";
+        $xml .= '    <row r="4" height="24">' . "\n";
+        foreach ($headers as $index => $header) {
+            $cell = $this->col($index) . '4';
+            $xml .= '      <c r="' . $cell . '" s="1" t="inlineStr"><is><t>' . htmlspecialchars($header) . '</t></is></c>' . "\n";
+        }
+        $xml .= '    </row>' . "\n";
+
+        $totals = ['face' => 0.00, 'cash' => 0.00, 'credits' => 0.00, 'remaining' => 0.00];
+        $rowNumber = 5;
+        foreach ($tickets as $ticket) {
+            $faceValue = (float)($ticket['price'] ?? 0);
+            $cashPaid = (float)($ticket['layaway_cash_paid'] ?? 0);
+            $creditsApplied = (float)($ticket['layaway_credits_applied'] ?? 0);
+            $remaining = (float)($ticket['layaway_remaining_balance'] ?? max(0.00, $faceValue - $cashPaid - $creditsApplied));
+            $values = [
+                ['value' => $ticket['id'] ?? '', 'style' => 2],
+                ['value' => $ticket['attendee_name'] ?? 'Guest', 'style' => 2],
+                ['value' => $faceValue, 'style' => 3, 'number' => true],
+                ['value' => $cashPaid, 'style' => 3, 'number' => true],
+                ['value' => $creditsApplied, 'style' => 3, 'number' => true],
+                ['value' => $remaining, 'style' => 3, 'number' => true],
+                ['value' => 'Incomplete — excluded from ticket sales', 'style' => 2]
+            ];
+            foreach ($values as $index => $value) {
+                $cell = $this->col($index) . $rowNumber;
+                if (!empty($value['number'])) {
+                    $xml .= '      <c r="' . $cell . '" s="' . $value['style'] . '"><v>' . $value['value'] . '</v></c>' . "\n";
+                } else {
+                    $xml .= '      <c r="' . $cell . '" s="' . $value['style'] . '" t="inlineStr"><is><t>' . htmlspecialchars((string)$value['value']) . '</t></is></c>' . "\n";
+                }
+            }
+            $totals['face'] += $faceValue;
+            $totals['cash'] += $cashPaid;
+            $totals['credits'] += $creditsApplied;
+            $totals['remaining'] += $remaining;
+            $rowNumber++;
+        }
+
+        $xml .= '    <row r="' . $rowNumber . '" height="24">' . "\n";
+        $xml .= '      <c r="A' . $rowNumber . '" s="5" t="inlineStr"><is><t>INCOMPLETE LAYAWAY TOTALS — NOT REALIZED SALES</t></is></c>' . "\n";
+        $xml .= '      <c r="B' . $rowNumber . '" s="5"/>' . "\n";
+        foreach (['face', 'cash', 'credits', 'remaining'] as $index => $key) {
+            $cell = $this->col($index + 2) . $rowNumber;
+            $xml .= '      <c r="' . $cell . '" s="4"><v>' . $totals[$key] . '</v></c>' . "\n";
+        }
+        $xml .= '      <c r="G' . $rowNumber . '" s="5"/>' . "\n";
+        $xml .= '    </row>' . "\n";
+        $xml .= '  </sheetData>' . "\n";
+        $xml .= '  <pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' . "\n";
+        $xml .= '</worksheet>';
         return $xml;
     }
 }

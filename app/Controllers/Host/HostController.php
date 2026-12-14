@@ -133,6 +133,7 @@ class HostController extends Controller
     {
         $user = Application::$app->user;
         $db = Application::$app->db->pdo;
+        $hostRetentionRate = number_format(1 - (max(0.00, min(100.00, (float)site_setting('platform_fee', 5))) / 100), 8, '.', '');
 
         // 1. Fetch host profile to check bank configuration
         $stmt = $db->prepare("SELECT * FROM host_profiles WHERE user_id = :user_id LIMIT 1");
@@ -167,7 +168,7 @@ class HostController extends Controller
             $singleStmt = $db->prepare("
                 SELECT e.id, e.pass_fee,
                        COALESCE((SELECT SUM(t.price) FROM tickets t WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)), 0.00) as ticket_sales,
-                       COALESCE((SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END) FROM tickets t WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)), 0.00) as net_sales
+                       COALESCE((SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) FROM tickets t WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)), 0.00) as net_sales
                 FROM events e
                 WHERE e.id = :event_id AND e.organizer_id = :org_id
                 LIMIT 1
@@ -177,9 +178,10 @@ class HostController extends Controller
 
             if ($singleEvt) {
                 $sTicketSales = (float)$singleEvt['ticket_sales'];
-                // Payout and escrow withdraw is strictly for the online ticket sold price
-                // Platform charges and the 5% fee are NEVER added
-                $sHostNet = isset($singleEvt['net_sales']) ? round((float)$singleEvt['net_sales'], 2) : (!empty($singleEvt['pass_fee']) ? $sTicketSales : round($sTicketSales * 0.95, 2));
+                // Only paid online ticket sales are eligible for host payout.
+                $sHostNet = isset($singleEvt['net_sales'])
+                    ? (float)$singleEvt['net_sales']
+                    : (!empty($singleEvt['pass_fee']) ? $sTicketSales : round($sTicketSales * $hostRetentionRate, 2));
                 $sPriorStmt = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM payouts WHERE event_id = :eid AND status IN ('pending', 'processed', 'completed')");
                 $sPriorStmt->execute(['eid' => $selectedEventId]);
                 $sPrior = (float)$sPriorStmt->fetchColumn();
@@ -188,8 +190,8 @@ class HostController extends Controller
         }
 
         if ($maxAmount <= 0) {
-            if ($withdrawType === 'escrow' && ($stats['layawayPendingRevenue'] ?? 0) > 0) {
-                Application::$app->session->setFlash('info', 'You have no available funds to withdraw for Early Escrow Release. You currently have ' . format_price($stats['layawayPendingRevenue']) . ' in active layaway plan deposits, which remain safely locked in escrow reserve until attendees complete full payment.');
+            if ($withdrawType === 'escrow' && (($stats['layawayPendingRevenue'] ?? 0) > 0 || ($stats['layawayPendingCredit'] ?? 0) > 0)) {
+                Application::$app->session->setFlash('info', 'You have no available funds to withdraw for Early Escrow Release. Active layaways currently have ' . format_price($stats['layawayPendingRevenue'] ?? 0) . ' in cash deposits and ' . format_price($stats['layawayPendingCredit'] ?? 0) . ' in applied event credits; neither is withdrawable until full payment.');
             } else {
                 Application::$app->session->setFlash('error', 'You have no available funds to withdraw for the selected option (' . $typeLabel . ').');
             }
@@ -206,11 +208,11 @@ class HostController extends Controller
             $eventsStmt = $db->prepare("
                 SELECT e.id, e.name, e.pass_fee,
                        COALESCE((
-                           SELECT SUM(t.price) FROM tickets t 
+                           SELECT SUM(t.price) FROM tickets t
                            WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
                        ), 0.00) as ticket_sales,
                        COALESCE((
-                           SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END) FROM tickets t 
+                           SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) FROM tickets t
                            WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
                        ), 0.00) as net_sales
                 FROM events e
@@ -224,11 +226,11 @@ class HostController extends Controller
             $eventsStmt = $db->prepare("
                 SELECT e.id, e.name, e.pass_fee,
                        COALESCE((
-                           SELECT SUM(t.price) FROM tickets t 
+                           SELECT SUM(t.price) FROM tickets t
                            WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
                        ), 0.00) as ticket_sales,
                        COALESCE((
-                           SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END) FROM tickets t 
+                           SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) FROM tickets t
                            WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
                        ), 0.00) as net_sales
                 FROM events e
@@ -250,9 +252,11 @@ class HostController extends Controller
                 break;
             }
 
-            // Payout entitlement is strictly for online ticket sold price (excluding host-issued/comp passes and platform charges)
+            // Exclude host-issued tickets, layaway deposits, and non-ticket sales from payout entitlement.
             $ticketSales = (float)$evt['ticket_sales'];
-            $evtNet = isset($evt['net_sales']) ? round((float)$evt['net_sales'], 2) : (!empty($evt['pass_fee']) ? $ticketSales : round($ticketSales * 0.95, 2));
+            $evtNet = isset($evt['net_sales'])
+                ? (float)$evt['net_sales']
+                : (!empty($evt['pass_fee']) ? $ticketSales : round($ticketSales * $hostRetentionRate, 2));
 
             $payoutsStmt = $db->prepare("
                 SELECT COALESCE(SUM(amount), 0)

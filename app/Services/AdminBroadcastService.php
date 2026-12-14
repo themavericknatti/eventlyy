@@ -115,7 +115,7 @@ class AdminBroadcastService
         $db = Application::$app->db->pdo;
 
         // Build unique queue reference and determine queue priority
-        $reference = 'BROADCAST-' . $adminId . '-' . time();
+        $reference = 'BROADCAST-' . $adminId . '-' . time() . '-' . bin2hex(random_bytes(4));
         $queuePriority = match (strtolower($priority)) {
             'urgent', 'high' => 2,
             'important' => 5,
@@ -160,8 +160,8 @@ class AdminBroadcastService
         // Prepare insert statement for broadcast history logs
         $stmt = $db->prepare("
             INSERT INTO admin_broadcast_logs 
-            (admin_id, audience_type, recipient_count, recipient_email, recipient_name, subject, message, cta_text, cta_url, priority, status, sent_at)
-            VALUES (:admin_id, :audience_type, :recipient_count, :email, :name, :subject, :message, :cta_text, :cta_url, :priority, :status, NOW())
+            (admin_id, audience_type, recipient_count, recipient_email, recipient_name, subject, message, cta_text, cta_url, priority, status, queue_reference, sent_at)
+            VALUES (:admin_id, :audience_type, :recipient_count, :email, :name, :subject, :message, :cta_text, :cta_url, :priority, :status, :queue_reference, NOW())
         ");
 
         // Log each recipient outcome to database
@@ -183,6 +183,7 @@ class AdminBroadcastService
                     'cta_url' => $ctaUrl,
                     'priority' => $priority,
                     'status' => $status,
+                    'queue_reference' => $reference,
                 ]);
             } catch (\Throwable $e) {
                 Logger::error("Failed to write broadcast log for {$email}: {$e->getMessage()}");

@@ -13,6 +13,8 @@ class AdminEventService
     public function getEventStats(): array
     {
         $db = Application::$app->db->pdo;
+        $platformFeeRate = max(0.00, min(100.00, (float)site_setting('platform_fee', 5))) / 100;
+        $platformFeeRateSql = number_format($platformFeeRate, 8, '.', '');
         $completionHours = event_completion_hours();
         $recurDedup = "(e.recurrence_group_id IS NULL OR e.recurrence_group_id = '' OR e.recurrence_sequence = 1)";
 
@@ -27,12 +29,34 @@ class AdminEventService
 
         if ($totalGross == 0) {
             $totalGross = (float)$db->query("
-                SELECT COALESCE(SUM(price), 0) FROM tickets WHERE status IN ('Paid', 'Comped') AND (is_issued = 0 OR is_issued IS NULL)
+                SELECT COALESCE(SUM(price), 0) FROM tickets WHERE status = 'Paid' AND (is_issued = 0 OR is_issued IS NULL)
             ")->fetchColumn();
         }
 
-        // Platform profit directly calculated from completed transactions table
-        $platformProfit = $db->query("SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0) FROM transactions WHERE status = 'completed'")->fetchColumn() ?: 0.00;
+        $platformProfit = (float)$db->query("
+            SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0)
+            FROM transactions
+            WHERE type = 'payment' AND status IN ('completed', 'refunded', 'partially_refunded')
+        ")->fetchColumn();
+        $platformProfit += (float)$db->query("
+            SELECT COALESCE(SUM(t.price * {$platformFeeRateSql}), 0)
+            FROM tickets t
+            INNER JOIN events e ON e.id = t.event_id
+            WHERE COALESCE(t.pass_fee, e.pass_fee) = 0
+              AND (t.is_issued = 0 OR t.is_issued IS NULL)
+              AND (
+                  t.status = 'Paid'
+                  OR (t.status = 'Cancelled' AND t.status_detail = 'Refunded')
+              )
+        ")->fetchColumn();
+        $platformProfit += (float)$db->query("
+            SELECT COALESCE(SUM(oa.total_price * {$platformFeeRateSql}), 0)
+            FROM order_addons oa
+            INNER JOIN events e ON e.id = oa.event_id
+            INNER JOIN transactions tx ON tx.id = oa.transaction_id
+            WHERE e.pass_fee = 0 AND oa.redemption_status != 'cancelled'
+              AND tx.type = 'payment' AND tx.status = 'completed'
+        ")->fetchColumn();
 
         return [
             'total_events' => (int)$totalEvents,
@@ -51,6 +75,9 @@ class AdminEventService
     public function getFilteredEvents(string $search = '', string $status = ''): array
     {
         $db = Application::$app->db->pdo;
+        $platformFeePercent = max(0.00, min(100.00, (float)site_setting('platform_fee', 5)));
+        $platformFeeRate = number_format($platformFeePercent / 100, 8, '.', '');
+        $hostRetentionRate = number_format(1 - ($platformFeePercent / 100), 8, '.', '');
         $completionHours = event_completion_hours();
 
         $conditions = ["1=1"];
@@ -115,33 +142,45 @@ class AdminEventService
                        WHEN e.recurrence_group_id IS NOT NULL AND e.recurrence_group_id != '' THEN
                            COALESCE(
                                NULLIF((SELECT SUM(tr.total_amount) FROM transactions tr INNER JOIN events ev ON tr.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND tr.type = 'payment' AND tr.status = 'completed'), 0),
-                               (SELECT SUM(t.price) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL)),
+                               (SELECT SUM(t.price) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)),
                                0
                            )
                        ELSE
                            COALESCE(
                                NULLIF((SELECT SUM(tr.total_amount) FROM transactions tr WHERE tr.event_id = e.id AND tr.type = 'payment' AND tr.status = 'completed'), 0),
-                               (SELECT SUM(t.price) FROM tickets t WHERE t.event_id = e.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL)),
+                               (SELECT SUM(t.price) FROM tickets t WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)),
                                0
                            )
                    END) as gross_revenue,
                    (CASE 
                        WHEN e.recurrence_group_id IS NOT NULL AND e.recurrence_group_id != '' THEN
-                           (SELECT COALESCE(SUM(t.price), 0) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL))
+                           (SELECT COALESCE(SUM(t.price), 0) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL))
                        ELSE
-                           (SELECT COALESCE(SUM(t.price), 0) FROM tickets t WHERE t.event_id = e.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL))
+                           (SELECT COALESCE(SUM(t.price), 0) FROM tickets t WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL))
                    END) as ticket_sales_subtotal,
                    (CASE 
                        WHEN e.recurrence_group_id IS NOT NULL AND e.recurrence_group_id != '' THEN
-                           (SELECT COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, ev.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END), 0) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL))
+                           (SELECT COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, ev.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END), 0) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL))
                        ELSE
-                           (SELECT COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END), 0) FROM tickets t WHERE t.event_id = e.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL))
+                           (SELECT COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END), 0) FROM tickets t WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL))
                    END) as host_earnings,
                    (CASE 
                        WHEN e.recurrence_group_id IS NOT NULL AND e.recurrence_group_id != '' THEN
-                           (SELECT COALESCE(SUM(tr.fee_amount + tr.extra_charge_amount), 0) FROM transactions tr INNER JOIN events ev ON tr.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND tr.status = 'completed')
+                           (SELECT COALESCE(SUM(tr.fee_amount + tr.extra_charge_amount), 0) FROM transactions tr INNER JOIN events ev ON tr.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND tr.type = 'payment' AND tr.status IN ('completed', 'refunded', 'partially_refunded'))
                        ELSE
-                           (SELECT COALESCE(SUM(tr.fee_amount + tr.extra_charge_amount), 0) FROM transactions tr WHERE tr.event_id = e.id AND tr.status = 'completed')
+                           (SELECT COALESCE(SUM(tr.fee_amount + tr.extra_charge_amount), 0) FROM transactions tr WHERE tr.event_id = e.id AND tr.type = 'payment' AND tr.status IN ('completed', 'refunded', 'partially_refunded'))
+                   END)
+                   + (CASE
+                       WHEN e.recurrence_group_id IS NOT NULL AND e.recurrence_group_id != '' THEN
+                           (SELECT COALESCE(SUM(t.price * {$platformFeeRate}), 0) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND COALESCE(t.pass_fee, ev.pass_fee) = 0 AND (t.is_issued = 0 OR t.is_issued IS NULL) AND (t.status = 'Paid' OR (t.status = 'Cancelled' AND t.status_detail = 'Refunded')))
+                       ELSE
+                           (SELECT COALESCE(SUM(t.price * {$platformFeeRate}), 0) FROM tickets t WHERE t.event_id = e.id AND COALESCE(t.pass_fee, e.pass_fee) = 0 AND (t.is_issued = 0 OR t.is_issued IS NULL) AND (t.status = 'Paid' OR (t.status = 'Cancelled' AND t.status_detail = 'Refunded')))
+                   END)
+                   + (CASE
+                       WHEN e.recurrence_group_id IS NOT NULL AND e.recurrence_group_id != '' THEN
+                           (SELECT COALESCE(SUM(oa.total_price * {$platformFeeRate}), 0) FROM order_addons oa INNER JOIN events ev ON oa.event_id = ev.id INNER JOIN transactions tx ON tx.id = oa.transaction_id WHERE ev.recurrence_group_id = e.recurrence_group_id AND COALESCE(ev.pass_fee, 1) = 0 AND oa.redemption_status != 'cancelled' AND tx.type = 'payment' AND tx.status = 'completed')
+                       ELSE
+                           (SELECT COALESCE(SUM(oa.total_price * {$platformFeeRate}), 0) FROM order_addons oa INNER JOIN transactions tx ON tx.id = oa.transaction_id WHERE oa.event_id = e.id AND COALESCE(e.pass_fee, 1) = 0 AND oa.redemption_status != 'cancelled' AND tx.type = 'payment' AND tx.status = 'completed')
                    END) as platform_profit
             FROM events e
             INNER JOIN users u ON e.organizer_id = u.id
@@ -181,6 +220,9 @@ class AdminEventService
     public function getEventDetails(int|string $id): ?array
     {
         $db = Application::$app->db->pdo;
+        $platformFeePercent = max(0.00, min(100.00, (float)site_setting('platform_fee', 5)));
+        $platformFeeRateSql = number_format($platformFeePercent / 100, 8, '.', '');
+        $hostRetentionRate = number_format(1 - ($platformFeePercent / 100), 8, '.', '');
 
         // Fetch event with organizer name & email
         $stmt = $db->prepare("
@@ -201,7 +243,7 @@ class AdminEventService
             SELECT tt.*, 
                    (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL)) as sold,
                    (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped') AND t.is_issued = 1) as issued,
-                   (SELECT COALESCE(SUM(t.price), 0) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL)) as tier_revenue
+                   (SELECT COALESCE(SUM(t.price), 0) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)) as tier_revenue
             FROM ticket_types tt
             WHERE tt.event_id = :event_id
         ");
@@ -254,13 +296,10 @@ class AdminEventService
         $issuedNominalStmt->execute(['event_id' => $id]);
         $issuedNominalSubtotal = (float)$issuedNominalStmt->fetchColumn();
 
-        // Host net earnings for this event (platform payout entitlement)
+        // Host payout entitlement is based only on paid online ticket sales.
         // If pass_fee = 1 (buyer covered platform fee on top): host entitled to 100% of ticket sold price
-        // If pass_fee = 0 (host absorbs platform fee): 5% is retained by platform from ticket sold price
-        // Platform charges and the 5% fee are NEVER added to host payout
-        $isPassFee = !empty($event['pass_fee']);
         $netEarningsStmt = $db->prepare("
-            SELECT COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END), 0)
+            SELECT COALESCE(SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END), 0)
             FROM tickets t
             JOIN events e ON t.event_id = e.id
             WHERE t.event_id = :event_id AND t.status = 'Paid'
@@ -273,14 +312,36 @@ class AdminEventService
         $profitStmt = $db->prepare("
             SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0)
             FROM transactions
-            WHERE event_id = :event_id AND type = 'payment' AND status = 'completed'
+            WHERE event_id = :event_id AND type = 'payment'
+              AND status IN ('completed', 'refunded', 'partially_refunded')
         ");
         $profitStmt->execute(['event_id' => $id]);
         $platformProfit = (float)$profitStmt->fetchColumn();
-
-        if ($platformProfit == 0 && $ticketSalesSubtotal > 0) {
-            $platformProfit = round($ticketSalesSubtotal * 0.05, 2);
-        }
+        $absorbedFeeStmt = $db->prepare("
+            SELECT COALESCE(SUM(t.price * {$platformFeeRateSql}), 0)
+            FROM tickets t
+            INNER JOIN events e ON e.id = t.event_id
+            WHERE t.event_id = :event_id
+              AND COALESCE(t.pass_fee, e.pass_fee) = 0
+              AND (t.is_issued = 0 OR t.is_issued IS NULL)
+              AND (
+                  t.status = 'Paid'
+                  OR (t.status = 'Cancelled' AND t.status_detail = 'Refunded')
+              )
+        ");
+        $absorbedFeeStmt->execute(['event_id' => $id]);
+        $platformProfit += (float)$absorbedFeeStmt->fetchColumn();
+        $absorbedAddonFeeStmt = $db->prepare("
+            SELECT COALESCE(SUM(oa.total_price * {$platformFeeRateSql}), 0)
+            FROM order_addons oa
+            INNER JOIN events e ON e.id = oa.event_id
+            INNER JOIN transactions tx ON tx.id = oa.transaction_id
+            WHERE oa.event_id = :event_id AND e.pass_fee = 0
+              AND oa.redemption_status != 'cancelled'
+              AND tx.type = 'payment' AND tx.status = 'completed'
+        ");
+        $absorbedAddonFeeStmt->execute(['event_id' => $id]);
+        $platformProfit += (float)$absorbedAddonFeeStmt->fetchColumn();
 
         // Total gross transactions volume paid by buyers on platform
         $grossStmt = $db->prepare("
@@ -290,9 +351,6 @@ class AdminEventService
         ");
         $grossStmt->execute(['event_id' => $id]);
         $grossRevenue = (float)$grossStmt->fetchColumn();
-        if ($grossRevenue == 0) {
-            $grossRevenue = $isPassFee ? ($ticketSalesSubtotal + $platformProfit) : $ticketSalesSubtotal;
-        }
 
         // Event payout tracking
         $disbursedStmt = $db->prepare("
@@ -416,9 +474,11 @@ class AdminEventService
 
         // Add-ons / merchandise sales for this event
         $addonsStmt = $db->prepare("
-            SELECT COALESCE(SUM(total_price), 0)
-            FROM order_addons
-            WHERE event_id = :event_id
+            SELECT COALESCE(SUM(oa.total_price), 0)
+            FROM order_addons oa
+            INNER JOIN transactions tx ON tx.id = oa.transaction_id
+            WHERE oa.event_id = :event_id AND oa.redemption_status != 'cancelled'
+              AND tx.type = 'payment' AND tx.status = 'completed'
         ");
         $addonsStmt->execute(['event_id' => $id]);
         $addonsSalesSubtotal = (float)$addonsStmt->fetchColumn();

@@ -13,6 +13,7 @@
  */
 
 $siteName = site_setting('site_title', 'Eventlyy');
+$platformFeePercent = max(0.00, min(100.00, (float)site_setting('platform_fee', 5)));
 $bankConfigured = !empty($profile['payout_bank']) && !empty($profile['payout_account']);
 
 $allPurchasedTickets = is_array($allPurchasedTickets ?? null) ? $allPurchasedTickets : [];
@@ -479,7 +480,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
             <span class="panel-badge" style="background:rgba(16, 185, 129, 0.12); color:#10b981; border:1px solid rgba(16, 185, 129, 0.25);">💳 Host Financials &amp; Settlements</span>
             <h1>Earnings, Revenue &amp; Withdrawals</h1>
             <p class="lede" style="margin:0; font-size:0.92rem; color:var(--vn-ink-muted, rgb(var(--muted)));">
-                Track your net online ticket earnings, merchandise revenue, escrow balances, and direct bank payout settlements in real time.
+                Track your paid online ticket earnings and payout balances. Add-ons and Power Vote sales are reported separately and are not included in host payouts.
             </p>
         </div>
         
@@ -509,16 +510,15 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
     <!-- Lifetime Net Earnings -->
     <article class="fin-card">
         <div>
-            <span class="fin-card-label">Lifetime Net Earnings</span>
+            <span class="fin-card-label">Lifetime Net Ticket Earnings</span>
             <h3 class="fin-card-value"><?= format_price($totalNetRevenue ?? 0) ?></h3>
         </div>
+        <p class="fin-card-meta" style="font-size:0.78rem;">Paid online ticket sales: <?= format_price($totalRevenue ?? 0) ?></p>
         <?php if (($totalPlatformFees ?? 0) > 0): ?>
-            <div>
-                <p class="fin-card-meta" style="font-size:0.78rem;">Ticket sales: <?= format_price($totalRevenue ?? 0) ?></p>
-                <p class="fin-card-meta" style="font-size:0.75rem; color:#ef4444; font-weight:600;">− <?= format_price($totalPlatformFees ?? 0) ?> platform fee (5% absorbed)</p>
-            </div>
-        <?php else: ?>
-            <p class="fin-card-meta" style="font-size:0.78rem;">100% of online ticket sold price</p>
+            <p class="fin-card-meta" style="font-size:0.75rem; color:#ef4444; font-weight:600;">− <?= format_price($totalPlatformFees ?? 0) ?> host-absorbed ticket fees</p>
+        <?php endif; ?>
+        <?php if (($supplementalSales ?? 0) > 0): ?>
+            <p class="fin-card-meta" style="font-size:0.75rem;">Completed add-ons &amp; Power Vote: <?= format_price($supplementalSales) ?> (reported only; not payout-eligible)</p>
         <?php endif; ?>
     </article>
 
@@ -550,9 +550,9 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
             <span class="fin-card-label" style="color: #ea580c;">🔒 Escrow Custody (Upcoming)</span>
             <h3 class="fin-card-value" style="color: #ea580c !important;"><?= format_price($escrowRevenue ?? 0) ?></h3>
             <p class="fin-card-meta" style="font-size:0.78rem;">Withdrawable: <strong><?= format_price($availableEscrowBalance ?? 0) ?></strong></p>
-            <?php if (($layawayPendingRevenue ?? 0) > 0): ?>
+            <?php if (($layawayPendingRevenue ?? 0) > 0 || ($layawayPendingCredit ?? 0) > 0): ?>
             <p class="fin-card-meta" style="font-size:0.74rem; color:#b45309; margin-top:0.25rem;">
-                ⏳ <?= format_price($layawayPendingRevenue) ?> layaway reserved (<?= (int)($layawayPendingCount ?? 0) ?> plan<?= (int)($layawayPendingCount ?? 0) !== 1 ? 's' : '' ?>) — locked until full payment
+                ⏳ <?= format_price($layawayPendingRevenue ?? 0) ?> cash held; <?= format_price($layawayPendingCredit ?? 0) ?> credits applied across <?= (int)($layawayPendingCount ?? 0) ?> active layaway plan<?= (int)($layawayPendingCount ?? 0) !== 1 ? 's' : '' ?> — not withdrawable until full payment
             </p>
             <?php endif; ?>
         </div>
@@ -690,7 +690,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
             <div>
                 <h2>Event Revenue &amp; Settlement Tally</h2>
                 <p style="margin:0.25rem 0 0; font-size:0.82rem; color:var(--vn-ink-muted, rgb(var(--muted)));">
-                    Exact online ticket sold price, host net share, disbursed amounts, and unrequested balances per event.
+                    Only paid online ticket sales count toward host payouts. Add-on and Power Vote sales are shown for reporting and excluded from the payout balance.
                 </p>
             </div>
             <input type="text" id="event-search-input" class="fin-table-search" placeholder="🔍 Search events..." onkeyup="filterEventsTable()" />
@@ -711,7 +711,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                             <th>Status &amp; Policy</th>
                             <th>Tickets</th>
                             <th style="text-align:right;">Ticket Sold Price</th>
-                            <th style="text-align:right;">Host Net Share</th>
+                            <th style="text-align:right;">Ticket Payout Entitlement</th>
                             <th style="text-align:right;">Disbursed</th>
                             <th style="text-align:right;">Remaining</th>
                             <th style="text-align:right;">Actions</th>
@@ -746,9 +746,9 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                                     <?php endif; ?>
 
                                     <?php if ($isPassFee): ?>
-                                        <span style="font-size:0.72rem; color:var(--vn-ink-muted, rgb(var(--muted))); display:block; margin-top:3px;" title="Buyer covered 5% fee at checkout">🎟️ Net 100% (Buyer paid)</span>
+                                        <span style="font-size:0.72rem; color:var(--vn-ink-muted, rgb(var(--muted))); display:block; margin-top:3px;" title="Buyer covered <?= e((string)$platformFeePercent) ?>% fee at checkout">🎟️ Net 100% (Buyer paid)</span>
                                     <?php else: ?>
-                                        <span style="font-size:0.72rem; color:#8b5cf6; font-weight:700; display:block; margin-top:3px;" title="5% platform fee deducted from ticket price">🏷️ Net 95% (Host fee)</span>
+                                        <span style="font-size:0.72rem; color:#8b5cf6; font-weight:700; display:block; margin-top:3px;" title="<?= e((string)$platformFeePercent) ?>% platform fee deducted from ticket price">🏷️ Net <?= number_format(100 - $platformFeePercent, 2) ?>% (Host fee)</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
@@ -761,7 +761,10 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                                 <td style="text-align:right;">
                                     <strong style="color:var(--vn-ink, rgb(var(--text)));"><?= format_price($ev['ticket_sales']) ?></strong>
                                     <?php if (($ev['activity_sales'] ?? 0) > 0): ?>
-                                        <span style="font-size:0.72rem; color:#8b5cf6; display:block;" title="Power Vote Poll Activities">+<?= format_price($ev['activity_sales']) ?> activities</span>
+                                        <span style="font-size:0.72rem; color:#8b5cf6; display:block;" title="Reported only; excluded from host payouts">+<?= format_price($ev['activity_sales']) ?> activities (not payable)</span>
+                                    <?php endif; ?>
+                                    <?php if (($ev['addon_sales'] ?? 0) > 0): ?>
+                                        <span style="font-size:0.72rem; color:#0d9488; display:block;" title="Reported only; excluded from host payouts">+<?= format_price($ev['addon_sales']) ?> add-ons (not payable)</span>
                                     <?php endif; ?>
                                 </td>
                                 <td style="text-align:right;">
@@ -829,7 +832,7 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                             </div>
                             <div style="text-align:right;">
                                 <div style="font-weight:900; font-size:1.05rem; color:#10b981; font-family:var(--vn-font-serif, sans-serif);"><?= format_price($ev['net_sales']) ?></div>
-                                <span style="font-size:0.72rem; color:var(--vn-ink-muted, rgb(var(--muted)));">Host Net Share</span>
+                                <span style="font-size:0.72rem; color:var(--vn-ink-muted, rgb(var(--muted)));">Ticket payout only</span>
                             </div>
                         </div>
 
@@ -842,7 +845,10 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                                 <span style="color:var(--vn-ink-muted, rgb(var(--muted))); display:block; font-size:0.72rem;">Gross Sold Price:</span>
                                 <strong><?= format_price($ev['ticket_sales']) ?></strong>
                                 <?php if (($ev['activity_sales'] ?? 0) > 0): ?>
-                                    <span style="font-size:0.72rem; color:#8b5cf6; display:block;">+<?= format_price($ev['activity_sales']) ?> activities</span>
+                                    <span style="font-size:0.72rem; color:#8b5cf6; display:block;">+<?= format_price($ev['activity_sales']) ?> activities (not payable)</span>
+                                <?php endif; ?>
+                                <?php if (($ev['addon_sales'] ?? 0) > 0): ?>
+                                    <span style="font-size:0.72rem; color:#0d9488; display:block;">+<?= format_price($ev['addon_sales']) ?> add-ons (not payable)</span>
                                 <?php endif; ?>
                             </div>
                             <div>
@@ -1359,9 +1365,9 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                 <div style="font-size:1.6rem; margin-bottom:0.5rem;">🏷️</div>
                 <h3 style="margin:0 0 0.4rem; font-size:1.05rem; font-weight:800; color:#7c3aed;">4. Pure Ticket Sold Price Policy</h3>
                 <p style="margin:0; font-size:0.86rem; line-height:1.55; color:var(--vn-ink, rgb(var(--text)));">
-                    Payout and escrow withdraw amounts are calculated strictly from the <strong>actual ticket sold price</strong>:
-                    <br>• <strong>Buyer Paid Fee (`pass_fee = 1`):</strong> Attendee pays the 5% platform fee and convenience charge at checkout. You receive 100% of your ticket sold price. Platform charges are never added to or deducted from your payout.
-                    <br>• <strong>Host Absorbed Fee (`pass_fee = 0`):</strong> 5% platform fee is deducted from your ticket price; you receive 95% net share.
+                    Payout and escrow withdraw amounts are based only on paid online ticket sales, less applicable ticket platform fees. Active layaway tickets, add-ons, and Power Vote proceeds are excluded; layaway tickets become eligible only after full payment.
+                    <br>• <strong>Buyer Paid Fee (`pass_fee = 1`):</strong> Attendees pay the configured <?= e((string)$platformFeePercent) ?>% platform fee and fixed convenience charge at checkout. You receive 100% of the eligible ticket sale price.
+                    <br>• <strong>Host Absorbed Fee (`pass_fee = 0`):</strong> The configured <?= e((string)$platformFeePercent) ?>% platform fee is deducted from the eligible ticket sale; your net share is <?= number_format(100 - $platformFeePercent, 2) ?>%.
                     <br>• <strong>Direct Host-Issued Passes:</strong> Complimentary or gate cash tickets are handled offline directly by you and excluded from platform bank payout transfers.
                 </p>
             </div>
@@ -1416,10 +1422,10 @@ Financials &amp; Payouts - <?= e($siteName) ?> Host
                 <input type="hidden" name="withdraw_type" value="escrow">
                 <input type="hidden" name="event_id" id="escrow-event-id" value="">
 
-                <?php if (($layawayPendingRevenue ?? 0) > 0): ?>
+                <?php if (($layawayPendingRevenue ?? 0) > 0 || ($layawayPendingCredit ?? 0) > 0): ?>
                 <div style="background:rgba(251, 191, 36, 0.08); border:1px solid rgba(251, 191, 36, 0.25); border-radius:10px; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.82rem; color:#92400e; display:flex; align-items:flex-start; gap:0.5rem;">
                     <span>⏳</span>
-                    <span><strong><?= format_price($layawayPendingRevenue) ?></strong> from <?= (int)($layawayPendingCount ?? 0) ?> layaway plan<?= (int)($layawayPendingCount ?? 0) !== 1 ? 's' : '' ?> is <strong>not included</strong> in your withdrawable escrow. These deposits are locked until attendees complete full payment.</span>
+                    <span><strong><?= format_price($layawayPendingRevenue ?? 0) ?></strong> cash is held and <strong><?= format_price($layawayPendingCredit ?? 0) ?></strong> in credits is applied across <?= (int)($layawayPendingCount ?? 0) ?> active layaway plan<?= (int)($layawayPendingCount ?? 0) !== 1 ? 's' : '' ?>. Neither is included in your withdrawable escrow until full payment.</span>
                 </div>
                 <?php endif; ?>
 

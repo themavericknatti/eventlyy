@@ -32,8 +32,10 @@ $isLoginPage = app()->request->is('teams/login') || app()->request->is('teams');
     <link rel="stylesheet" href="{{ route('assets/css/modern-client.css') }}?v=<?= asset_version('assets/css/modern-client.css') ?>">
     @include('partials/pwa-head')
 
-    <script src="{{ route('assets/js/html5qrcode.min.js') }}?v=<?= asset_version('assets/js/html5qrcode.min.js') ?>"></script>
-    <script src="{{ route('assets/js/scanner-engine.js') }}?v=<?= asset_version('assets/js/scanner-engine.js') ?>"></script>
+    <?php if (app()->request->is('teams/security-scanner')): ?>
+        <script src="{{ route('assets/js/zxing-browser.min.js') }}?v=<?= asset_version('assets/js/zxing-browser.min.js') ?>"></script>
+        <script src="{{ route('assets/js/scanner-engine.js') }}?v=<?= asset_version('assets/js/scanner-engine.js') ?>"></script>
+    <?php endif; ?>
 
     <style>
         body.auth-body.vn-shell {

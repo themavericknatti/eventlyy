@@ -617,6 +617,11 @@ Accounting Report - <?= e($event->name) ?>
                 <div class="plain-strip-value" style="color:#0284c7;"><?= $currency ?><?= number_format($totalDisbursedPayouts, 2) ?></div>
                 <div class="plain-strip-sub">Remaining: <strong><?= $currency ?><?= number_format($remainingHostBalance, 2) ?></strong></div>
             </div>
+            <div class="plain-strip-item">
+                <span class="plain-strip-label">Incomplete Layaway Reservations</span>
+                <div class="plain-strip-value" style="color:#b45309;"><?= count($layawayTickets) ?> reserved</div>
+                <div class="plain-strip-sub">Cash received: <?= $currency ?><?= number_format($layawayCashPaid, 2) ?> · Balance: <?= $currency ?><?= number_format($layawayOutstandingBalance, 2) ?>. Excluded from sales until paid in full.</div>
+            </div>
         </div>
     </section>
 
@@ -687,6 +692,9 @@ Accounting Report - <?= e($event->name) ?>
         </button>
         <button type="button" class="acc-tab-btn" data-tab="tab-issued">
             <span>🎟️</span> Direct Gate &amp; Comp Passes (<?= count($issuedTickets) ?>)
+        </button>
+        <button type="button" class="acc-tab-btn" data-tab="tab-layaway">
+            <span>⏳</span> Layaway Reservations (<?= count($layawayTickets) ?>)
         </button>
         <button type="button" class="acc-tab-btn" data-tab="tab-reconciliation">
             <span>⚖️</span> Executive Accounting Reconciliation
@@ -837,6 +845,46 @@ Accounting Report - <?= e($event->name) ?>
                                 </div>
                             <?php endif; ?>
                         </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </section>
+    </div>
+
+    <div class="acc-tab-panel" id="tab-layaway" style="display:none;">
+        <section class="acc-card">
+            <div class="acc-card-header">
+                <div>
+                    <h3 class="acc-card-title">⏳ Incomplete Layaway Reservations</h3>
+                    <p class="acc-card-sub">These reservations are not completed ticket sales or host earnings. Their face value is recognized only after full payment.</p>
+                </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+                <div class="plain-strip-item"><span class="plain-strip-label">Cash received and held</span><strong><?= $currency ?><?= number_format($layawayCashPaid, 2) ?></strong></div>
+                <div class="plain-strip-item"><span class="plain-strip-label">Credits applied</span><strong><?= $currency ?><?= number_format($layawayCreditsApplied, 2) ?></strong></div>
+                <div class="plain-strip-item"><span class="plain-strip-label">Outstanding balance</span><strong><?= $currency ?><?= number_format($layawayOutstandingBalance, 2) ?></strong></div>
+            </div>
+            <?php if (empty($layawayTickets)): ?>
+                <p style="color:var(--vn-ink-muted, #64748b);">There are no incomplete layaway reservations for this event.</p>
+            <?php else: ?>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:0.85rem;">
+                    <?php foreach ($layawayTickets as $layaway): ?>
+                        <article class="acc-item-card">
+                            <div style="display:flex; justify-content:space-between; gap:0.75rem;">
+                                <div>
+                                    <strong><?= e($layaway['attendee_name'] ?: 'Guest Attendee') ?></strong>
+                                    <div style="font-size:0.76rem; color:var(--vn-ink-muted, #64748b);"><?= e($layaway['attendee_email']) ?></div>
+                                    <div style="font-size:0.75rem; color:var(--vn-ink-muted, #64748b);">Ticket #<?= e($layaway['id']) ?></div>
+                                </div>
+                                <span style="font-size:0.75rem; font-weight:800; color:#b45309;">INCOMPLETE</span>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; font-size:0.82rem;">
+                                <span>Face value</span><strong><?= $currency ?><?= number_format((float)$layaway['price'], 2) ?></strong>
+                                <span>Cash paid</span><strong><?= $currency ?><?= number_format((float)$layaway['cash_paid'], 2) ?></strong>
+                                <span>Credits applied</span><strong><?= $currency ?><?= number_format((float)$layaway['credits_applied'], 2) ?></strong>
+                                <span>Balance remaining</span><strong><?= $currency ?><?= number_format((float)$layaway['remaining_balance'], 2) ?></strong>
+                            </div>
+                        </article>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
@@ -1210,6 +1258,10 @@ Accounting Report - <?= e($event->name) ?>
                         <strong><?= number_format(count($issuedTickets)) ?> tickets</strong>
                     </div>
                     <div class="reconcile-row">
+                        <span style="color:var(--vn-ink-muted, #64748b);">Incomplete Layaway Reservations</span>
+                        <strong><?= number_format(count($layawayTickets)) ?> reserved · <?= e($currency) ?><?= number_format($layawayOutstandingBalance, 2) ?> outstanding</strong>
+                    </div>
+                    <div class="reconcile-row">
                         <span style="color:var(--vn-ink-muted, #64748b);">Total Attendance Roster</span>
                         <strong style="color:var(--vn-forest, #0B7366);"><?= number_format($totalTicketsSoldOrIssued) ?> attendees (<?= $occupancyRate ?>% capacity taken)</strong>
                     </div>
@@ -1263,6 +1315,16 @@ Accounting Report - <?= e($event->name) ?>
                         <strong style="font-size:1.1rem; color:var(--vn-forest, #0B7366); font-family:var(--vn-font-serif, sans-serif);">
                             <?= e($currency) ?><?= number_format($netTicketEarnings ?? $netHostEarnings, 2) ?>
                         </strong>
+                    </div>
+
+                    <div class="reconcile-row">
+                        <div>
+                            <strong>Incomplete Layaway Reservations (not included above)</strong>
+                            <div style="font-size:0.75rem; color:var(--vn-ink-muted, #64748b);">
+                                Cash held <?= e($currency) ?><?= number_format($layawayCashPaid, 2) ?> · Credits <?= e($currency) ?><?= number_format($layawayCreditsApplied, 2) ?> · Balance <?= e($currency) ?><?= number_format($layawayOutstandingBalance, 2) ?>
+                            </div>
+                        </div>
+                        <strong><?= number_format(count($layawayTickets)) ?> reserved</strong>
                     </div>
 
                     <!-- Line 4: Online Merchandise & Add-Ons -->

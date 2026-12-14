@@ -812,13 +812,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Non-blocking trigger to flush email queue in the background
-    try {
-        if (window.fetch) {
-            fetch('<?= \url('/cron/process-email-queue') ?>', { cache: 'no-store' }).catch(function () {});
-        }
-    } catch (e) {}
-
     // WhatsApp Pass Sender & Direct Link Trigger
     const waSendBtn = document.getElementById('btn-suc-send-whatsapp');
     const waPhoneInput = document.getElementById('suc-wa-phone');

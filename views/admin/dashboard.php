@@ -318,25 +318,25 @@ if (!in_array($activeTab, $validTabs)) {
             <div class="edb-period-card">
                 <span class="edb-period-badge edb-period-badge--active">Today</span>
                 <div class="edb-period-val"><?= format_price($today_revenue ?? 0) ?></div>
-                <div class="edb-period-fee">Fees: <?= format_price($today_fees ?? 0) ?></div>
+                <div class="edb-period-fee">Platform income: <?= format_price($today_fees ?? 0) ?></div>
             </div>
 
             <div class="edb-period-card">
                 <span class="edb-period-badge">Last 7 Days</span>
                 <div class="edb-period-val"><?= format_price($week_revenue ?? 0) ?></div>
-                <div class="edb-period-fee">Fees: <?= format_price($week_fees ?? 0) ?></div>
+                <div class="edb-period-fee">Platform income: <?= format_price($week_fees ?? 0) ?></div>
             </div>
 
             <div class="edb-period-card">
                 <span class="edb-period-badge">This Month</span>
                 <div class="edb-period-val"><?= format_price($month_revenue ?? 0) ?></div>
-                <div class="edb-period-fee">Fees: <?= format_price($month_fees ?? 0) ?></div>
+                <div class="edb-period-fee">Platform income: <?= format_price($month_fees ?? 0) ?></div>
             </div>
 
             <div class="edb-period-card">
                 <span class="edb-period-badge">All Time GPV</span>
                 <div class="edb-period-val"><?= format_price($gross_revenue ?? 0) ?></div>
-                <div class="edb-period-fee">Net Profit: <?= format_price($platform_profit ?? 0) ?></div>
+                <div class="edb-period-fee">Gross fee income: <?= format_price($platform_profit ?? 0) ?></div>
             </div>
         </div>
     </section>
@@ -346,7 +346,7 @@ if (!in_array($activeTab, $validTabs)) {
         <div class="edb-section-header">
             <div class="edb-section-title-wrap">
                 <h3 class="edb-section-title">💰 Financial Liquidity &amp; Escrow Reserves</h3>
-                <p class="edb-section-subtext">Customer gross volume, platform retained margin, and host escrow liabilities</p>
+                <p class="edb-section-subtext">Customer gross volume, gross platform fee income, and host escrow liabilities</p>
             </div>
         </div>
 
@@ -373,7 +373,7 @@ if (!in_array($activeTab, $validTabs)) {
                 </div>
             </div>
 
-            <!-- Stat 2: Platform Net Profit -->
+            <!-- Stat 2: Gross Platform Fee Income -->
             <div class="au-stat-card stat-card-highlighted" style="border-left: 4px solid #10b981;">
                 <span class="au-stat-icon au-stat-icon--success">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -384,12 +384,10 @@ if (!in_array($activeTab, $validTabs)) {
                 <div class="au-stat-body">
                     <div class="stat-growth-row">
                         <span class="au-stat-num" style="color:#10b981;"><?= format_price($platform_profit ?? 0) ?></span>
-                        <span class="stat-trend-tag trend-profit">
-                            <?= $platform_profit_rate ?? 5 ?>% margin
-                        </span>
+                        <span class="stat-trend-tag trend-profit">Before provider costs</span>
                     </div>
-                    <span class="au-stat-lbl">Platform Net Profit</span>
-                    <span class="stat-sub-info">Retained convenience &amp; service fees<?= ($total_activity_fees ?? 0) > 0 ? ' · ⚡ Activities: ' . format_price($total_activity_fees) : '' ?></span>
+                    <span class="au-stat-lbl">Gross Platform Fee Income</span>
+                    <span class="stat-sub-info">Current settings: <?= e((string)($platform_fee_percent ?? 5)) ?>% fee and <?= format_price($extra_charge_amount ?? 100) ?> fixed charge; recorded charges are used and host-absorbed fees are estimated at the current rate<?= ($total_activity_fees ?? 0) > 0 ? ' · ⚡ Activity fees: ' . format_price($total_activity_fees) : '' ?></span>
                 </div>
             </div>
 
@@ -425,6 +423,66 @@ if (!in_array($activeTab, $validTabs)) {
                 </div>
             </div>
         </div>
+    </section>
+
+    <section class="form-card" style="margin-bottom:2rem;">
+        <div class="au-table-header">
+            <div>
+                <h2 style="margin:0; font-size:1.15rem; font-weight:800;">Per-event Financial Reconciliation</h2>
+                <p class="section-note" style="margin:0.25rem 0 0; font-size:0.82rem;">Ticket, platform-fee, add-on, activity, layaway, refund, and payout figures for every event.</p>
+            </div>
+        </div>
+        <div class="au-table-wrap" tabindex="0" role="region" aria-label="Per-event financial reconciliation">
+            <table class="au-table">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Ticket sales</th>
+                        <th>Platform fee income</th>
+                        <th>Add-on sales</th>
+                        <th>Power Vote</th>
+                        <th>Layaway cash</th>
+                        <th>Credits applied</th>
+                        <th>Layaway balance</th>
+                        <th>Refunded ticket value</th>
+                        <th>Paid ticket host share</th>
+                        <th>Paid out</th>
+                        <th>Pending payout</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($event_financials)): ?>
+                        <tr><td colspan="12" style="padding:2rem; text-align:center; color:var(--vn-ink-muted);">No event financial records yet.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($event_financials as $financialEvent): ?>
+                            <tr>
+                                <td>
+                                    <strong><?= e($financialEvent['name'] ?? 'Unnamed event') ?></strong>
+                                    <span style="display:block; font-size:0.76rem; color:var(--vn-ink-muted);"><?= e($financialEvent['status'] ?? '') ?></span>
+                                </td>
+                                <td><?= format_price($financialEvent['ticket_sales'] ?? 0) ?></td>
+                                <td>
+                                    <strong><?= format_price($financialEvent['platform_income'] ?? 0) ?></strong>
+                                    <span style="display:block; font-size:0.72rem; color:var(--vn-ink-muted);">fees + fixed charges; absorbed part estimated</span>
+                                </td>
+                                <td><?= format_price($financialEvent['addon_sales'] ?? 0) ?></td>
+                                <td><?= format_price($financialEvent['activity_sales'] ?? 0) ?></td>
+                                <td><?= format_price($financialEvent['layaway_cash_held'] ?? 0) ?></td>
+                                <td><?= format_price($financialEvent['layaway_credits_applied'] ?? 0) ?></td>
+                                <td><?= format_price($financialEvent['layaway_balance'] ?? 0) ?></td>
+                                <td><?= format_price($financialEvent['refunded_ticket_value'] ?? 0) ?></td>
+                                <td><?= format_price($financialEvent['host_share'] ?? 0) ?></td>
+                                <td><?= format_price($financialEvent['payouts_disbursed'] ?? 0) ?></td>
+                                <td><?= format_price($financialEvent['payouts_pending'] ?? 0) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+        <p class="section-note" style="margin:0.75rem 0 0; font-size:0.78rem;">
+            Gross platform fee income is before payment-provider costs, not net profit. Host-absorbed fees are estimated at the current configured rate. Host share and payout eligibility include paid online tickets only; add-ons and Power Vote sales are reported separately and excluded. Refunded ticket value reflects tickets marked refunded, not confirmation of a successful gateway refund. Layaway credits are non-cash value.
+        </p>
     </section>
 
     <!-- Platform User, Host & Gate Attendance KPIs -->
@@ -546,7 +604,7 @@ if (!in_array($activeTab, $validTabs)) {
                 <div class="au-table-header chart-card-header">
                     <div>
                         <h3 style="margin:0; font-size:1.05rem; font-weight:800;">Financial Performance (Past 12 Months)</h3>
-                        <p class="section-note" style="margin:0.25rem 0 0; font-size:0.82rem;">Gross sales volume vs platform net profit monthly trajectory.</p>
+                        <p class="section-note" style="margin:0.25rem 0 0; font-size:0.82rem;">Gross payment volume vs gross platform fee income before provider costs.</p>
                     </div>
                 </div>
                 <div class="chart-canvas-wrapper" style="height: 320px; position:relative;">
@@ -1243,7 +1301,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         order: 2
                     },
                     {
-                        label: 'Platform Profit (<?= setting('currency', 'NGN') ?>)',
+                        label: 'Platform Fee Income (<?= setting('currency', 'NGN') ?>)',
                         data: <?= json_encode($monthly_profit ?? []) ?>,
                         type: 'line',
                         borderColor: '#10b981',

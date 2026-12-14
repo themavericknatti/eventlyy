@@ -12,6 +12,7 @@
  */
 
 $siteName = site_setting('site_title', 'Eventlyy');
+$platformFeePercent = max(0.00, min(100.00, (float)site_setting('platform_fee', 5)));
 $themePrimary = function_exists('theme_primary_color') ? theme_primary_color() : '#108a55';
 $themeSecondary = function_exists('theme_secondary_color') ? theme_secondary_color() : '#1aae6c';
 $themePrimaryRgb = function_exists('theme_primary_color') ? implode(' ', sscanf(ltrim($themePrimary, '#'), '%02x%02x%02x')) : '16 138 85';
@@ -342,18 +343,18 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
             </div>
         </div>
 
-        <!-- KPI 4: Platform Profit -->
+        <!-- KPI 4: Gross Platform Fee Income -->
         <div class="ed-kpi-card ed-kpi--purple">
             <div class="ed-kpi-header">
                 <span class="ed-kpi-icon">📈</span>
-                <span class="ed-kpi-badge">Platform Charges</span>
+                <span class="ed-kpi-badge">Before provider costs</span>
             </div>
             <div class="ed-kpi-body">
                 <div class="ed-kpi-val ed-text-purple"><?= format_price($platform_profit) ?></div>
-                <div class="ed-kpi-label">Platform Charges &amp; Fees</div>
+                <div class="ed-kpi-label">Gross Platform Fee Income</div>
             </div>
             <div class="ed-kpi-footer">
-                <span><?= !empty($event['pass_fee']) ? 'Buyer covered fee (100% ticket price to host)' : '5% fee absorbed by host' ?></span>
+                <span><?= !empty($event['pass_fee']) ? 'Buyer-paid charges' : number_format($platformFeePercent, 2) . '% host fee estimated at current rate' ?></span>
             </div>
         </div>
     </div>
@@ -624,7 +625,7 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
                             </div>
                             <div class="ed-spec-item">
                                 <span>Fee Architecture</span>
-                                <strong><?= !empty($event['pass_fee']) ? 'Buyer Pays Fees (+5%)' : 'Host Absorbs Fees' ?></strong>
+                                <strong><?= !empty($event['pass_fee']) ? 'Buyer Pays Fees (+' . number_format($platformFeePercent, 2) . '%)' : 'Host Absorbs Fees (' . number_format($platformFeePercent, 2) . '%)' ?></strong>
                             </div>
                             <div class="ed-spec-item">
                                 <span>Flyer Page</span>
@@ -676,15 +677,15 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
                     </div>
 
                     <div class="ed-fin-tile">
-                        <span class="ed-fin-lbl ed-text-purple">Platform Charges &amp; Fees</span>
+                        <span class="ed-fin-lbl ed-text-purple">Gross Platform Fee Income</span>
                         <div class="ed-fin-val ed-text-purple"><?= format_price($platform_profit) ?></div>
-                        <span class="ed-fin-sub"><?= !empty($event['pass_fee']) ? 'Buyer covered (not added to payout)' : '5% absorbed by host' ?></span>
+                        <span class="ed-fin-sub"><?= !empty($event['pass_fee']) ? 'Buyer-paid charges; before provider costs' : number_format($platformFeePercent, 2) . '% host fee estimated at current rate; before provider costs' ?></span>
                     </div>
 
                     <div class="ed-fin-tile">
                         <span class="ed-fin-lbl ed-text-success">Host Total Entitlement</span>
                         <div class="ed-fin-val ed-text-success"><?= format_price($host_earnings) ?></div>
-                        <span class="ed-fin-sub">Net ticket payout earned</span>
+                        <span class="ed-fin-sub">Net paid online ticket sales only; add-ons and activities are excluded from payouts</span>
                     </div>
 
                     <div class="ed-fin-tile">

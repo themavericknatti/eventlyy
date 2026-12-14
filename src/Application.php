@@ -251,6 +251,10 @@ class Application
     public function run(): void
     {
         ob_start();
+        if ($this->db !== null) {
+            EmailQueue::processAfterResponse(20);
+        }
+
         try {
             // Run global middlewares
             (new \Ace\Middlewares\SecurityHeadersMiddleware())->execute('');
@@ -258,7 +262,8 @@ class Application
             (new \Ace\Middlewares\CsrfMiddleware())->execute('');
 
             echo $this->router->resolve();
-            ob_end_flush();
+            // Keep the response buffered so the queue shutdown handler can send it
+            // before doing any mail work on servers without fastcgi_finish_request().
         } catch (\Throwable $e) {
             $this->handleException($e);
         }

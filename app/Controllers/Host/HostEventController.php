@@ -1263,6 +1263,29 @@ class HostEventController extends Controller
         $stmt->execute(['event_id' => $event->id]);
         $allTickets = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
+        $layawayStmt = $db->prepare("
+            SELECT t.id, t.attendee_name, t.attendee_email, t.price, t.purchase_date,
+                   COALESCE(lp.cash_paid, 0.00) AS cash_paid,
+                   COALESCE(lp.credits_applied, 0.00) AS credits_applied,
+                   GREATEST(0.00, t.price - COALESCE(lp.cash_paid, 0.00) - COALESCE(lp.credits_applied, 0.00)) AS remaining_balance
+            FROM tickets t
+            LEFT JOIN (
+                SELECT layaway_ticket_id,
+                       SUM(CASE WHEN payment_method = 'event_credit' THEN amount ELSE 0 END) AS credits_applied,
+                       SUM(CASE WHEN payment_method != 'event_credit' THEN amount ELSE 0 END) AS cash_paid
+                FROM layaway_payments
+                WHERE status = 'completed'
+                GROUP BY layaway_ticket_id
+            ) lp ON lp.layaway_ticket_id = t.id
+            WHERE t.event_id = :event_id AND t.status = 'Layaway'
+            ORDER BY t.purchase_date DESC
+        ");
+        $layawayStmt->execute(['event_id' => $event->id]);
+        $layawayTickets = $layawayStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        $layawayCashPaid = array_sum(array_column($layawayTickets, 'cash_paid'));
+        $layawayCreditsApplied = array_sum(array_column($layawayTickets, 'credits_applied'));
+        $layawayOutstandingBalance = array_sum(array_column($layawayTickets, 'remaining_balance'));
+
         // 2. Fetch transactions
         $txStmt = $db->prepare("
             SELECT * FROM transactions 
@@ -1348,6 +1371,10 @@ class HostEventController extends Controller
             $price = (float)($t['price'] ?? 0);
             $checkedIn = !empty($t['checked_in']);
 
+            if (($t['status'] ?? '') === 'Layaway' || !in_array(($t['status'] ?? ''), ['Paid', 'Comped'], true)) {
+                continue;
+            }
+
             // Parse Paystack reference
             $ref = 'N/A';
             if (preg_match('/(?:Paystack\s*Ref:\s*|Ref:\s*)([A-Za-z0-9_-]+)/i', $statusDetail, $m)) {
@@ -1421,7 +1448,7 @@ class HostEventController extends Controller
             $totalCapacity += (int)($tt['capacity'] ?? 0);
         }
 
-        $totalTicketsSoldOrIssued = count($allTickets);
+        $totalTicketsSoldOrIssued = count($onlineTickets) + count($issuedTickets);
         $totalCheckedIn = $onlineCheckedIn + $issuedCheckedIn;
         $occupancyRate = $totalCapacity > 0 ? round(($totalTicketsSoldOrIssued / $totalCapacity) * 100, 1) : 0;
         $turnoutRate = $totalTicketsSoldOrIssued > 0 ? round(($totalCheckedIn / $totalTicketsSoldOrIssued) * 100, 1) : 0;
@@ -1441,6 +1468,10 @@ class HostEventController extends Controller
             'title' => 'Financial Accounting Report - ' . $event->name,
             'event' => $event,
             'onlineTickets' => $onlineTickets,
+            'layawayTickets' => $layawayTickets,
+            'layawayCashPaid' => $layawayCashPaid,
+            'layawayCreditsApplied' => $layawayCreditsApplied,
+            'layawayOutstandingBalance' => $layawayOutstandingBalance,
             'issuedTickets' => $issuedTickets,
             'allTickets' => $allTickets,
             'ticketTypes' => $ticketTypes,
@@ -1493,7 +1524,21 @@ class HostEventController extends Controller
         $stmt = $db->prepare("
             SELECT t.id, t.attendee_name, t.attendee_email, t.attendee_phone,
                    tt.name as ticket_tier, t.price, t.pass_fee, t.status, t.status_detail, t.checked_in, 
-                   t.checked_in_at, t.purchase_date, t.is_issued
+                   t.checked_in_at, t.purchase_date, t.is_issued,
+                   COALESCE((
+                       SELECT SUM(lp.amount) FROM layaway_payments lp
+                       WHERE lp.layaway_ticket_id = t.id AND lp.status = 'completed'
+                         AND lp.payment_method != 'event_credit'
+                   ), 0.00) AS layaway_cash_paid,
+                   COALESCE((
+                       SELECT SUM(lp.amount) FROM layaway_payments lp
+                       WHERE lp.layaway_ticket_id = t.id AND lp.status = 'completed'
+                         AND lp.payment_method = 'event_credit'
+                   ), 0.00) AS layaway_credits_applied,
+                   GREATEST(0.00, t.price - COALESCE((
+                       SELECT SUM(lp.amount) FROM layaway_payments lp
+                       WHERE lp.layaway_ticket_id = t.id AND lp.status = 'completed'
+                   ), 0.00)) AS layaway_remaining_balance
             FROM tickets t
             LEFT JOIN ticket_types tt ON t.ticket_type_id = tt.id
             WHERE t.event_id = :event_id
@@ -1527,12 +1572,28 @@ class HostEventController extends Controller
         // Section 2: Tickets Data
         fputcsv($out, ['Ticket Code', 'Attendee / Recipient', 'Email', 'Ticket Tier', 'Channel / Issuance', 'Paystack / Audit Ref', 'Price', 'Status', 'Checked In', 'Date']);
         $totalRev = 0;
+        $layawayFaceValue = 0.00;
+        $layawayCashPaid = 0.00;
+        $layawayCreditsApplied = 0.00;
+        $layawayOutstanding = 0.00;
+        $layawayTickets = [];
         foreach ($tickets as $t) {
+            $isLayaway = ($t['status'] ?? '') === 'Layaway';
             $isComp = ($t['status'] === 'Comped') || !empty($t['is_issued']);
             $detail = $t['status_detail'] ?? '';
-            $channel = ($isComp || str_contains($detail, 'Gate Sale')) ? 'Issued / Gate' : 'Online (Paystack)';
+            $channel = $isLayaway
+                ? 'Layaway Reservation (excluded from sales)'
+                : (($isComp || str_contains($detail, 'Gate Sale')) ? 'Issued / Gate' : 'Online (Paystack)');
             $price = (float)($t['price'] ?? 0);
-            $totalRev += $price;
+            if ($isLayaway) {
+                $layawayFaceValue += $price;
+                $layawayCashPaid += (float)($t['layaway_cash_paid'] ?? 0);
+                $layawayCreditsApplied += (float)($t['layaway_credits_applied'] ?? 0);
+                $layawayOutstanding += (float)($t['layaway_remaining_balance'] ?? 0);
+                $layawayTickets[] = $t;
+            } elseif (in_array(($t['status'] ?? ''), ['Paid', 'Comped'], true)) {
+                $totalRev += $price;
+            }
 
             fputcsv($out, [
                 $t['id'],
@@ -1549,7 +1610,21 @@ class HostEventController extends Controller
         }
 
         fputcsv($out, []);
-        fputcsv($out, ['TOTAL TICKETS', count($tickets), '', '', '', 'TOTAL TICKET GROSS', number_format($totalRev, 2)]);
+        fputcsv($out, ['TOTAL TICKET RECORDS', count($tickets), '', '', '', 'REALIZED TICKET SALES (EXCLUDES INCOMPLETE LAYAWAYS)', number_format($totalRev, 2)]);
+        fputcsv($out, []);
+        fputcsv($out, ['=== INCOMPLETE LAYAWAY RESERVATIONS (EXCLUDED FROM TICKET SALES) ===']);
+        fputcsv($out, ['Ticket Code', 'Attendee', 'Ticket Face Value', 'Cash Paid', 'Credits Applied', 'Remaining Balance']);
+        foreach ($layawayTickets as $layaway) {
+            fputcsv($out, [
+                $layaway['id'],
+                $layaway['attendee_name'],
+                number_format((float)$layaway['price'], 2),
+                number_format((float)$layaway['layaway_cash_paid'], 2),
+                number_format((float)$layaway['layaway_credits_applied'], 2),
+                number_format((float)$layaway['layaway_remaining_balance'], 2)
+            ]);
+        }
+        fputcsv($out, ['INCOMPLETE LAYAWAY TOTALS', count($layawayTickets), 'Face value ' . number_format($layawayFaceValue, 2), 'Cash held ' . number_format($layawayCashPaid, 2), 'Credits ' . number_format($layawayCreditsApplied, 2), 'Balance ' . number_format($layawayOutstanding, 2)]);
         fputcsv($out, []);
 
         // Section 3: Online Merchandise & Add-Ons Sales Data
@@ -1601,7 +1676,7 @@ class HostEventController extends Controller
         $actTxRows = $actStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
         fputcsv($out, ['=== EVENT ACTIVITIES & POWER VOTING SALES ===']);
-        fputcsv($out, ['Audit Reference', 'Voter Name', 'Voter Email', 'Gross Raised', 'Platform Fee', 'Host Net Share', 'Status', 'Date']);
+        fputcsv($out, ['Audit Reference', 'Voter Name', 'Voter Email', 'Gross Raised', 'Platform Fee', 'Net Activity (Not Payout-Eligible)', 'Status', 'Date']);
         $totalActGross = 0;
         $totalActFee = 0;
         $totalActNet = 0;
@@ -1648,7 +1723,21 @@ class HostEventController extends Controller
         $stmt = $db->prepare("
             SELECT t.id, t.attendee_name, t.attendee_email, t.attendee_phone,
                    tt.name as ticket_tier, t.price, t.pass_fee, t.status, t.status_detail, t.checked_in, 
-                   t.checked_in_at, t.purchase_date, t.is_issued
+                   t.checked_in_at, t.purchase_date, t.is_issued,
+                   COALESCE((
+                       SELECT SUM(lp.amount) FROM layaway_payments lp
+                       WHERE lp.layaway_ticket_id = t.id AND lp.status = 'completed'
+                         AND lp.payment_method != 'event_credit'
+                   ), 0.00) AS layaway_cash_paid,
+                   COALESCE((
+                       SELECT SUM(lp.amount) FROM layaway_payments lp
+                       WHERE lp.layaway_ticket_id = t.id AND lp.status = 'completed'
+                         AND lp.payment_method = 'event_credit'
+                   ), 0.00) AS layaway_credits_applied,
+                   GREATEST(0.00, t.price - COALESCE((
+                       SELECT SUM(lp.amount) FROM layaway_payments lp
+                       WHERE lp.layaway_ticket_id = t.id AND lp.status = 'completed'
+                   ), 0.00)) AS layaway_remaining_balance
             FROM tickets t
             LEFT JOIN ticket_types tt ON t.ticket_type_id = tt.id
             WHERE t.event_id = :event_id

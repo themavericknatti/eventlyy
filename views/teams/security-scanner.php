@@ -478,55 +478,9 @@ Gate Security Scanner - <?= e($event['name'] ?? 'Evently') ?>
     display: block;
     border-radius: 16px;
     width: 100% !important;
-    height: auto !important;
-    object-fit: contain;
-}
-
-.scanner-focus-ring {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    border: 2px solid #10b981;
-    border-radius: 8px;
-    pointer-events: none;
-    z-index: 100;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
-    animation: scFocusPulse 0.45s ease-out forwards;
-}
-
-@keyframes scFocusPulse {
-    0% { transform: scale(1.4); opacity: 0.8; }
-    50% { transform: scale(0.9); opacity: 1; }
-    100% { transform: scale(1); opacity: 0; }
-}
-
-#qr-reader__scan_region {
-    background: #09090b;
-}
-
-#qr-reader__dashboard {
-    padding: 0.5rem !important;
-}
-
-#qr-reader__dashboard_section_csr button,
-#qr-reader__dashboard_section_swaplink {
-    background: rgb(var(--brand)) !important;
-    color: #ffffff !important;
-    border: none !important;
-    border-radius: 10px !important;
-    padding: 0.55rem 1.1rem !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    font-size: 0.85rem !important;
-}
-
-#qr-reader select {
-    border-radius: 8px !important;
-    padding: 0.4rem 0.6rem !important;
-    border: 1px solid rgba(var(--muted), 0.25) !important;
-    background: rgb(var(--card)) !important;
-    color: rgb(var(--text)) !important;
-    font-size: 0.85rem !important;
+    height: 320px;
+    max-height: 60vh;
+    object-fit: cover;
 }
 
 /* Camera Placeholder / Activation Box */
@@ -956,7 +910,7 @@ Gate Security Scanner - <?= e($event['name'] ?? 'Evently') ?>
 
         <!-- Camera QR Scanner Mode -->
         <div id="camera-mode" style="margin-top:1.25rem;">
-            <div class="sc-viewfinder-wrap" id="sc-viewfinder-wrap" title="Tap camera to focus">
+            <div class="sc-viewfinder-wrap" id="sc-viewfinder-wrap">
                 <div id="qr-reader">
                     <div class="sc-camera-placeholder" id="camera-init-box">
                         <div class="sc-camera-icon">📷</div>
@@ -970,7 +924,7 @@ Gate Security Scanner - <?= e($event['name'] ?? 'Evently') ?>
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.6rem; padding:0 0.35rem;">
-                <small style="color:rgb(var(--muted)); font-size:0.78rem;">💡 Tap viewfinder to trigger autofocus</small>
+                <small style="color:rgb(var(--muted)); font-size:0.78rem;">Keep the QR code centered in the frame</small>
                 <button type="button" id="sec-torch-toggle-btn" onclick="toggleSecurityTorch()" class="sc-btn-upload" style="display:none; padding:0.35rem 0.85rem; font-size:0.8rem; font-weight:700; border-radius:8px;" title="Toggle Flashlight">
                     ⚡ Torch
                 </button>
@@ -1238,9 +1192,7 @@ function handleScanResponse(data, code) {
 var secScanner = window.EventlyyScanner
     ? window.EventlyyScanner.createController({
         containerId: 'qr-reader',
-        focusWrapperId: 'sc-viewfinder-wrap',
         torchBtnId: 'sec-torch-toggle-btn',
-        cooldownMs: 2600,
         onError: renderCameraError,
         onVerify: function(code) {
             var processingOverlay = document.getElementById('scan-processing');
@@ -1258,6 +1210,7 @@ var secScanner = window.EventlyyScanner
                 EventlyyScanner.playSound('error');
                 EventlyyScanner.vibrate('error');
                 showScanAlert(err.message || 'Network error. Please check connection.', false, 'error');
+                if (secScanner) secScanner.resumeNow();
             })
             .finally(function() {
                 if (processingOverlay) processingOverlay.style.display = 'none';
@@ -1331,6 +1284,7 @@ function switchMode(mode) {
         manualMode.classList.remove('active');
         btnCamera.classList.add('active');
         btnManual.classList.remove('active');
+        startQrScanner();
     }
 }
 
@@ -1343,11 +1297,6 @@ function clearScanLog() {
             '<span class="sc-log-badge sc-log-in">READY</span></div>';
     }
 }
-
-document.addEventListener('DOMContentLoaded', function() {
-    var isSecure = window.isSecureContext || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (isSecure) startQrScanner();
-});
 
 window.addEventListener('beforeunload', function() {
     stopQrScanner();

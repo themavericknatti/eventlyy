@@ -116,6 +116,12 @@ class HomeController extends Controller
      */
     public function postSupport(Request $request)
     {
+        $successMessage = 'Thank you! Your support message has been sent successfully. Our team will get back to you shortly.';
+        if ($request->getString('website') !== '') {
+            \Ace\Application::$app->session->setFlash('success', $successMessage);
+            return redirect('/support');
+        }
+
         $name = $request->getString('name');
         $email = $request->getString('email');
         $subject = $request->getString('subject', 'general');
@@ -126,8 +132,38 @@ class HomeController extends Controller
             return redirect('/support');
         }
 
+        $allowedSubjects = ['general', 'account', 'tickets', 'hosting', 'sponsorship', 'donation', 'careers', 'bug'];
+        if (!in_array($subject, $allowedSubjects, true)) {
+            \Ace\Application::$app->session->setFlash('error', 'Please select a valid support topic.');
+            return redirect('/support');
+        }
+
+        if (strlen($name) > 1020 || strlen($email) > 254 || strlen($message) > 20000) {
+            \Ace\Application::$app->session->setFlash('error', 'Please shorten your name, email, or message and try again.');
+            return redirect('/support');
+        }
+
+        if (preg_match('/^\s*test(?:[\s.!?]+test)*[.!?]*\s*$/i', $message)) {
+            \Ace\Application::$app->session->setFlash('error', 'Please describe your support issue in more detail.');
+            return redirect('/support');
+        }
+
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             \Ace\Application::$app->session->setFlash('error', 'Please provide a valid email address.');
+            return redirect('/support');
+        }
+
+        try {
+            $limiter = new \App\Services\SupportSubmissionLimiter();
+            $isAllowed = $limiter->isAllowed($_SERVER['REMOTE_ADDR'] ?? '', $email);
+        } catch (\RuntimeException $e) {
+            error_log('Support form rate-limit error: ' . $e->getMessage());
+            \Ace\Application::$app->session->setFlash('error', 'Support is temporarily unavailable. Please try again later.');
+            return redirect('/support');
+        }
+
+        if (!$isAllowed) {
+            \Ace\Application::$app->session->setFlash('error', 'You have sent too many support requests. Please try again later.');
             return redirect('/support');
         }
 
@@ -145,7 +181,7 @@ class HomeController extends Controller
                 'message' => $message
             ]);
 
-            \Ace\Application::$app->session->setFlash('success', 'Thank you! Your support message has been sent successfully. Our team will get back to you shortly.');
+            \Ace\Application::$app->session->setFlash('success', $successMessage);
         } catch (\Exception $e) {
             error_log("Support form submission error: " . $e->getMessage());
             \Ace\Application::$app->session->setFlash('error', 'Failed to send message. Please try again later.');

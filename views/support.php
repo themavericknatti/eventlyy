@@ -284,16 +284,20 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
                 <form id="support-contact-form" method="POST" action="{{ route('support') }}">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="send_support_message" />
+                    <div aria-hidden="true" style="position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden;">
+                        <label for="contact-website">Website</label>
+                        <input type="text" name="website" id="contact-website" tabindex="-1" autocomplete="off" />
+                    </div>
                     
                     <div class="vn-sp-form-fields">
                         <div>
                             <label for="contact-name">Full Name</label>
-                            <input type="text" name="name" id="contact-name" placeholder="Your full name" required value="<?= e($usrName) ?>" autocomplete="name" />
+                            <input type="text" name="name" id="contact-name" placeholder="Your full name" required maxlength="255" value="<?= e($usrName) ?>" autocomplete="name" />
                         </div>
 
                         <div>
                             <label for="contact-email">Electronic Mail</label>
-                            <input type="email" name="email" id="contact-email" placeholder="you@example.com" required value="<?= e($usrEmail) ?>" autocomplete="email" />
+                            <input type="email" name="email" id="contact-email" placeholder="you@example.com" required maxlength="254" value="<?= e($usrEmail) ?>" autocomplete="email" />
                         </div>
 
                         <div>
@@ -313,7 +317,7 @@ $supportEmail = site_setting('support_email', 'support@eventlyy.com');
 
                         <div>
                             <label for="contact-message">Narrative Message</label>
-                            <textarea name="message" id="contact-message" rows="5" placeholder="Detail your inquiry or circumstances here..." required></textarea>
+                            <textarea name="message" id="contact-message" rows="5" placeholder="Detail your inquiry or circumstances here..." required maxlength="5000"></textarea>
                         </div>
 
                         <button type="submit" class="vn-sp-dispatch-btn">

@@ -20,20 +20,34 @@ echo "==========================================\n";
 
 // Boot up basic app variables
 $appConfig = require_once $rootDir . '/config/app.php';
-$dbConfig = require_once $rootDir . '/config/database.php';
-$config = array_merge($appConfig, ['db' => $dbConfig]);
+$config = $appConfig;
 
 $app = null;
 try {
     $app = new Application($rootDir, $config);
 } catch (\Throwable $e) {
-    if (in_array($command, ['migrate', 'migrate:rollback', 'migrate:status'])) {
+    if (in_array($command, ['migrate', 'migrate:rollback', 'migrate:status', 'email:queue'])) {
         echo "❌ Database Error: " . $e->getMessage() . "\n\n";
         exit(1);
     }
 }
 
 switch ($command) {
+    case 'email:queue':
+        if (!$app || !$app->db) {
+            fwrite(STDERR, "❌ Error: Database config is empty.\n");
+            exit(1);
+        }
+        $limit = isset($args[2]) ? max(1, min(100, (int)$args[2])) : 20;
+        try {
+            $result = \Ace\EmailQueue::processQueue($limit);
+            echo "Email queue: " . json_encode($result, JSON_UNESCAPED_SLASHES) . "\n";
+        } catch (\Throwable $e) {
+            fwrite(STDERR, "❌ Email queue worker failed: " . $e->getMessage() . "\n");
+            exit(1);
+        }
+        break;
+
     case 'migrate':
         echo "🏃 Running migrations...\n";
         try {
@@ -205,6 +219,7 @@ switch ($command) {
     default:
         echo "Available Commands:\n";
         echo "  serve                    Starts the local development server (like artisan serve).\n";
+        echo "  email:queue [limit]      Processes pending transactional emails.\n";
         echo "  migrate                  Runs database schemas migrations.\n";
         echo "  migrate:rollback         Rolls back the last migration batch.\n";
         echo "  migrate:status           Displays the status of all migrations.\n";

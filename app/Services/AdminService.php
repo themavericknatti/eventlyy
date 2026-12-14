@@ -64,6 +64,10 @@ class AdminService
 
         // 4. Financial Analytics
         $completionHours = event_completion_hours();
+        $platformFeePercent = max(0.00, min(100.00, (float)site_setting('platform_fee', 5)));
+        $extraChargeAmount = max(0.00, (float)site_setting('extra_charge', 100.00));
+        $platformFeeRateSql = number_format($platformFeePercent / 100, 8, '.', '');
+        $hostRetentionRateSql = number_format(1 - ($platformFeePercent / 100), 8, '.', '');
 
         // Total online tickets sold price across all events (pure sold ticket prices, excluding comped/issued)
         $totalTicketSales = (float)$db->query("
@@ -81,24 +85,10 @@ class AdminService
               AND t.is_issued = 1
         ")->fetchColumn();
 
-        // Platform Profit (retained convenience fees & absorbed 5% fees)
-        $platformProfit = (float)$db->query("
-            SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0.00)
-            FROM transactions
-            WHERE type = 'payment' AND status = 'completed'
-        ")->fetchColumn();
-
-        if ($platformProfit == 0 && $totalTicketSales > 0) {
-            $platformProfit = (float)$db->query("
-                SELECT COALESCE(SUM(
-                    CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price * 0.05 + 100 ELSE t.price * 0.05 END
-                ), 0.00)
-                FROM tickets t
-                INNER JOIN events e ON t.event_id = e.id
-                WHERE t.status = 'Paid'
-                  AND (t.is_issued = 0 OR t.is_issued IS NULL)
-            ")->fetchColumn();
-        }
+        // Gross platform fee income includes buyer-paid charges and the host-retained fee.
+        // The latter is reconstructed at the current configured rate because older tickets
+        // do not store the percentage that was active when they were purchased.
+        $platformProfit = $this->getPlatformIncome($db);
 
         // Gross Platform Volume (Gross inflow through platform = Ticket Sales + Platform Charges)
         $grossRevenue = (float)$db->query("
@@ -107,14 +97,10 @@ class AdminService
             WHERE type = 'payment' AND status = 'completed'
         ")->fetchColumn();
 
-        if ($grossRevenue == 0) {
-            $grossRevenue = $totalTicketSales + $platformProfit;
-        }
-
-        // Total Host Share (Net Entitlement across all events based strictly on ticket sold price)
+        // Host payout entitlement is based only on paid online ticket sales.
         $totalHostShare = (float)$db->query("
             SELECT COALESCE(SUM(
-                CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END
+                CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRateSql} END
             ), 0.00)
             FROM tickets t
             INNER JOIN events e ON t.event_id = e.id
@@ -129,13 +115,11 @@ class AdminService
                 COALESCE(SUM(fee_amount), 0.00) as total_activity_fees,
                 COUNT(*) as total_activity_orders
             FROM transactions
-            WHERE payment_method = 'paystack_powervote' AND status = 'completed'
+            WHERE type = 'payment' AND payment_method = 'paystack_powervote' AND status = 'completed'
         ")->fetch(\PDO::FETCH_ASSOC) ?: [];
         $totalActivitySales = (float)($actStats['total_activity_sales'] ?? 0.00);
         $totalActivityFees = (float)($actStats['total_activity_fees'] ?? 0.00);
         $totalActivityOrders = (int)($actStats['total_activity_orders'] ?? 0);
-        $activityHostShare = max(0.00, $totalActivitySales - $totalActivityFees);
-        $totalHostShare += $activityHostShare;
 
         // Disbursed Host Payouts (Processed / Completed payouts)
         $disbursedPayouts = (float)$db->query("
@@ -165,13 +149,9 @@ class AdminService
                        WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
                    ), 0.00) as ticket_sales,
                    COALESCE((
-                       SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * 0.95 END) FROM tickets t 
+                       SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRateSql} END) FROM tickets t
                        WHERE t.event_id = e.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)
-                   ), 0.00) as net_ticket_sales,
-                   COALESCE((
-                       SELECT SUM(tx.total_amount - tx.fee_amount) FROM transactions tx
-                       WHERE tx.event_id = e.id AND tx.payment_method = 'paystack_powervote' AND tx.status = 'completed'
-                   ), 0.00) as activity_net
+                   ), 0.00) as net_ticket_sales
             FROM events e
         ");
         $allEvents = $stmtEvents->fetchAll(\PDO::FETCH_ASSOC) ?: [];
@@ -182,8 +162,7 @@ class AdminService
 
         foreach ($allEvents as $evRow) {
             $tSales = (float)$evRow['ticket_sales'];
-            $actNet = (float)($evRow['activity_net'] ?? 0.00);
-            $evNet = round((float)($evRow['net_ticket_sales'] ?? (!empty($evRow['pass_fee']) ? $tSales : round($tSales * 0.95, 2))), 2) + $actNet;
+            $evNet = round((float)($evRow['net_ticket_sales'] ?? (!empty($evRow['pass_fee']) ? $tSales : round($tSales * $hostRetentionRateSql, 2))), 2);
             $evTime = strtotime($evRow['date']);
             $isPassed = ($evTime + ($completionHours * 3600)) < $now || in_array($evRow['status'], ['completed', 'past']);
 
@@ -220,6 +199,117 @@ class AdminService
         // Total undisbursed host funds in platform custody
         $totalUndisbursedHostFunds = max(0.00, round($totalHostShare - $disbursedPayouts, 2));
 
+        $eventFinancials = $db->query("
+            SELECT e.id, e.name, e.date, e.status,
+                   COALESCE((
+                       SELECT SUM(t.price)
+                       FROM tickets t
+                       WHERE t.event_id = e.id AND t.status = 'Paid'
+                         AND (t.is_issued = 0 OR t.is_issued IS NULL)
+                   ), 0.00) as ticket_sales,
+                   COALESCE((
+                       SELECT SUM(CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRateSql} END)
+                       FROM tickets t
+                       WHERE t.event_id = e.id AND t.status = 'Paid'
+                         AND (t.is_issued = 0 OR t.is_issued IS NULL)
+                   ), 0.00) as ticket_host_share,
+                   COALESCE((
+                       SELECT SUM(tx.fee_amount)
+                       FROM transactions tx
+                       WHERE tx.event_id = e.id AND tx.type = 'payment'
+                         AND tx.status IN ('completed', 'refunded', 'partially_refunded')
+                   ), 0.00) as recorded_platform_fees,
+                   COALESCE((
+                       SELECT SUM(tx.extra_charge_amount)
+                       FROM transactions tx
+                       WHERE tx.event_id = e.id AND tx.type = 'payment'
+                         AND tx.status IN ('completed', 'refunded', 'partially_refunded')
+                   ), 0.00) as fixed_charges,
+                   COALESCE((
+                       SELECT SUM(t.price * {$platformFeeRateSql})
+                       FROM tickets t
+                       WHERE t.event_id = e.id
+                         AND COALESCE(t.pass_fee, e.pass_fee) = 0
+                         AND (t.is_issued = 0 OR t.is_issued IS NULL)
+                         AND (
+                             t.status = 'Paid'
+                             OR (t.status = 'Cancelled' AND t.status_detail = 'Refunded')
+                         )
+                   ), 0.00) as host_absorbed_fee_estimate,
+                   COALESCE((
+                       SELECT SUM(oa.total_price * {$platformFeeRateSql})
+                       FROM order_addons oa
+                       INNER JOIN transactions tx ON tx.id = oa.transaction_id
+                       WHERE oa.event_id = e.id AND oa.redemption_status != 'cancelled'
+                         AND COALESCE(e.pass_fee, 1) = 0
+                         AND tx.type = 'payment' AND tx.status = 'completed'
+                   ), 0.00) as addon_absorbed_fee_estimate,
+                   COALESCE((
+                       SELECT SUM(oa.total_price)
+                       FROM order_addons oa
+                       INNER JOIN transactions tx ON tx.id = oa.transaction_id
+                       WHERE oa.event_id = e.id AND oa.redemption_status != 'cancelled'
+                         AND tx.type = 'payment' AND tx.status = 'completed'
+                   ), 0.00) as addon_sales,
+                   COALESCE((
+                       SELECT SUM(tx.total_amount)
+                       FROM transactions tx
+                       WHERE tx.event_id = e.id AND tx.type = 'payment'
+                         AND tx.payment_method = 'paystack_powervote' AND tx.status = 'completed'
+                   ), 0.00) as activity_sales,
+                   COALESCE((
+                       SELECT SUM(lp.amount)
+                       FROM layaway_payments lp
+                       INNER JOIN tickets t ON t.id = lp.layaway_ticket_id
+                       WHERE t.event_id = e.id AND t.status = 'Layaway'
+                         AND lp.status = 'completed' AND lp.payment_method != 'event_credit'
+                   ), 0.00) as layaway_cash_held,
+                   COALESCE((
+                       SELECT SUM(lp.amount)
+                       FROM layaway_payments lp
+                       INNER JOIN tickets t ON t.id = lp.layaway_ticket_id
+                       WHERE t.event_id = e.id AND t.status = 'Layaway'
+                         AND lp.status = 'completed' AND lp.payment_method = 'event_credit'
+                   ), 0.00) as layaway_credits_applied,
+                   COALESCE((
+                       SELECT SUM(GREATEST(0.00, t.price - COALESCE((
+                           SELECT SUM(lp.amount)
+                           FROM layaway_payments lp
+                           WHERE lp.layaway_ticket_id = t.id AND lp.status = 'completed'
+                       ), 0.00)))
+                       FROM tickets t
+                       WHERE t.event_id = e.id AND t.status = 'Layaway'
+                   ), 0.00) as layaway_balance,
+                   COALESCE((
+                       SELECT SUM(t.price)
+                       FROM tickets t
+                       WHERE t.event_id = e.id AND t.status = 'Cancelled'
+                         AND t.status_detail = 'Refunded'
+                   ), 0.00) as refunded_ticket_value,
+                   COALESCE((
+                       SELECT SUM(p.amount)
+                       FROM payouts p
+                       WHERE p.event_id = e.id AND p.status IN ('processed', 'completed')
+                   ), 0.00) as payouts_disbursed,
+                   COALESCE((
+                       SELECT SUM(p.amount)
+                       FROM payouts p
+                       WHERE p.event_id = e.id AND p.status = 'pending'
+                   ), 0.00) as payouts_pending
+            FROM events e
+            ORDER BY e.date DESC, e.id DESC
+        ")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+        foreach ($eventFinancials as &$financialEvent) {
+            $financialEvent['platform_income'] =
+                (float)$financialEvent['recorded_platform_fees']
+                + (float)$financialEvent['fixed_charges']
+                + (float)$financialEvent['host_absorbed_fee_estimate']
+                + (float)$financialEvent['addon_absorbed_fee_estimate'];
+            $financialEvent['host_share'] = (float)$financialEvent['ticket_host_share'];
+        }
+        unset($financialEvent);
+
         // 5. Monthly Analytics (Past 12 Months Timeline for Charts)
         $monthlyLabels = [];
         $monthlyRevenue = [];
@@ -240,12 +330,15 @@ class AdminService
             $revStmt->execute(['m' => $monthKey]);
             $monthlyRevenue[] = (float)$revStmt->fetchColumn();
 
-            $profStmt = $db->prepare("
-                SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0) FROM transactions 
-                WHERE status = 'completed' AND DATE_FORMAT(created_at, '%Y-%m') = :m
-            ");
-            $profStmt->execute(['m' => $monthKey]);
-            $monthlyProfit[] = (float)$profStmt->fetchColumn();
+            $monthlyProfit[] = $this->getPlatformIncome(
+                $db,
+                "DATE_FORMAT(created_at, '%Y-%m') = :m",
+                ['m' => $monthKey],
+                "DATE_FORMAT(t.purchase_date, '%Y-%m') = :m",
+                ['m' => $monthKey],
+                "DATE_FORMAT(tx.created_at, '%Y-%m') = :m",
+                ['m' => $monthKey]
+            );
 
             $userStmt = $db->prepare("
                 SELECT COUNT(*) FROM users WHERE DATE_FORMAT(created_at, '%Y-%m') = :m
@@ -273,25 +366,43 @@ class AdminService
             SELECT COALESCE(SUM(total_amount), 0) FROM transactions WHERE type = 'payment' AND status = 'completed' AND DATE(created_at) = CURDATE()
         ")->fetchColumn();
 
-        $todayFees = (float)$db->query("
-            SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0) FROM transactions WHERE status = 'completed' AND DATE(created_at) = CURDATE()
-        ")->fetchColumn();
+        $todayFees = $this->getPlatformIncome(
+            $db,
+            "DATE(created_at) = CURDATE()",
+            [],
+            "DATE(t.purchase_date) = CURDATE()",
+            [],
+            "DATE(tx.created_at) = CURDATE()",
+            []
+        );
 
         $weekRevenue = (float)$db->query("
             SELECT COALESCE(SUM(total_amount), 0) FROM transactions WHERE type = 'payment' AND status = 'completed' AND YEARWEEK(created_at, 1) = YEARWEEK(CURDATE(), 1)
         ")->fetchColumn();
 
-        $weekFees = (float)$db->query("
-            SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0) FROM transactions WHERE status = 'completed' AND YEARWEEK(created_at, 1) = YEARWEEK(CURDATE(), 1)
-        ")->fetchColumn();
+        $weekFees = $this->getPlatformIncome(
+            $db,
+            "YEARWEEK(created_at, 1) = YEARWEEK(CURDATE(), 1)",
+            [],
+            "YEARWEEK(t.purchase_date, 1) = YEARWEEK(CURDATE(), 1)",
+            [],
+            "YEARWEEK(tx.created_at, 1) = YEARWEEK(CURDATE(), 1)",
+            []
+        );
 
         $monthRevenue = (float)$db->query("
             SELECT COALESCE(SUM(total_amount), 0) FROM transactions WHERE type = 'payment' AND status = 'completed' AND MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())
         ")->fetchColumn();
 
-        $monthFees = (float)$db->query("
-            SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0) FROM transactions WHERE status = 'completed' AND MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())
-        ")->fetchColumn();
+        $monthFees = $this->getPlatformIncome(
+            $db,
+            "MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())",
+            [],
+            "MONTH(t.purchase_date) = MONTH(CURDATE()) AND YEAR(t.purchase_date) = YEAR(CURDATE())",
+            [],
+            "MONTH(tx.created_at) = MONTH(CURDATE()) AND YEAR(tx.created_at) = YEAR(CURDATE())",
+            []
+        );
 
         $monthPayouts = (float)$db->query("
             SELECT COALESCE(SUM(amount), 0) FROM payouts WHERE status IN ('processed', 'completed') AND MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())
@@ -340,7 +451,9 @@ class AdminService
 
         // 8. Recent Audit Trail / Financial Transactions
         $auditTrail = $db->query("
-            SELECT t.*, e.name as event_name
+            SELECT t.*, e.name as event_name,
+                   (t.fee_amount + t.extra_charge_amount) as platform_fee,
+                   (t.total_amount - t.fee_amount - t.extra_charge_amount) as net_amount
             FROM transactions t
             LEFT JOIN events e ON t.event_id = e.id
             ORDER BY t.created_at DESC
@@ -462,6 +575,9 @@ class AdminService
             'total_issued_nominal' => $totalIssuedNominal,
             'platform_profit' => $platformProfit,
             'platform_profit_rate' => $platformProfitRate,
+            'event_financials' => $eventFinancials,
+            'platform_fee_percent' => $platformFeePercent,
+            'extra_charge_amount' => $extraChargeAmount,
             'total_host_share' => $totalHostShare,
             'disbursed_payouts' => $disbursedPayouts,
             'pending_payouts' => $pendingPayoutRequests,
@@ -502,5 +618,62 @@ class AdminService
             'recent_ticket_purchases' => $recentTicketPurchases,
             'today_tickets' => $todayTickets,
         ];
+    }
+
+    private function getPlatformIncome(
+        \PDO $db,
+        string $transactionPeriod = '',
+        array $transactionParams = [],
+        string $ticketPeriod = '',
+        array $ticketParams = [],
+        string $addonPeriod = '',
+        array $addonParams = []
+    ): float {
+        $transactionCondition = $transactionPeriod !== '' ? " AND {$transactionPeriod}" : '';
+        $ticketCondition = $ticketPeriod !== '' ? " AND {$ticketPeriod}" : '';
+        $addonCondition = $addonPeriod !== '' ? " AND {$addonPeriod}" : '';
+        $platformFeeRate = max(0.00, min(100.00, (float)site_setting('platform_fee', 5))) / 100;
+        $platformFeeRateSql = number_format($platformFeeRate, 8, '.', '');
+
+        $transactionStmt = $db->prepare("
+            SELECT COALESCE(SUM(fee_amount + extra_charge_amount), 0.00)
+            FROM transactions
+            WHERE type = 'payment'
+              AND status IN ('completed', 'refunded', 'partially_refunded')
+              {$transactionCondition}
+        ");
+        $transactionStmt->execute($transactionParams);
+        $recordedIncome = (float)$transactionStmt->fetchColumn();
+
+        $ticketStmt = $db->prepare("
+            SELECT COALESCE(SUM(t.price * {$platformFeeRateSql}), 0.00)
+            FROM tickets t
+            INNER JOIN events e ON e.id = t.event_id
+            WHERE COALESCE(t.pass_fee, e.pass_fee) = 0
+              AND (t.is_issued = 0 OR t.is_issued IS NULL)
+              AND (
+                  t.status = 'Paid'
+                  OR (t.status = 'Cancelled' AND t.status_detail = 'Refunded')
+              )
+              {$ticketCondition}
+        ");
+        $ticketStmt->execute($ticketParams);
+        $hostAbsorbedIncome = (float)$ticketStmt->fetchColumn();
+
+        $addonStmt = $db->prepare("
+            SELECT COALESCE(SUM(oa.total_price * {$platformFeeRateSql}), 0.00)
+            FROM order_addons oa
+            INNER JOIN events e ON e.id = oa.event_id
+            INNER JOIN transactions tx ON tx.id = oa.transaction_id
+            WHERE COALESCE(e.pass_fee, 1) = 0
+              AND oa.redemption_status != 'cancelled'
+              AND tx.type = 'payment'
+              AND tx.status = 'completed'
+              {$addonCondition}
+        ");
+        $addonStmt->execute($addonParams);
+        $hostAbsorbedAddonIncome = (float)$addonStmt->fetchColumn();
+
+        return $recordedIncome + $hostAbsorbedIncome + $hostAbsorbedAddonIncome;
     }
 }

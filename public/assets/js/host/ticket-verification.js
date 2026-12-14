@@ -141,9 +141,7 @@
     var controller = window.EventlyyScanner
         ? window.EventlyyScanner.createController({
             containerId: 'qr-scanner',
-            focusWrapperId: 'scanner-preview-wrapper',
             torchBtnId: 'tv-torch-toggle-btn',
-            cooldownMs: 2600,
             onStatus: updateStatus,
             onError: function (msg) {
                 updateStatus('⚠️ ' + msg, 'error');
@@ -162,6 +160,7 @@
                     renderResult(data, code);
                 })
                 .catch(function (err) {
+                    if (controller) controller.resumeNow();
                     EventlyyScanner.playSound('error');
                     EventlyyScanner.vibrate('error');
                     updateStatus('❌ ' + (err.message || 'Network error'), 'error');
@@ -205,7 +204,7 @@
             if (manualInputView) manualInputView.classList.add('hidden');
             toggleScannerBtn.classList.add('hidden');
             if (toggleManualInputBtn) toggleManualInputBtn.classList.remove('hidden');
-            if (controller) setTimeout(function () { controller.start(); }, 80);
+            if (controller) controller.start();
         });
     }
 

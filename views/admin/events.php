@@ -794,7 +794,7 @@ main.container:has(.ae-page) {
         </span>
         <div class="ae-stat-body">
             <span class="ae-stat-num" style="color:#10b981;"><?= format_price($total_platform_profit ?? 0) ?></span>
-            <span class="ae-stat-lbl">Platform Profit</span>
+            <span class="ae-stat-lbl">Gross Platform Fee Income</span>
         </div>
     </div>
 </section>
@@ -960,15 +960,15 @@ main.container:has(.ae-page) {
                     </div>
 
                     <div>
-                        <span class="ae-card-metric-lbl">Gross &amp; Host</span>
+                        <span class="ae-card-metric-lbl">Gross Sales / Ticket Payout</span>
                         <div style="font-size:0.84rem; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums;"><?= format_price($ev['gross_revenue'] ?? 0) ?></div>
-                        <span style="font-size:0.72rem; color:#10b981; font-weight:700;">Host: <?= format_price($ev['host_earnings'] ?? 0) ?></span>
+                        <span style="font-size:0.72rem; color:#10b981; font-weight:700;">Ticket entitlement: <?= format_price($ev['host_earnings'] ?? 0) ?></span>
                     </div>
 
                     <div>
-                        <span class="ae-card-metric-lbl">Platform Profit</span>
+                        <span class="ae-card-metric-lbl">Platform Fee Income</span>
                         <div style="font-size:0.86rem; font-weight:800; color:#10b981; margin-top:2px; font-variant-numeric:tabular-nums;"><?= format_price($ev['platform_profit'] ?? 0) ?></div>
-                        <span style="font-size:0.68rem; color:rgb(var(--muted));">Fees &amp; Net</span>
+                        <span style="font-size:0.68rem; color:rgb(var(--muted));">Before provider costs</span>
                     </div>
                 </div>
 
@@ -1158,7 +1158,7 @@ if (delCancel) {
 function exportEventsCsv() {
     const cards = document.querySelectorAll('#events-cards .ae-event-card[data-event-name]');
     if (!cards.length) return;
-    const csvRows = [['Event Name', 'Date', 'Venue', 'Organizer', 'Sold/Capacity', 'Gross Revenue', 'Platform Profit', 'Status']];
+    const csvRows = [['Event Name', 'Date', 'Venue', 'Organizer', 'Sold/Capacity', 'Gross Revenue', 'Gross Platform Fee Income', 'Status']];
     cards.forEach(card => {
         const vals = [
             card.dataset.eventName || '',
