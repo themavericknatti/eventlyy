@@ -34,13 +34,18 @@ class AdminController extends Controller
         $this->adminService = new AdminService();
     }
 
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         // Automatically synchronize event auto-completions and pending payout requests
         (new \App\Services\AutoPayoutService())->processAutoPayouts();
 
         // Fetch dashboard data via AdminService
-        $data = $this->adminService->getDashboardData();
+        $params = $request->getBody();
+        $requestedFinancialPage = $params['financial_page'] ?? 1;
+        $financialPage = is_scalar($requestedFinancialPage) && is_numeric($requestedFinancialPage)
+            ? max(1, (int)$requestedFinancialPage)
+            : 1;
+        $data = $this->adminService->getDashboardData($financialPage);
 
         // Render the admin dashboard view with data
         return $this->render('admin/dashboard', $data);

@@ -39,6 +39,35 @@ Support Inquiries - Admin Panel
     margin-bottom: 1.5rem;
 }
 
+.support-filter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.support-clear-form {
+    margin: 0;
+}
+
+.support-clear-button {
+    padding: 0.5rem 0.85rem;
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.support-clear-button:hover {
+    background: rgba(239, 68, 68, 0.18);
+}
+
 .support-filter-pills {
     display: flex;
     gap: 0.45rem;
@@ -114,6 +143,7 @@ Support Inquiries - Admin Panel
     border: 1px solid rgba(var(--muted), 0.12);
     border-radius: 18px;
     padding: 1.35rem;
+    min-width: 0;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -286,6 +316,7 @@ Support Inquiries - Admin Panel
     color: rgb(var(--text));
     white-space: pre-wrap;
     word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 /* ── Empty State ── */
@@ -312,15 +343,20 @@ Support Inquiries - Admin Panel
     font-size: 0.9rem;
 }
 
-/* ══ Tablet (<= 768px) ══ */
-@media (max-width: 768px) {
+/* ══ Tablet ══ */
+@media (max-width: 900px) {
     .support-filters {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .support-search {
+    .support-filter-actions {
+        justify-content: stretch;
         width: 100%;
+    }
+
+    .support-search {
+        flex: 1 1 320px;
     }
 
     .support-search input[type="text"] {
@@ -337,6 +373,10 @@ Support Inquiries - Admin Panel
         width: 100%;
     }
 
+    .support-actions > form {
+        display: flex;
+    }
+
     .support-action-btn {
         flex: 1;
         justify-content: center;
@@ -346,6 +386,11 @@ Support Inquiries - Admin Panel
 
 /* ══ Mobile (<= 480px) ══ */
 @media (max-width: 480px) {
+    .support-filter-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .support-filter-pills {
         width: 100%;
         overflow-x: auto;
@@ -368,6 +413,18 @@ Support Inquiries - Admin Panel
     .support-inquiry-card {
         padding: 1rem;
         border-radius: 14px;
+    }
+
+    .support-filter-actions,
+    .support-search,
+    .support-clear-form,
+    .support-clear-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .support-search button {
+        flex-shrink: 0;
     }
 
     .support-card-name {
@@ -419,12 +476,22 @@ Support Inquiries - Admin Panel
         </a>
     </div>
 
-    <!-- Search Box -->
-    <form method="GET" action="" class="support-search">
-        <input type="hidden" name="status" value="<?= e($currentStatus) ?>" />
-        <input type="text" name="q" value="<?= e($search) ?>" placeholder="Search name, email, topic..." />
-        <button type="submit">🔍 Search</button>
-    </form>
+    <div class="support-filter-actions">
+        <form method="GET" action="" class="support-search">
+            <input type="hidden" name="status" value="<?= e($currentStatus) ?>" />
+            <input type="text" name="q" value="<?= e($search) ?>" placeholder="Search name, email, topic..." />
+            <button type="submit">🔍 Search</button>
+        </form>
+        <?php $unresolvedCount = (int)($counts['new_count'] ?? 0) + (int)($counts['read_count'] ?? 0); ?>
+        <?php if ($unresolvedCount > 0): ?>
+            <form method="POST" action="{{ route('admin/support') }}" class="support-clear-form"
+                  onsubmit="return confirm('Delete all <?= $unresolvedCount ?> new and read support inquiries? This cannot be undone. Resolved inquiries will be kept.');">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="clear_unresolved" />
+                <button type="submit" class="support-clear-button">🗑️ Clear unresolved (<?= $unresolvedCount ?>)</button>
+            </form>
+        <?php endif; ?>
+    </div>
 </div>
 
 <!-- Inquiries List -->

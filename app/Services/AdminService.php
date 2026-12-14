@@ -9,7 +9,7 @@ class AdminService
     /**
      * Get comprehensive dashboard aggregates, analytics, financial metrics, and recent activity audit.
      */
-    public function getDashboardData(): array
+    public function getDashboardData(int $financialPage = 1): array
     {
         $db = Application::$app->db->pdo;
         AutoPayoutService::ensureTicketsPassFeeColumn($db);
@@ -200,7 +200,7 @@ class AdminService
         $totalUndisbursedHostFunds = max(0.00, round($totalHostShare - $disbursedPayouts, 2));
 
         $eventFinancials = $db->query("
-            SELECT e.id, e.name, e.date, e.status,
+            SELECT e.id, e.name, e.date, e.status, e.recurrence_group_id,
                    COALESCE((
                        SELECT SUM(t.price)
                        FROM tickets t
@@ -299,6 +299,53 @@ class AdminService
             FROM events e
             ORDER BY e.date DESC, e.id DESC
         ")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+        $financialTotals = [
+            'ticket_sales',
+            'ticket_host_share',
+            'recorded_platform_fees',
+            'fixed_charges',
+            'host_absorbed_fee_estimate',
+            'addon_absorbed_fee_estimate',
+            'addon_sales',
+            'activity_sales',
+            'layaway_cash_held',
+            'layaway_credits_applied',
+            'layaway_balance',
+            'refunded_ticket_value',
+            'payouts_disbursed',
+            'payouts_pending',
+        ];
+        $financialGroups = [];
+        foreach ($eventFinancials as $financialEvent) {
+            $seriesId = trim((string)($financialEvent['recurrence_group_id'] ?? ''));
+            $groupKey = $seriesId !== ''
+                ? 'series:' . $seriesId
+                : 'event:' . (string)$financialEvent['id'];
+
+            if (!isset($financialGroups[$groupKey])) {
+                $financialEvent['occurrence_count'] = 1;
+                $financialGroups[$groupKey] = $financialEvent;
+                continue;
+            }
+
+            $financialGroups[$groupKey]['occurrence_count']++;
+            foreach ($financialTotals as $field) {
+                $financialGroups[$groupKey][$field] =
+                    (float)$financialGroups[$groupKey][$field] + (float)$financialEvent[$field];
+            }
+        }
+        $eventFinancials = array_values($financialGroups);
+
+        $financialPageSize = 10;
+        $financialTotal = count($eventFinancials);
+        $financialPages = max(1, (int)ceil($financialTotal / $financialPageSize));
+        $financialPage = min(max(1, $financialPage), $financialPages);
+        $eventFinancials = array_slice(
+            $eventFinancials,
+            ($financialPage - 1) * $financialPageSize,
+            $financialPageSize
+        );
 
         foreach ($eventFinancials as &$financialEvent) {
             $financialEvent['platform_income'] =
@@ -576,6 +623,12 @@ class AdminService
             'platform_profit' => $platformProfit,
             'platform_profit_rate' => $platformProfitRate,
             'event_financials' => $eventFinancials,
+            'event_financials_pagination' => [
+                'page' => $financialPage,
+                'pages' => $financialPages,
+                'total' => $financialTotal,
+                'per_page' => $financialPageSize,
+            ],
             'platform_fee_percent' => $platformFeePercent,
             'extra_charge_amount' => $extraChargeAmount,
             'total_host_share' => $totalHostShare,

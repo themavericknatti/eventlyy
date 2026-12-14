@@ -425,11 +425,11 @@ if (!in_array($activeTab, $validTabs)) {
         </div>
     </section>
 
-    <section class="form-card" style="margin-bottom:2rem;">
+    <section class="form-card" id="per-event-financials" style="margin-bottom:2rem;">
         <div class="au-table-header">
             <div>
                 <h2 style="margin:0; font-size:1.15rem; font-weight:800;">Per-event Financial Reconciliation</h2>
-                <p class="section-note" style="margin:0.25rem 0 0; font-size:0.82rem;">Ticket, platform-fee, add-on, activity, layaway, refund, and payout figures for every event.</p>
+                <p class="section-note" style="margin:0.25rem 0 0; font-size:0.82rem;">Ticket, platform-fee, add-on, activity, layaway, refund, and payout figures. Recurring series are combined into one row across their occurrences.</p>
             </div>
         </div>
         <div class="au-table-wrap" tabindex="0" role="region" aria-label="Per-event financial reconciliation">
@@ -459,6 +459,11 @@ if (!in_array($activeTab, $validTabs)) {
                                 <td>
                                     <strong><?= e($financialEvent['name'] ?? 'Unnamed event') ?></strong>
                                     <span style="display:block; font-size:0.76rem; color:var(--vn-ink-muted);"><?= e($financialEvent['status'] ?? '') ?></span>
+                                    <?php if ((int)($financialEvent['occurrence_count'] ?? 1) > 1): ?>
+                                        <span style="display:block; font-size:0.72rem; color:var(--vn-ink-muted);">
+                                            Recurring series · <?= (int)$financialEvent['occurrence_count'] ?> occurrences
+                                        </span>
+                                    <?php endif; ?>
                                 </td>
                                 <td><?= format_price($financialEvent['ticket_sales'] ?? 0) ?></td>
                                 <td>
@@ -480,6 +485,22 @@ if (!in_array($activeTab, $validTabs)) {
                 </tbody>
             </table>
         </div>
+        <?php $financialPagination = $event_financials_pagination ?? ['page' => 1, 'pages' => 1, 'total' => count($event_financials ?? [])]; ?>
+        <?php if ((int)$financialPagination['pages'] > 1): ?>
+            <nav aria-label="Per-event financial reconciliation pages" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+                <span class="section-note" style="font-size:0.82rem;">
+                    Page <?= (int)$financialPagination['page'] ?> of <?= (int)$financialPagination['pages'] ?> · <?= (int)$financialPagination['total'] ?> events / series
+                </span>
+                <div style="display:flex; gap:0.5rem;">
+                    <?php if ((int)$financialPagination['page'] > 1): ?>
+                        <a class="admin-action-btn" href="?financial_page=<?= (int)$financialPagination['page'] - 1 ?>#per-event-financials" style="text-decoration:none;">← Previous</a>
+                    <?php endif; ?>
+                    <?php if ((int)$financialPagination['page'] < (int)$financialPagination['pages']): ?>
+                        <a class="admin-action-btn" href="?financial_page=<?= (int)$financialPagination['page'] + 1 ?>#per-event-financials" style="text-decoration:none;">Next →</a>
+                    <?php endif; ?>
+                </div>
+            </nav>
+        <?php endif; ?>
         <p class="section-note" style="margin:0.75rem 0 0; font-size:0.78rem;">
             Gross platform fee income is before payment-provider costs, not net profit. Host-absorbed fees are estimated at the current configured rate. Host share and payout eligibility include paid online tickets only; add-ons and Power Vote sales are reported separately and excluded. Refunded ticket value reflects tickets marked refunded, not confirmation of a successful gateway refund. Layaway credits are non-cash value.
         </p>

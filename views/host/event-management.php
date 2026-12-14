@@ -302,13 +302,13 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
     <?php if (($layawayReservedAmount ?? 0) > 0): ?>
     <section style="margin-bottom:1.75rem;">
-        <div style="display:flex; align-items:center; gap:0.75rem; padding:0.85rem 1.15rem; border-radius:var(--vn-radius-md, 0.5rem); background:rgba(251, 191, 36, 0.08); border:1px solid rgba(251, 191, 36, 0.25);">
+        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; padding:0.85rem 1.15rem; border-radius:var(--vn-radius-md, 0.5rem); background:rgba(251, 191, 36, 0.08); border:1px solid rgba(251, 191, 36, 0.25);">
             <span style="font-size:1.3rem;">⏳</span>
             <div style="flex:1; min-width:0;">
-                <span style="font-size:0.82rem; font-weight:700; color:#b45309;">Layaway Reserved: <?= format_price($layawayReservedAmount) ?></span>
+                <span style="font-size:0.82rem; font-weight:700; color:#b45309; overflow-wrap:anywhere;">Layaway Reserved: <?= format_price($layawayReservedAmount) ?></span>
                 <span style="font-size:0.76rem; color:var(--vn-ink-muted, #6b7280); margin-left:0.5rem;">(<?= (int)$layawayActiveCount ?> active plan<?= (int)$layawayActiveCount !== 1 ? 's' : '' ?>)</span>
             </div>
-            <span style="font-size:0.74rem; color:var(--vn-ink-muted, #6b7280); text-align:right; max-width:260px;">Partial deposits locked until attendees complete full payment</span>
+            <span style="font-size:0.74rem; color:var(--vn-ink-muted, #6b7280); text-align:right; max-width:260px; min-width:0; overflow-wrap:anywhere;">Partial deposits locked until attendees complete full payment</span>
         </div>
     </section>
     <?php endif; ?>
@@ -2541,6 +2541,26 @@ main.container:has(.event-mgmt-wrapper) {
     overflow: hidden;
 }
 
+.attendee-card,
+.attendee-card-header,
+.attendee-card-user,
+.attendee-user-info,
+.attendee-card-meta-grid,
+.attendee-meta-cell,
+.attendee-card-actions {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.attendee-card .au-status-badge,
+.attendee-card .admin-action-btn,
+.attendee-card-header > .mgmt-tier-badge {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .attendee-card:hover {
     border-color: rgb(var(--brand) / 0.35);
 }
@@ -3105,6 +3125,18 @@ main.container:has(.event-mgmt-wrapper) {
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
+    min-width: 0;
+}
+.htd-pill {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+#htm-gate-desc {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 .htd-m-head-right {
     display: flex;

@@ -100,6 +100,19 @@ class AdminSupportController extends Controller
         $id = (int)($data['id'] ?? 0);
         $action = $data['action'] ?? '';
 
+        if ($action === 'clear_unresolved') {
+            $stmt = $db->prepare("DELETE FROM support_inquiries WHERE status IN ('new', 'read')");
+            $stmt->execute();
+            $deleted = $stmt->rowCount();
+            Application::$app->session->setFlash(
+                'success',
+                $deleted > 0
+                    ? "{$deleted} unresolved support inquiry/inquiries cleared."
+                    : 'There are no unresolved support inquiries to clear.'
+            );
+            return redirect('/admin/support');
+        }
+
         if ($id <= 0) {
             Application::$app->session->setFlash('error', 'Invalid inquiry ID.');
             return redirect('/admin/support');
