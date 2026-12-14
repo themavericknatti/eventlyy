@@ -63,6 +63,9 @@
                 if (!selectedRole) return;
 
                 roleInput.value = selectedRole;
+                document.querySelectorAll('#google-social-role, #x-social-role').forEach(function (input) {
+                    input.value = selectedRole;
+                });
 
                 options.forEach(function (el) {
                     const isSelected = el === opt;

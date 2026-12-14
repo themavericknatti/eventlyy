@@ -134,6 +134,15 @@ Create Account - <?= e($siteName) ?>
 
         <div class="auth-message" aria-live="polite" style="display:none;"></div>
 
+        <form id="google-social-register" method="POST" action="<?= e(route('auth.social', ['provider' => 'google'])) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="role" id="google-social-role" value="<?= e($selectedRole) ?>">
+        </form>
+        <form id="x-social-register" method="POST" action="<?= e(route('auth.social', ['provider' => 'x'])) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="role" id="x-social-role" value="<?= e($selectedRole) ?>">
+        </form>
+
         <form id="register-form" method="POST" action="{{ route('register') }}" novalidate>
             @csrf
 
@@ -167,6 +176,13 @@ Create Account - <?= e($siteName) ?>
                             </svg>
                         </div>
                     </button>
+                </div>
+                <div class="auth-card-divider auth-social-divider">
+                    <span>Or sign up with</span>
+                </div>
+                <div class="auth-social-grid">
+                    <button type="submit" form="google-social-register" class="auth-social-button">Google</button>
+                    <button type="submit" form="x-social-register" class="auth-social-button">X</button>
                 </div>
                 @error('role')
                     <span class="text-error-message">{{ $message }}</span>

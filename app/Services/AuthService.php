@@ -64,38 +64,7 @@ class AuthService
 
             // Clear failed login attempts on successful login
             $rateLimiter->clear($ip, $email);
-
-            // Auto-link any guest tickets, layaway credits, and layaway payments to this user
-            try {
-                $db = Application::$app->db->pdo;
-                $emailLower = strtolower(trim($dbUser->email));
-                $db->prepare("UPDATE tickets SET user_id = :uid WHERE LOWER(attendee_email) = :email AND user_id IS NULL")
-                   ->execute(['uid' => $dbUser->id, 'email' => $emailLower]);
-                $db->prepare("UPDATE layaway_credits SET user_id = :uid WHERE LOWER(email) = :email AND (user_id IS NULL OR user_id = 0)")
-                   ->execute(['uid' => $dbUser->id, 'email' => $emailLower]);
-                $db->prepare("UPDATE layaway_payments SET user_id = :uid WHERE LOWER(payer_email) = :email AND (user_id IS NULL OR user_id = 0)")
-                   ->execute(['uid' => $dbUser->id, 'email' => $emailLower]);
-            } catch (\Throwable $e) {
-                error_log("Failed to auto-link guest records on login: " . $e->getMessage());
-            }
-
-            // Prevent session fixation on privilege elevation
-            if (session_status() === PHP_SESSION_ACTIVE) {
-                @session_regenerate_id(true);
-            }
-
-            // Record active session security metadata for logged-in Security Center
-            $ua = substr($_SERVER['HTTP_USER_AGENT'] ?? 'Web Browser', 0, 250);
-            Application::$app->session->set('auth_session_meta', [
-                'login_at' => date('Y-m-d H:i:s'),
-                'ip' => $ip,
-                'device' => $this->parseDeviceSummary($ua),
-                'remember' => !empty($credentials['remember']),
-            ]);
-
-            $remember = !empty($credentials['remember']);
-            Application::$app->login($dbUser, $remember);
-            return true;
+            return $this->loginUser($dbUser, !empty($credentials['remember']));
         }
 
         // Record failed attempt hit
@@ -111,6 +80,40 @@ class AuthService
         }
 
         return false;
+    }
+
+    public function loginUser(User $dbUser, bool $remember = false): bool
+    {
+        if ($dbUser->status === 'suspended') {
+            return false;
+        }
+
+        try {
+            $db = Application::$app->db->pdo;
+            $emailLower = strtolower(trim($dbUser->email));
+            $db->prepare("UPDATE tickets SET user_id = :uid WHERE LOWER(attendee_email) = :email AND user_id IS NULL")
+               ->execute(['uid' => $dbUser->id, 'email' => $emailLower]);
+            $db->prepare("UPDATE layaway_credits SET user_id = :uid WHERE LOWER(email) = :email AND (user_id IS NULL OR user_id = 0)")
+               ->execute(['uid' => $dbUser->id, 'email' => $emailLower]);
+            $db->prepare("UPDATE layaway_payments SET user_id = :uid WHERE LOWER(payer_email) = :email AND (user_id IS NULL OR user_id = 0)")
+               ->execute(['uid' => $dbUser->id, 'email' => $emailLower]);
+        } catch (\Throwable $e) {
+            error_log("Failed to auto-link guest records on login: " . $e->getMessage());
+        }
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            @session_regenerate_id(true);
+        }
+
+        $ua = substr($_SERVER['HTTP_USER_AGENT'] ?? 'Web Browser', 0, 250);
+        Application::$app->session->set('auth_session_meta', [
+            'login_at' => date('Y-m-d H:i:s'),
+            'ip' => RateLimiterService::getClientIp(),
+            'device' => $this->parseDeviceSummary($ua),
+            'remember' => $remember,
+        ]);
+        Application::$app->login($dbUser, $remember);
+        return true;
     }
 
     /**

@@ -131,8 +131,26 @@ Sign In - <?= e($siteName) ?>
 
         <div class="auth-message" aria-live="polite" style="display:none;"></div>
 
+        <form id="google-social-login" method="POST" action="<?= e(route('auth.social', ['provider' => 'google'])) ?>">
+            <?= csrf_field() ?>
+        </form>
+        <form id="x-social-login" method="POST" action="<?= e(route('auth.social', ['provider' => 'x'])) ?>">
+            <?= csrf_field() ?>
+        </form>
+
         <form id="login-form" method="POST" action="{{ route('login') }}" novalidate>
             @csrf
+
+            <div class="auth-card-divider auth-social-divider">
+                <span>Continue with</span>
+            </div>
+            <div class="auth-social-grid">
+                <button type="submit" form="google-social-login" class="auth-social-button">Google</button>
+                <button type="submit" form="x-social-login" class="auth-social-button">X</button>
+            </div>
+            <div class="auth-card-divider auth-social-divider">
+                <span>Or sign in with email</span>
+            </div>
             
             <div class="auth-field-group">
                 <label for="login-email" class="auth-label">Email Address</label>

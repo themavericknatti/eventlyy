@@ -145,6 +145,8 @@ $router->get('/login', [AuthController::class, 'loginView']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/register', [AuthController::class, 'registerView']);
 $router->post('/register', [AuthController::class, 'register']);
+$router->post('/auth/social/{provider}', [AuthController::class, 'socialStart']);
+$router->get('/auth/social/{provider}/callback', [AuthController::class, 'socialCallback']);
 $router->get('/verify-email', [AuthController::class, 'verifyEmail']);
 $router->get('/resend-verification', [AuthController::class, 'resendVerificationView']);
 $router->post('/resend-verification', [AuthController::class, 'resendVerification']);

@@ -23,22 +23,27 @@ use Ace\Mail;
 use App\Actions\RegisterUserAction;
 use App\Models\User;
 use App\Services\AuthService;
+use App\Services\SocialAuthService;
 
 class AuthController extends Controller
 {
     protected AuthService $authService;
     protected RegisterUserAction $registerUser;
+    protected SocialAuthService $socialAuthService;
 
     public function __construct(AuthService $authService, RegisterUserAction $registerUser)
     {
         $this->authService = $authService;
         $this->registerUser = $registerUser;
+        $this->socialAuthService = new SocialAuthService();
 
         $this->registerMiddleware(new GuestMiddleware([
             'loginView',
             'login',
             'registerView',
             'register',
+            'socialStart',
+            'socialCallback',
             'forgotPasswordView',
             'forgotPassword',
             'resetPasswordView',
@@ -48,6 +53,7 @@ class AuthController extends Controller
         $this->registerMiddleware(new CsrfMiddleware([
             'login',
             'register',
+            'socialStart',
             'resendVerification',
             'forgotPassword',
             'resetPassword'
@@ -134,6 +140,72 @@ class AuthController extends Controller
 
         Application::$app->session->setFlash('success', 'Registration successful! A verification link has been sent to your email. Please verify your account before hosting events.');
         return Application::$app->response->redirect('/login');
+    }
+
+    public function socialStart(Request $request, string $provider)
+    {
+        try {
+            $url = $this->socialAuthService->begin($provider, $request->getBody());
+            return Application::$app->response->redirect($url);
+        } catch (\Throwable $e) {
+            error_log('Social sign-in start failed: ' . $e->getMessage());
+            Application::$app->session->setFlash('error', ucfirst($provider) . ' sign-in is currently unavailable. Please try another sign-in method.');
+            return Application::$app->response->redirect('/login');
+        }
+    }
+
+    public function socialCallback(Request $request, string $provider)
+    {
+        $query = $request->getRawBody();
+        $state = is_string($query['state'] ?? null) ? $query['state'] : '';
+        $code = is_string($query['code'] ?? null) ? $query['code'] : '';
+        if (strlen($state) > 128 || strlen($code) > 2048) {
+            Application::$app->session->setFlash('error', 'We could not verify your social sign-in. Please try again.');
+            return Application::$app->response->redirect('/login');
+        }
+        try {
+            $result = $this->socialAuthService->complete(
+                $provider,
+                $state,
+                $code
+            );
+        } catch (\Throwable $e) {
+            error_log('Social sign-in callback failed for ' . $provider . ': ' . $e->getMessage());
+            Application::$app->session->setFlash('error', 'We could not verify your ' . ucfirst($provider) . ' sign-in. Please try again.');
+            return Application::$app->response->redirect('/login');
+        }
+
+        $user = $result['user'] ?? null;
+        if (!$user || !$this->authService->loginUser($user)) {
+            Application::$app->session->setFlash('error', 'Your account is unavailable. Please contact support if you need help.');
+            return Application::$app->response->redirect('/login');
+        }
+
+        Application::$app->session->setFlash('success', 'Sign-in successful. Welcome back.');
+        return $this->redirectAfterLogin();
+    }
+
+    private function redirectAfterLogin()
+    {
+        $intended = Application::$app->session->get('auth_intended_url');
+        if (!empty($intended) && is_string($intended) && str_starts_with($intended, '/') && !str_starts_with($intended, '//')) {
+            Application::$app->session->remove('auth_intended_url');
+            return Application::$app->response->redirect($intended);
+        }
+
+        $loggedInUser = Application::$app->user;
+        if ($loggedInUser && (
+            (method_exists($loggedInUser, 'isAdmin') && $loggedInUser->isAdmin())
+            || (method_exists($loggedInUser, 'isSuperAdmin') && $loggedInUser->isSuperAdmin())
+            || hasRole('admin')
+            || hasRole('super-admin')
+        )) {
+            return Application::$app->response->redirect('/admin/dashboard');
+        }
+        if ($loggedInUser && $loggedInUser->isHost()) {
+            return Application::$app->response->redirect('/host/dashboard');
+        }
+        return Application::$app->response->redirect('/');
     }
 
     /**

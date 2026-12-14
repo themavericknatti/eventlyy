@@ -2067,6 +2067,33 @@ textarea:focus,
   padding: 0 0.85rem;
 }
 
+.auth-social-divider {
+  margin: 1rem 0 0.75rem;
+}
+
+.auth-social-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.auth-social-button {
+  min-height: 46px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: rgba(var(--bg), 0.5);
+  color: rgb(var(--text));
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.auth-social-button:hover {
+  border-color: #06b6d4;
+  background: rgba(6 182 212, 0.06);
+}
+
 .auth-secondary-btn {
   display: flex;
   align-items: center;
