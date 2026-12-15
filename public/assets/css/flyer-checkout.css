@@ -808,3 +808,83 @@ a {
         font-size: 16px;
     }
 }
+
+/* Keep the order, contact form, and payment actions compact and easy to scan. */
+.checkout-single-stage {
+    max-width: 1280px;
+    padding-top: clamp(18px, 3vw, 36px);
+}
+
+.checkout-glass-pod {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(22px, 3.5vw, 44px);
+}
+
+.summary-column,
+.form-column {
+    min-width: 0;
+}
+
+.cyber-input,
+.promo-apply-btn,
+.co-credit-btn {
+    min-height: 48px;
+}
+
+.flyer-addon-minus,
+.flyer-addon-plus {
+    width: 38px;
+    height: 38px;
+}
+
+.pay-action-btn {
+    min-height: 52px;
+}
+
+.cyber-input:focus-visible,
+.promo-apply-btn:focus-visible,
+.payment-plan-card:focus-visible,
+.pay-action-btn:focus-visible,
+.flyer-addon-minus:focus-visible,
+.flyer-addon-plus:focus-visible {
+    outline: 3px solid rgba(var(--flyer-dominant-rgb), 0.35);
+    outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+    .checkout-glass-pod {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 720px;
+    }
+
+    .summary-column {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .checkout-single-stage {
+        padding: 16px 14px calc(2rem + env(safe-area-inset-bottom));
+    }
+
+    .checkout-glass-pod {
+        gap: 1.5rem;
+    }
+
+    .checkout-security-pill {
+        display: none;
+    }
+
+    .summary-column,
+    .form-column {
+        padding-top: 0.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cyber-input,
+    .payment-plan-card,
+    .pay-action-btn {
+        transition: none;
+    }
+}

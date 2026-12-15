@@ -362,6 +362,8 @@ Checkout — <?= e($eventName) ?>
     }
 }
 </style>
+<?php $checkoutPageVer = asset_version('assets/css/checkout-page.css'); ?>
+<link rel="stylesheet" href="{{ route('assets/css/checkout-page.css') }}?v=<?= $checkoutPageVer ?>">
 @endsection
 
 

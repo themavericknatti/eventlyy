@@ -15,7 +15,7 @@ $currencySymbol = get_currency_symbol();
 $flyerUrl = $flyerUrl ?? event_flyer_url($event);
 $siteTitle = site_setting('site_title', 'Eventlyy');
 $totalPassesCount = 0;
-if (!empty($selectedItems) && is_array($selectedItems)) {
+if (!empty($selectedItems) && is_iterable($selectedItems)) {
     foreach ($selectedItems as $item) {
         $totalPassesCount += (int)($item['qty'] ?? 0);
     }

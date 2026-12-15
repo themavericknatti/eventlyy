@@ -866,3 +866,72 @@ a {
         display: flex;
     }
 }
+
+/* Interaction and content-fit refinements */
+.flyer-poster-img {
+    object-fit: contain;
+}
+
+.flyer-activity-strip {
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(var(--flyer-brand-rgb), 0.2);
+    border-radius: 8px;
+    background: rgba(var(--flyer-brand-rgb), 0.06);
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.flyer-activity-strip:hover {
+    background: rgba(var(--flyer-brand-rgb), 0.1);
+    border-color: rgba(var(--flyer-brand-rgb), 0.38);
+    transform: translateY(-1px);
+}
+
+.flyer-stepper-btn {
+    width: 40px;
+    height: 40px;
+}
+
+.flyer-tier-row {
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+.flyer-checkout-cta,
+.flyer-mobile-bar-btn {
+    min-height: 48px;
+}
+
+.flyer-poster-frame:focus-visible,
+.flyer-tool-link:focus-visible,
+.flyer-share-link:focus-visible,
+.flyer-stepper-btn:focus-visible,
+.flyer-checkout-cta:focus-visible,
+.flyer-mobile-bar-btn:focus-visible {
+    outline: 3px solid rgba(var(--flyer-brand-rgb), 0.45);
+    outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+    .flyer-main {
+        padding-top: 1.25rem;
+        padding-bottom: 6rem;
+    }
+
+    .flyer-content-col {
+        gap: 1.15rem;
+    }
+
+    .flyer-share-links {
+        gap: 0.6rem 0.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flyer-activity-strip,
+    .flyer-stepper-btn,
+    .flyer-checkout-cta,
+    .flyer-mobile-bar {
+        transition: none;
+    }
+}

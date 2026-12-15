@@ -1,0 +1,228 @@
+.vn-shell .hub-container {
+    max-width: 1240px;
+    padding: 0 0 calc(2rem + env(safe-area-inset-bottom));
+}
+
+.vn-shell .hub-nav-strip {
+    margin-bottom: 0.9rem;
+}
+
+.vn-shell .hub-hero {
+    padding: clamp(1.15rem, 2.4vw, 1.8rem) clamp(1.15rem, 3vw, 2rem);
+    margin-bottom: 1.25rem;
+    border-color: rgb(var(--brand) / 0.2);
+    background: linear-gradient(120deg, rgb(var(--brand) / 0.09), rgb(var(--accent) / 0.035));
+    border-radius: 16px;
+    box-shadow: none;
+}
+
+.vn-shell .hub-hero-info {
+    min-width: 0;
+}
+
+.vn-shell .hub-chip--indigo {
+    background: rgb(var(--brand) / 0.12);
+    color: rgb(var(--brand));
+}
+
+.vn-shell .hub-title {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+
+.vn-shell .hub-ticket-btn,
+.vn-shell .hub-submit-btn {
+    background: rgb(var(--brand));
+    box-shadow: 0 4px 14px rgb(var(--brand) / 0.2);
+}
+
+.vn-shell .hub-ticket-btn:hover,
+.vn-shell .hub-submit-btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow: 0 6px 18px rgb(var(--brand) / 0.28);
+}
+
+.vn-shell .hub-tabs-track-wrap {
+    margin-bottom: 1.25rem;
+}
+
+.vn-shell .hub-tabs-track {
+    gap: 0.4rem;
+    padding: 0.35rem;
+    border: 1px solid rgb(var(--muted) / 0.16);
+    border-radius: 12px;
+    background: rgb(var(--card));
+}
+
+.vn-shell .hub-pill-btn {
+    min-height: 44px;
+    border-radius: 9px;
+    white-space: nowrap;
+}
+
+.vn-shell .hub-pill-btn.active {
+    background: rgb(var(--brand));
+    box-shadow: 0 3px 10px rgb(var(--brand) / 0.2);
+}
+
+.vn-shell .hub-two-col {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(1rem, 2.2vw, 1.6rem);
+}
+
+.vn-shell .hub-panel-card,
+.vn-shell .hub-trivia-card,
+.vn-shell .hub-poll-card {
+    border-radius: 15px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.035);
+}
+
+.vn-shell .hub-panel-card {
+    padding: clamp(1rem, 2vw, 1.4rem);
+}
+
+.vn-shell .hub-empty-state {
+    padding: 2rem 1.25rem;
+}
+
+.vn-shell .hub-input:focus,
+.vn-shell .hub-select:focus {
+    border-color: rgb(var(--brand));
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.16);
+}
+
+.vn-shell .hub-submit-btn {
+    min-height: 46px;
+    border-radius: 9px;
+}
+
+.vn-shell .hub-filter-pills {
+    flex-wrap: wrap;
+}
+
+.vn-shell .hub-filter-pill.active {
+    background: rgb(var(--brand) / 0.12);
+    color: rgb(var(--brand));
+}
+
+.vn-shell .hub-polls-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1rem;
+}
+
+.vn-shell .hub-option-card:hover .hub-option-inner,
+.vn-shell .hub-option-card input:checked + .hub-option-inner {
+    border-color: rgb(var(--brand) / 0.55);
+    background: rgb(var(--brand) / 0.055);
+}
+
+.vn-shell .hub-option-card input:checked + .hub-option-inner .hub-option-radio-dot,
+.vn-shell .hub-trivia-option-label input:checked + .hub-q-opt-letter {
+    border-color: rgb(var(--brand));
+    background: rgb(var(--brand));
+}
+
+.vn-shell .hub-trivia-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--brand)), rgb(var(--accent)));
+}
+
+.vn-shell .hub-trivia-option-label:hover {
+    border-color: rgb(var(--brand));
+    background: rgb(var(--brand) / 0.05);
+}
+
+.vn-shell .hub-like-btn:focus-visible,
+.vn-shell .hub-upvote-box:focus-visible,
+.vn-shell .hub-pill-btn:focus-visible,
+.vn-shell .hub-filter-pill:focus-visible,
+.vn-shell .hub-ticket-btn:focus-visible,
+.vn-shell .hub-submit-btn:focus-visible,
+.vn-shell .hub-copy-btn:focus-visible,
+.vn-shell .hub-trivia-option-label:focus-within {
+    outline: 3px solid rgb(var(--brand) / 0.35);
+    outline-offset: 2px;
+}
+
+@media (max-width: 992px) {
+    .vn-shell .hub-two-col {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 680px) {
+    .vn-shell .hub-container {
+        padding: 0 0 calc(2rem + env(safe-area-inset-bottom));
+    }
+
+    .vn-shell .hub-hero {
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding: 1rem;
+    }
+
+    .vn-shell .hub-title {
+        font-size: clamp(1.45rem, 7vw, 1.9rem);
+    }
+
+    .vn-shell .hub-meta-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.65rem;
+    }
+
+    .vn-shell .hub-meta-dot {
+        display: none;
+    }
+
+    .vn-shell .hub-tabs-track-wrap {
+        margin: 0 -2px 1rem;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+
+    .vn-shell .hub-tabs-track {
+        width: max-content;
+        min-width: 100%;
+    }
+
+    .vn-shell .hub-pill-btn {
+        min-height: 42px;
+        padding: 0.5rem 0.7rem;
+    }
+
+    .vn-shell .hub-pill-label {
+        font-size: 0.78rem;
+    }
+
+    .vn-shell .hub-feed-head {
+        gap: 0.75rem;
+    }
+
+    .vn-shell .hub-panel-card,
+    .vn-shell .hub-trivia-card,
+    .vn-shell .hub-poll-card {
+        border-radius: 13px;
+    }
+
+    .vn-shell .hub-empty-state {
+        padding: 1.5rem 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vn-shell .hub-live-dot {
+        animation: none;
+    }
+
+    .vn-shell .hub-tab-panel.active {
+        animation: none;
+    }
+
+    .vn-shell .hub-ticket-btn,
+    .vn-shell .hub-submit-btn,
+    .vn-shell .hub-back-btn {
+        transition: none;
+    }
+}

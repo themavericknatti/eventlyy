@@ -29,6 +29,11 @@ if (!in_array($activeTab, ['wall', 'polls', 'trivia', 'requests'])) {
 <?= e($title ?? ('Live Activity Hub — ' . $event->name)) ?>
 @endsection
 
+@section('style')
+<?php $activityHubVer = asset_version('assets/css/event-activity-hub.css'); ?>
+<link rel="stylesheet" href="{{ route('assets/css/event-activity-hub.css') }}?v=<?= $activityHubVer ?>">
+@endsection
+
 @section('content')
 <div class="hub-container">
 
@@ -183,7 +188,7 @@ if (!in_array($activeTab, ['wall', 'polls', 'trivia', 'requests'])) {
                 </div>
 
                 <div class="hub-feed-list" id="community-feed-list">
-                    <?php if (empty($communityPosts)): ?>
+                    <?php if (count($communityPosts) === 0): ?>
                         <div class="hub-empty-state">
                             <span class="hub-empty-emoji">📣</span>
                             <h4>The wall is quiet right now!</h4>
@@ -238,8 +243,8 @@ if (!in_array($activeTab, ['wall', 'polls', 'trivia', 'requests'])) {
          TAB 2: Live Polls & Voting Contests
          ═══════════════════════════════════════════════════════════════ -->
     <div id="tab-polls" class="hub-tab-panel <?= $activeTab === 'polls' ? 'active' : '' ?>" role="tabpanel">
-        <?php if (empty($polls)): ?>
-            <div class="hub-empty-state" style="padding:4rem 1.5rem;">
+        <?php if (count($polls) === 0): ?>
+            <div class="hub-empty-state">
                 <span class="hub-empty-emoji">🗳️</span>
                 <h3>No Active Voting Contests</h3>
                 <p>The host hasn't launched any voting contests for this event yet. Check back closer to showtime!</p>

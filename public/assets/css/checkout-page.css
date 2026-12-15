@@ -1,0 +1,117 @@
+.vn-shell main.checkout-page-shell {
+    max-width: 1320px;
+    padding-top: clamp(16px, 2.5vw, 32px);
+}
+
+.vn-shell .co-header {
+    max-width: 1240px;
+    margin: 0 auto clamp(1.25rem, 2.5vw, 2rem);
+    gap: 1rem;
+}
+
+.vn-shell .co-header__intro {
+    max-width: 760px;
+}
+
+.vn-shell .co-grid {
+    grid-template-columns: minmax(0, 1.28fr) minmax(300px, 0.72fr);
+    gap: clamp(1rem, 2.2vw, 1.75rem);
+    align-items: start;
+    margin: 0 auto 2rem;
+    max-width: 1240px;
+}
+
+.vn-shell .co-form-section {
+    gap: 1rem;
+}
+
+.vn-shell .co-card,
+.vn-shell .co-summary-card {
+    border-radius: 18px;
+    padding: clamp(1rem, 2.2vw, 1.6rem);
+}
+
+.vn-shell .co-card__header {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+}
+
+.vn-shell .co-summary-section {
+    top: 5rem;
+}
+
+.vn-shell .co-summary-card {
+    gap: 0.95rem;
+}
+
+.vn-shell .co-input,
+.vn-shell .co-promo-input {
+    min-height: 48px;
+}
+
+.vn-shell .co-submit-btn {
+    min-height: 52px;
+    height: auto;
+}
+
+.vn-shell .co-input:focus-visible,
+.vn-shell .co-promo-input:focus-visible,
+.vn-shell .co-back-link:focus-visible,
+.vn-shell .co-submit-btn:focus-visible,
+.vn-shell .pm-btn:focus-visible {
+    outline: 3px solid rgb(var(--brand) / 0.32);
+    outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+    .vn-shell .co-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 760px;
+    }
+
+    .vn-shell .co-summary-section {
+        position: static;
+        order: -1;
+    }
+}
+
+@media (max-width: 680px) {
+    .vn-shell main.checkout-page-shell {
+        padding-top: 12px;
+    }
+
+    .vn-shell .co-header {
+        margin-bottom: 1rem;
+    }
+
+    .vn-shell .co-grid {
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .vn-shell .co-card,
+    .vn-shell .co-summary-card {
+        padding: 1rem;
+        border-radius: 15px;
+    }
+
+    .vn-shell .co-card__header {
+        margin-bottom: 1rem;
+        padding-bottom: 0.85rem;
+    }
+
+    .vn-shell .co-summary-event__title strong {
+        font-size: 1rem;
+    }
+
+    .vn-shell .co-seat-picker-card {
+        padding: 0.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vn-shell .co-back-link,
+    .vn-shell .co-submit-btn {
+        transition: none;
+    }
+}
