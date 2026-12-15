@@ -105,6 +105,11 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
 <?= e($event->name) ?> — Eventlyy Box Office
 @endsection
 
+@section('style')
+<?php $eventStyleVer = asset_version('assets/css/event.css'); ?>
+<link rel="stylesheet" href="{{ route('assets/css/event.css') }}?v=<?= $eventStyleVer ?>">
+@endsection
+
 @section('content')
 <style>
 .ve-badge--series-link {
@@ -465,6 +470,30 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
     }
 }
 </style>
+<?php
+$actMetrics = $activityMetrics ?? [];
+$pollBadge = $actMetrics['polls']['badge'] ?? null;
+$pollVotes = (int)($actMetrics['polls']['total_votes'] ?? 0);
+$triviaBadge = $actMetrics['trivia']['badge'] ?? null;
+$triviaPlays = (int)($actMetrics['trivia']['plays_count'] ?? 0);
+$reqBadge = $actMetrics['requests']['badge'] ?? null;
+$reqCount = (int)($actMetrics['requests']['total_requests'] ?? 0);
+$wallBadge = $actMetrics['wall']['badge'] ?? null;
+$wallPosts = (int)($actMetrics['wall']['total_posts'] ?? 0);
+$totalInteractions = max(0, (int)($actMetrics['total_interactions'] ?? 0));
+$pollActivityLabel = $pollVotes > 0
+    ? ($pollBadge ?? $pollVotes . ' votes cast')
+    : ($pollBadge ? $pollBadge . ' · no votes yet' : 'No votes yet — be the first');
+$triviaActivityLabel = $triviaPlays > 0
+    ? ($triviaBadge ?? $triviaPlays . ' players competed')
+    : ($triviaBadge ? $triviaBadge . ' · no plays yet' : 'No plays yet — try it first');
+$requestActivityLabel = $reqCount > 0
+    ? ($reqBadge ?? $reqCount . ' songs suggested')
+    : 'No requests yet — suggest one';
+$wallActivityLabel = $wallPosts > 0
+    ? ($wallBadge ?? $wallPosts . ' posts')
+    : 'No posts yet — start the conversation';
+?>
 <div class="ve-wrapper">
 
     <!-- ═══ 1. Grand Event Hero Stage ═══ -->
@@ -503,6 +532,17 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
             <!-- Title -->
             <h1 class="ve-title"><?= e($event->name) ?></h1>
             <p class="ve-summary"><?= e($heroSummary) ?></p>
+
+            <?php if (!$isCompleted): ?>
+                <a class="ve-hero-activity-link" href="#event-activities">
+                    <span class="ve-hero-activity-icon" aria-hidden="true">✦</span>
+                    <span class="ve-hero-activity-copy">
+                        <strong>Join the event activities</strong>
+                        <small><?= $totalInteractions > 0 ? number_format($totalInteractions) . ' community interactions so far' : 'Be the first to vote, play, or post' ?></small>
+                    </span>
+                    <span class="ve-hero-activity-arrow" aria-hidden="true">→</span>
+                </a>
+            <?php endif; ?>
 
             <!-- Meta Chips -->
             <div class="ve-meta-grid">
@@ -595,31 +635,22 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
 
     <!-- ═══ Activity & Community Hub Showcase ═══ -->
     <?php if (!$isCompleted): ?>
-        <section class="ve-activity-showcase">
+        <section class="ve-activity-showcase" id="event-activities" aria-labelledby="event-activities-title">
             <div class="ve-act-header">
-                <span class="ve-act-badge">
-                    <span class="ve-act-pulse"></span>
-                    ★ Pre-Event Lounge &amp; Arena ★
-                </span>
-                <h2 class="ve-act-title">Join The Live Activities &amp; Crowd Arena</h2>
-                <p class="ve-act-subtitle">
-                    Cast your daily votes, play trivia to unlock mystery ticket discounts, suggest tracks for the DJ, and connect with other verified attendees.
-                </p>
+                <div class="ve-act-heading-copy">
+                    <span class="ve-act-badge">Event activities</span>
+                    <h2 class="ve-act-title" id="event-activities-title">Join the crowd</h2>
+                    <p class="ve-act-subtitle">
+                        Vote, play, request a track, or meet other attendees. See what people have already joined in on.
+                    </p>
+                </div>
+                <div class="ve-activity-counter">
+                    <strong><?= number_format($totalInteractions) ?></strong>
+                    <span>community interactions</span>
+                </div>
             </div>
 
             <div class="ve-act-grid">
-                <?php
-                    $actMetrics = $activityMetrics ?? [];
-                    $pollBadge = $actMetrics['polls']['badge'] ?? null;
-                    $pollVotes = (int)($actMetrics['polls']['total_votes'] ?? 0);
-                    $triviaBadge = $actMetrics['trivia']['badge'] ?? null;
-                    $triviaPlays = (int)($actMetrics['trivia']['plays_count'] ?? 0);
-                    $reqBadge = $actMetrics['requests']['badge'] ?? null;
-                    $reqCount = (int)($actMetrics['requests']['total_requests'] ?? 0);
-                    $wallBadge = $actMetrics['wall']['badge'] ?? null;
-                    $wallPosts = (int)($actMetrics['wall']['total_posts'] ?? 0);
-                ?>
-
                 <!-- 1. Live Polls -->
                 <a href="<?= route('event/' . $eventIdentifier . '/activities') ?>?tab=polls" class="ve-act-card">
                     <div class="ve-act-card-top">
@@ -631,7 +662,7 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
                     
                     <div class="ve-act-engagement-badge <?= $pollVotes > 0 ? 'is-active' : '' ?>">
                         <span class="ve-act-engagement-dot <?= $pollVotes > 0 ? 'is-hot' : '' ?>"></span>
-                        <span><?= e($pollBadge ?? 'Open for voting') ?></span>
+                        <span><?= e($pollActivityLabel) ?></span>
                     </div>
 
                     <span class="ve-act-card-arrow">Cast Vote →</span>
@@ -648,7 +679,7 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
                     
                     <div class="ve-act-engagement-badge <?= $triviaPlays > 0 ? 'is-active' : '' ?>">
                         <span class="ve-act-engagement-dot <?= $triviaPlays > 0 ? 'is-hot' : '' ?>"></span>
-                        <span><?= e($triviaBadge ?? 'Win ticket discount') ?></span>
+                        <span><?= e($triviaActivityLabel) ?></span>
                     </div>
 
                     <span class="ve-act-card-arrow">Play Quiz →</span>
@@ -665,7 +696,7 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
                     
                     <div class="ve-act-engagement-badge <?= $reqCount > 0 ? 'is-active' : '' ?>">
                         <span class="ve-act-engagement-dot <?= $reqCount > 0 ? 'is-hot' : '' ?>"></span>
-                        <span><?= e($reqBadge ?? 'Suggest a song') ?></span>
+                        <span><?= e($requestActivityLabel) ?></span>
                     </div>
 
                     <span class="ve-act-card-arrow">Suggest Song →</span>
@@ -682,7 +713,7 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
                     
                     <div class="ve-act-engagement-badge <?= $wallPosts > 0 ? 'is-active' : '' ?>">
                         <span class="ve-act-engagement-dot <?= $wallPosts > 0 ? 'is-hot' : '' ?>"></span>
-                        <span><?= e($wallBadge ?? 'Start a discussion') ?></span>
+                        <span><?= e($wallActivityLabel) ?></span>
                     </div>
 
                     <span class="ve-act-card-arrow">Join Wall →</span>
@@ -691,11 +722,10 @@ $tweetText = urlencode("Check out " . ($event->name ?? 'this event') . " on @" .
 
             <div class="ve-act-cta-bar">
                 <div class="ve-act-cta-left">
-                    <span class="ve-act-pulse"></span>
-                    <span class="ve-act-cta-text">Interactive Lounge is open • Free for all attendees &amp; guests</span>
+                    <span class="ve-act-cta-text">Community counts show what attendees have done so far.</span>
                 </div>
                 <a href="<?= route('event/' . $eventIdentifier . '/activities') ?>" class="ve-act-cta-btn">
-                    <span>🚀</span> Enter The Activity Arena
+                    <span>Explore all activities</span><span aria-hidden="true">→</span>
                 </a>
             </div>
         </section>

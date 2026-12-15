@@ -1,0 +1,816 @@
+/* Event detail: clear event information and an easy-to-scan booking flow. */
+.event-detail-page {
+  padding-top: clamp(1rem, 3vw, 2rem) !important;
+}
+
+.event-detail-page .ve-wrapper {
+  width: min(100%, 1240px);
+  max-width: 1240px;
+  padding: clamp(0.75rem, 2vw, 1.5rem) 0 clamp(3rem, 7vw, 5rem);
+  color: rgb(var(--text));
+}
+
+.event-detail-page .ve-hero-stage {
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  align-items: start;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.event-detail-page .ve-hero-main,
+.event-detail-page .ve-sidebar,
+.event-detail-page .ve-desk-card,
+.event-detail-page .ve-receipt-card,
+.event-detail-page .ve-narrative-card,
+.event-detail-page .ve-series-card,
+.event-detail-page .ve-completed-box,
+.event-detail-page .ve-activity-showcase {
+  background: rgb(var(--card)) !important;
+  border: 1px solid rgb(var(--text) / 0.09) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.045) !important;
+}
+
+.event-detail-page .ve-hero-main {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: clamp(1.5rem, 4vw, 3.25rem) !important;
+  background:
+    radial-gradient(ellipse at 0% 100%, rgb(var(--brand) / 0.08), transparent 45%),
+    rgb(var(--card)) !important;
+  animation: event-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.event-detail-page .ve-badges-row {
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.event-detail-page .ve-badge {
+  padding: 0.4rem 0.75rem;
+  border-color: rgb(var(--text) / 0.11);
+  border-radius: 999px;
+  background: rgb(var(--bg));
+  color: rgb(var(--text));
+  font-family: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.055em;
+}
+
+.event-detail-page .ve-badge--series-link,
+.event-detail-page .ve-badge--flyer {
+  border-color: rgb(var(--brand) / 0.3);
+  color: rgb(var(--brand));
+  background: rgb(var(--brand) / 0.07);
+}
+
+.event-detail-page .ve-title {
+  max-width: 17ch;
+  margin-bottom: 0.8rem;
+  color: rgb(var(--text)) !important;
+  font-size: clamp(2.2rem, 4.5vw, 4.3rem) !important;
+  font-weight: 780 !important;
+  letter-spacing: -0.06em !important;
+  line-height: 1.02 !important;
+}
+
+.event-detail-page .ve-summary {
+  max-width: 62ch;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  color: rgb(var(--muted));
+  font-size: clamp(0.98rem, 1.5vw, 1.1rem);
+  line-height: 1.72;
+}
+
+.event-detail-page .ve-hero-activity-link {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 1.4rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid rgb(var(--brand) / 0.22);
+  border-radius: 13px;
+  background: rgb(var(--brand) / 0.07);
+  color: rgb(var(--text));
+  text-decoration: none;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.event-detail-page .ve-hero-activity-link:hover {
+  transform: translateY(-1px);
+  border-color: rgb(var(--brand) / 0.45);
+  background: rgb(var(--brand) / 0.11);
+}
+
+.event-detail-page .ve-hero-activity-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: rgb(var(--brand));
+  color: var(--on-primary, #fff);
+  font-size: 1.1rem;
+}
+
+.event-detail-page .ve-hero-activity-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.event-detail-page .ve-hero-activity-copy strong {
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.event-detail-page .ve-hero-activity-copy small {
+  color: rgb(var(--muted));
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.event-detail-page .ve-hero-activity-arrow {
+  margin-left: 0.3rem;
+  color: rgb(var(--brand));
+  font-size: 1.1rem;
+}
+
+.event-detail-page .ve-meta-grid {
+  gap: 0.7rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(var(--text) / 0.09);
+}
+
+.event-detail-page .ve-meta-card {
+  min-height: 76px;
+  padding: 0.85rem;
+  border-color: rgb(var(--text) / 0.08);
+  border-radius: 13px;
+  background: rgb(var(--bg));
+}
+
+.event-detail-page .ve-meta-label {
+  color: rgb(var(--muted));
+  font-family: inherit;
+  font-size: 0.67rem;
+  letter-spacing: 0.09em;
+}
+
+.event-detail-page .ve-meta-val {
+  color: rgb(var(--text));
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.event-detail-page .ve-sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  overflow: hidden;
+  animation: event-rise 620ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.event-detail-page .ve-poster-wrap {
+  width: calc(100% - 1.3rem);
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  align-self: center;
+  margin: 0.65rem;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(var(--bg));
+}
+
+.event-detail-page .ve-poster-img {
+  object-position: center;
+}
+
+.event-detail-page .ve-sidebar-body {
+  min-width: 0;
+  gap: 0.85rem;
+  padding: 1rem;
+}
+
+.event-detail-page .ve-host-block {
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid rgb(var(--text) / 0.09);
+}
+
+.event-detail-page .ve-host-avatar {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: rgb(var(--brand) / 0.12);
+  color: rgb(var(--brand));
+  font-family: inherit;
+}
+
+.event-detail-page .ve-host-name {
+  color: rgb(var(--text));
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.event-detail-page .ve-host-rating {
+  color: rgb(var(--muted));
+  font-size: 0.77rem;
+  font-weight: 600;
+}
+
+.event-detail-page .ve-block-label {
+  color: rgb(var(--muted));
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.event-detail-page .ve-share-btn {
+  min-height: 40px;
+  border: 1px solid rgb(var(--text) / 0.1);
+  border-radius: 10px;
+  background: rgb(var(--bg));
+  color: rgb(var(--text));
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.event-detail-page .ve-share-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgb(var(--brand) / 0.4);
+  background: rgb(var(--brand) / 0.07);
+  color: rgb(var(--brand));
+}
+
+.event-detail-page .ve-share-btns,
+.event-detail-page .ve-cal-btns {
+  gap: 0.4rem;
+}
+
+.event-detail-page .ve-share-btn {
+  min-width: 0;
+  min-height: 38px;
+  padding: 0.45rem 0.5rem;
+  font-size: 0.74rem;
+}
+
+.event-detail-page .ve-activity-showcase {
+  scroll-margin-top: 6rem;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-color: rgb(var(--brand) / 0.2) !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(var(--brand) / 0.1), transparent 42%),
+    rgb(var(--card)) !important;
+}
+
+.event-detail-page .ve-act-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  max-width: none;
+  margin-bottom: 1.4rem;
+  text-align: left;
+}
+
+.event-detail-page .ve-act-heading-copy {
+  min-width: 0;
+  max-width: 720px;
+}
+
+.event-detail-page .ve-act-badge {
+  margin-bottom: 0.55rem;
+  border-color: rgb(var(--brand) / 0.2);
+  background: rgb(var(--brand) / 0.08);
+  color: rgb(var(--brand));
+}
+
+.event-detail-page .ve-act-title {
+  margin-bottom: 0.35rem;
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+  letter-spacing: -0.05em;
+}
+
+.event-detail-page .ve-act-subtitle {
+  max-width: 62ch;
+  color: rgb(var(--muted));
+  line-height: 1.55;
+}
+
+.event-detail-page .ve-activity-counter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgb(var(--brand) / 0.18);
+  border-radius: 13px;
+  background: rgb(var(--brand) / 0.07);
+  color: rgb(var(--muted));
+  font-size: 0.78rem;
+}
+
+.event-detail-page .ve-activity-counter strong {
+  color: rgb(var(--brand));
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.event-detail-page .ve-act-card {
+  min-width: 0;
+  min-height: 260px;
+  padding: 1.15rem;
+  border-color: rgb(var(--text) / 0.09);
+  border-radius: 14px;
+  background: rgb(var(--bg));
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.event-detail-page .ve-act-card:hover {
+  transform: translateY(-3px);
+  border-color: rgb(var(--brand) / 0.35);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.07);
+}
+
+.event-detail-page .ve-act-card:focus-visible,
+.event-detail-page .ve-hero-activity-link:focus-visible,
+.event-detail-page .ve-act-cta-btn:focus-visible {
+  outline: 3px solid rgb(var(--brand) / 0.45);
+  outline-offset: 3px;
+}
+
+.event-detail-page .ve-act-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.3rem;
+}
+
+.event-detail-page .ve-act-card-top {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.event-detail-page .ve-act-card-icon {
+  font-size: 1.45rem;
+}
+
+.event-detail-page .ve-act-card-tag {
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.63rem;
+}
+
+.event-detail-page .ve-act-card-name {
+  margin-bottom: 0.35rem;
+  font-size: 1.02rem;
+  letter-spacing: -0.025em;
+}
+
+.event-detail-page .ve-act-card-desc {
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.event-detail-page .ve-act-engagement-badge {
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 0.45rem 0.6rem;
+  border-color: rgb(var(--text) / 0.1);
+  background: rgb(var(--text) / 0.04);
+  color: rgb(var(--text));
+}
+
+.event-detail-page .ve-act-engagement-dot {
+  flex: 0 0 7px;
+}
+
+.event-detail-page .ve-act-engagement-badge.is-active {
+  border-color: rgb(var(--brand) / 0.22);
+  background: rgb(var(--brand) / 0.08);
+  color: rgb(var(--brand));
+}
+
+.event-detail-page .ve-act-card-arrow {
+  color: rgb(var(--brand));
+}
+
+.event-detail-page .ve-act-cta-bar {
+  padding-top: 1rem;
+  border-color: rgb(var(--text) / 0.09);
+}
+
+.event-detail-page .ve-act-cta-text {
+  color: rgb(var(--text));
+}
+
+.event-detail-page .ve-act-cta-btn {
+  border-radius: 11px;
+  box-shadow: 0 6px 18px rgb(var(--brand) / 0.18);
+}
+
+.event-detail-page .ve-series-card,
+.event-detail-page .ve-completed-box {
+  margin-bottom: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: rgb(var(--card));
+}
+
+.event-detail-page .ve-series-title,
+.event-detail-page .ve-concluded-title {
+  color: rgb(var(--text));
+  font-family: inherit;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.event-detail-page .ve-series-sub,
+.event-detail-page .ve-concluded-text {
+  color: rgb(var(--muted));
+  line-height: 1.6;
+}
+
+.event-detail-page .ve-box-office {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 350px);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.event-detail-page .ve-desk-card {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.event-detail-page .ve-desk-header {
+  margin-bottom: 1.3rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgb(var(--text) / 0.09);
+}
+
+.event-detail-page .ve-desk-pre {
+  color: rgb(var(--brand));
+  font-family: inherit;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+}
+
+.event-detail-page .ve-desk-title {
+  color: rgb(var(--text));
+  font-family: inherit;
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+}
+
+.event-detail-page .ve-tier-list {
+  gap: 0.8rem;
+}
+
+.event-detail-page .ve-tier-stub {
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid rgb(var(--text) / 0.1);
+  border-radius: 14px;
+  background: rgb(var(--bg));
+}
+
+.event-detail-page .ve-tier-stub:hover {
+  border-color: rgb(var(--brand) / 0.4);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.055);
+}
+
+.event-detail-page .ve-tier-stub.is-selected,
+.event-detail-page .ve-tier-stub.is-selected:hover {
+  border-color: rgb(var(--brand)) !important;
+  background: rgb(var(--brand) / 0.07) !important;
+  box-shadow: 0 0 0 2px rgb(var(--brand) / 0.12) !important;
+}
+
+.event-detail-page .ve-tier-name {
+  color: rgb(var(--text));
+  font-family: inherit;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.event-detail-page .ve-tier-desc {
+  color: rgb(var(--muted));
+  line-height: 1.5;
+}
+
+.event-detail-page .ve-tier-divider {
+  border-color: rgb(var(--text) / 0.1);
+}
+
+.event-detail-page .ve-price-lbl {
+  color: rgb(var(--muted));
+  font-family: inherit;
+  font-size: 0.68rem;
+}
+
+.event-detail-page .ve-tier-price {
+  color: rgb(var(--text));
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.event-detail-page .ve-stepper {
+  border: 1px solid rgb(var(--text) / 0.1);
+  border-radius: 11px;
+  background: rgb(var(--card));
+}
+
+.event-detail-page .ve-stepper-btn {
+  color: rgb(var(--brand));
+}
+
+.event-detail-page .ve-stepper-val {
+  color: rgb(var(--text));
+}
+
+.event-detail-page .ve-receipt-card {
+  top: 1.25rem;
+  padding: 1.5rem;
+}
+
+.event-detail-page .ve-receipt-header {
+  border-bottom: 1px solid rgb(var(--text) / 0.09);
+}
+
+.event-detail-page .ve-receipt-seal {
+  color: rgb(var(--brand));
+  font-family: inherit;
+  font-size: 0.67rem;
+}
+
+.event-detail-page .ve-receipt-title {
+  color: rgb(var(--text));
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.event-detail-page .ve-receipt-lines {
+  border-color: rgb(var(--text) / 0.1);
+}
+
+.event-detail-page .ve-receipt-row,
+.event-detail-page .ve-total-lbl {
+  color: rgb(var(--text));
+  font-family: inherit;
+}
+
+.event-detail-page .ve-total-val {
+  color: rgb(var(--brand));
+  font-family: inherit;
+  font-size: 1.65rem;
+  letter-spacing: -0.04em;
+}
+
+.event-detail-page .ve-checkout-btn {
+  min-height: 50px;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 0;
+  border-radius: 11px;
+  background: rgb(var(--brand)) !important;
+}
+
+.event-detail-page .ve-narrative-card {
+  margin-bottom: 1rem;
+  padding: clamp(1.4rem, 3.5vw, 2.5rem);
+}
+
+.event-detail-page .ve-narrative-head {
+  color: rgb(var(--text));
+  font-family: inherit;
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  border-color: rgb(var(--text) / 0.09);
+}
+
+.event-detail-page .ve-narrative-body {
+  color: rgb(var(--muted));
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.event-detail-page .ve-guest-item {
+  border-color: rgb(var(--text) / 0.09);
+  border-radius: 13px;
+  background: rgb(var(--bg));
+}
+
+.event-detail-page .ve-guest-name {
+  color: rgb(var(--text));
+}
+
+.event-detail-page .ve-guest-role,
+.event-detail-page .ve-policy-strip {
+  color: rgb(var(--muted));
+}
+
+.event-detail-page .ve-policy-strip {
+  border-color: rgb(var(--text) / 0.09);
+}
+
+.event-detail-page .ve-mobile-bar {
+  border-color: rgb(var(--text) / 0.1);
+  background: rgb(var(--card));
+  box-shadow: 0 -8px 28px rgb(0 0 0 / 0.12);
+}
+
+.event-detail-page .ve-mobile-bar-qty {
+  color: rgb(var(--muted));
+  font-family: inherit;
+}
+
+.event-detail-page .ve-mobile-bar-total {
+  color: rgb(var(--brand));
+  font-family: inherit;
+}
+
+.event-detail-page .ve-mobile-bar-btn {
+  border-radius: 10px;
+  background: rgb(var(--brand));
+}
+
+@keyframes event-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1100px) {
+  .event-detail-page .ve-hero-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .event-detail-page .ve-desktop-only {
+    display: none !important;
+  }
+
+  .event-detail-page .ve-sidebar {
+    display: block;
+  }
+
+  .event-detail-page .ve-mobile-poster {
+    min-height: 0;
+    max-height: 390px;
+    aspect-ratio: 4 / 3;
+    margin: -0.25rem 0 1.25rem;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: none;
+  }
+
+  .event-detail-page .ve-mobile-poster img {
+    object-position: center 38%;
+  }
+
+  .event-detail-page .ve-hero-main {
+    padding: clamp(1rem, 3vw, 1.75rem) !important;
+  }
+
+  .event-detail-page .ve-meta-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .event-detail-page .ve-box-office {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .event-detail-page .ve-receipt-card {
+    position: static;
+    margin-top: 0;
+  }
+
+  .event-detail-page .ve-act-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .event-detail-page .ve-wrapper {
+    padding: 0.35rem 0 4rem !important;
+  }
+
+  .event-detail-page .ve-mobile-poster {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    max-height: 390px !important;
+    aspect-ratio: 4 / 3 !important;
+    margin: 0 0 1.15rem !important;
+    border-radius: 12px !important;
+  }
+
+  .event-detail-page .ve-hero-title {
+    font-size: clamp(1.9rem, 8vw, 2.8rem) !important;
+  }
+
+  .event-detail-page .ve-summary {
+    margin-bottom: 1.4rem;
+  }
+
+  .event-detail-page .ve-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .event-detail-page .ve-meta-card {
+    min-height: 0;
+  }
+
+  .event-detail-page .ve-meta-card--venue {
+    grid-column: 1 / -1;
+  }
+
+  .event-detail-page .ve-desk-header {
+    align-items: flex-start;
+  }
+
+  .event-detail-page .ve-tier-stub {
+    padding: 1rem 0.85rem !important;
+  }
+
+  .event-detail-page .ve-tier-bottom-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between;
+  }
+
+  .event-detail-page .ve-stepper-wrap {
+    width: auto;
+  }
+
+  .event-detail-page .ve-sidebar-body {
+    padding: 1rem;
+  }
+
+  .event-detail-page .ve-activity-showcase {
+    padding: 1.1rem;
+  }
+
+  .event-detail-page .ve-act-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .event-detail-page .ve-act-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .event-detail-page .ve-hero-activity-link {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 1.15rem;
+  }
+
+  .event-detail-page .ve-act-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .event-detail-page .ve-act-card {
+    min-height: 0;
+  }
+
+  .event-detail-page .ve-activity-counter {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-detail-page *,
+  .event-detail-page *::before,
+  .event-detail-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

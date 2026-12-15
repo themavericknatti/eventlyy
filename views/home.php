@@ -23,6 +23,11 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 <?= e($title ?? ($siteTitle . ' — The Curated Journal of Live Experiences, Concerts & Admissions')) ?>
 @endsection
 
+@section('style')
+<?php $homeStyleVer = asset_version('assets/css/home.css'); ?>
+<link rel="stylesheet" href="{{ route('assets/css/home.css') }}?v=<?= $homeStyleVer ?>">
+@endsection
+
 @section('content')
 <div class="vn-wrapper">
 
@@ -34,14 +39,14 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
     <header class="vn-hero">
         <div class="vn-hero-split">
             <div class="vn-hero-left">
-                <span class="vn-hero-eyebrow">Live Events &amp; Instant Passes</span>
+                <span class="vn-hero-eyebrow">Find your next plan</span>
 
                 <h1 class="vn-hero-title">
-                    Discover live events, <em>without the noise.</em>
+                    Find your next <em>great night out.</em>
                 </h1>
 
                 <p class="vn-hero-subtitle">
-                    Concerts, conferences, pop-ups, and nightlife. Instant QR tickets, flexible layaway, and direct host payouts.
+                    Live music, pop-ups, workshops and more. Find your people, book in a few taps, and keep your ticket on your phone.
                 </p>
 
                 <!-- Search Bar Trigger -->
@@ -147,7 +152,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
                 ?>
                     <a href="<?= e($spotUrl) ?>" class="vn-hero-spotlight" aria-label="Featured event: <?= e($spotlight['name']) ?>">
                         <div class="vn-hero-spotlight-media">
-                            <img src="<?= e($spotImg) ?>" alt="<?= e($spotlight['name']) ?>" loading="eager" decoding="async">
+                            <img src="<?= e($spotImg) ?>" alt="<?= e($spotlight['name']) ?>" loading="eager" fetchpriority="high" decoding="async">
                             <span class="vn-hero-spotlight-pill"><?= e($spotTag) ?></span>
                         </div>
                         <div class="vn-hero-spotlight-body">
@@ -316,13 +321,13 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
         }
     ?>
     <section class="vn-roster-section" id="events-section">
-        <div class="vn-section-head">
+        <div class="vn-section-head vn-roster-head">
             <div class="vn-heading-wrap">
                 <h2 class="vn-section-title"><?= $headingTitle ?></h2>
                 <div class="vn-section-sub"><?= $headingNote ?></div>
             </div>
 
-            <div style="font-family: var(--vn-font-mono); font-size: 0.8rem; color: var(--vn-ink-muted);">
+            <div class="vn-event-count">
                 <?= count($events) ?> of <?= $total ?> event<?= $total !== 1 ? 's' : '' ?>
                 <?= $totalPages > 1 ? " &middot; Page {$page} of {$totalPages}" : '' ?>
             </div>
@@ -414,28 +419,39 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 
                 $range = pagination_range($page, $totalPages);
             ?>
-            <nav class="vn-pagination" aria-label="Registry pagination">
+            <nav class="vn-pagination" aria-label="Event results pages">
+                <span class="vn-pagination-summary">Page <strong><?= $page ?></strong> of <?= $totalPages ?></span>
+                <div class="vn-pagination-controls">
                 <?php if ($page > 1): ?>
-                    <a href="<?= $buildPageUrl($page - 1) ?>" class="vn-page-btn" aria-label="Previous page">&laquo; Prev</a>
+                    <a href="<?= $buildPageUrl($page - 1) ?>" class="vn-page-btn vn-page-btn--direction" aria-label="Previous page" rel="prev">
+                        <span aria-hidden="true">&larr;</span><span>Previous</span>
+                    </a>
                 <?php else: ?>
-                    <span class="vn-page-btn disabled" aria-disabled="true">&laquo; Prev</span>
+                    <span class="vn-page-btn vn-page-btn--direction disabled" aria-disabled="true" aria-label="Previous page">
+                        <span aria-hidden="true">&larr;</span><span>Previous</span>
+                    </span>
                 <?php endif; ?>
 
                 <?php foreach ($range as $r): ?>
                     <?php if ($r === '...'): ?>
-                        <span class="vn-page-dots">&hellip;</span>
+                        <span class="vn-page-dots" aria-hidden="true">&hellip;</span>
                     <?php elseif ($r == $page): ?>
-                        <span class="vn-page-btn active" aria-current="page"><?= $r ?></span>
+                        <span class="vn-page-btn active" aria-current="page" aria-label="Page <?= $r ?>"><?= $r ?></span>
                     <?php else: ?>
                         <a href="<?= $buildPageUrl($r) ?>" class="vn-page-btn" aria-label="Page <?= $r ?>"><?= $r ?></a>
                     <?php endif; ?>
                 <?php endforeach; ?>
 
                 <?php if ($page < $totalPages): ?>
-                    <a href="<?= $buildPageUrl($page + 1) ?>" class="vn-page-btn" aria-label="Next page">Next &raquo;</a>
+                    <a href="<?= $buildPageUrl($page + 1) ?>" class="vn-page-btn vn-page-btn--direction" aria-label="Next page" rel="next">
+                        <span>Next</span><span aria-hidden="true">&rarr;</span>
+                    </a>
                 <?php else: ?>
-                    <span class="vn-page-btn disabled" aria-disabled="true">Next &raquo;</span>
+                    <span class="vn-page-btn vn-page-btn--direction disabled" aria-disabled="true" aria-label="Next page">
+                        <span>Next</span><span aria-hidden="true">&rarr;</span>
+                    </span>
                 <?php endif; ?>
+                </div>
             </nav>
         <?php endif; ?>
     </section>
@@ -887,6 +903,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const prevBtn = document.getElementById('vn-carousel-prev');
     const nextBtn = document.getElementById('vn-carousel-next');
     const dots = document.querySelectorAll('.vn-carousel-dot');
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (carouselTrack && dots.length > 1) {
         let currentIdx = 0;
@@ -899,7 +916,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const trackRect = carouselTrack.getBoundingClientRect();
                 const cardRect = card.getBoundingClientRect();
                 const scrollOffset = cardRect.left - trackRect.left + carouselTrack.scrollLeft;
-                carouselTrack.scrollTo({ left: scrollOffset, behavior: 'smooth' });
+                carouselTrack.scrollTo({ left: scrollOffset, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
             }
             dots.forEach((dot, i) => {
                 dot.classList.toggle('active', i === currentIdx);
@@ -912,20 +929,37 @@ document.addEventListener('DOMContentLoaded', function() {
             dot.addEventListener('click', () => { updateCarousel(idx); resetAutoPlay(); });
         });
 
-        // Auto-play: advance every 6 seconds, pause on hover
-        let autoPlayTimer = setInterval(() => updateCarousel(currentIdx + 1), 6000);
-        function resetAutoPlay() {
-            clearInterval(autoPlayTimer);
+        // Auto-play: advance every 6 seconds, pause on hover and when reduced motion is preferred.
+        let autoPlayTimer = null;
+        function stopAutoPlay() {
+            if (autoPlayTimer !== null) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+            }
+        }
+        function startAutoPlay() {
+            if (prefersReducedMotion || document.hidden) return;
+            stopAutoPlay();
             autoPlayTimer = setInterval(() => updateCarousel(currentIdx + 1), 6000);
         }
+        function resetAutoPlay() {
+            startAutoPlay();
+        }
+        startAutoPlay();
+
         const carouselWrap = document.getElementById('vn-carousel-wrap');
         if (carouselWrap) {
-            carouselWrap.addEventListener('mouseenter', () => clearInterval(autoPlayTimer));
-            carouselWrap.addEventListener('mouseleave', () => { autoPlayTimer = setInterval(() => updateCarousel(currentIdx + 1), 6000); });
+            carouselWrap.addEventListener('mouseenter', stopAutoPlay);
+            carouselWrap.addEventListener('mouseleave', startAutoPlay);
             // Touch support: pause on touch, resume on touch end
-            carouselWrap.addEventListener('touchstart', () => clearInterval(autoPlayTimer), { passive: true });
-            carouselWrap.addEventListener('touchend', () => { autoPlayTimer = setInterval(() => updateCarousel(currentIdx + 1), 6000); }, { passive: true });
+            carouselWrap.addEventListener('touchstart', stopAutoPlay, { passive: true });
+            carouselWrap.addEventListener('touchend', startAutoPlay, { passive: true });
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopAutoPlay();
+            else startAutoPlay();
+        });
     }
 
     // ── 3. Smooth Anchor Scrolling for Quick-Jump Links ──
