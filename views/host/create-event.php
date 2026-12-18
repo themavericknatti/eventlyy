@@ -36,9 +36,12 @@ Create Event - <?= e($siteName) ?> Host
    ═══════════════════════════════════════════════════════════ */
 
 .create-event-wrapper {
-    max-width: 920px;
-    margin: 0 auto 3.5rem;
     width: 100%;
+    max-width: 100%;
+    margin: 0 0 3rem;
+    padding: 0;
+    min-width: 0;
+    box-sizing: border-box;
     accent-color: rgb(var(--brand));
 }
 
@@ -93,10 +96,17 @@ Create Event - <?= e($siteName) ?> Host
 
 /* Main Form Card */
 .form-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     background: rgb(var(--card));
     border: 1px solid rgb(var(--muted) / 0.16);
-    border-radius: 24px;
-    padding: 2rem;
+    border-radius: clamp(16px, 2vw, 24px) !important;
+    padding: clamp(0.9rem, 1.8vw, 1.75rem) !important;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
 }
 
@@ -162,6 +172,7 @@ Create Event - <?= e($siteName) ?> Host
 
 .wizard-step-btn {
     width: 100%;
+    min-width: 0;
     min-height: 52px;
     display: flex;
     align-items: center;
@@ -308,6 +319,9 @@ Create Event - <?= e($siteName) ?> Host
     border-radius: 18px;
     padding: 1.4rem;
     margin-bottom: 1.35rem;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     transition: border-color 0.2s ease;
 }
 
@@ -330,6 +344,17 @@ Create Event - <?= e($siteName) ?> Host
     display: flex;
     align-items: center;
     gap: 0.65rem;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.event-section-title-wrap > div {
+    min-width: 0;
+}
+
+.event-section-title,
+.event-section-subtitle {
+    overflow-wrap: anywhere;
 }
 
 .event-section-icon {
@@ -371,13 +396,19 @@ Create Event - <?= e($siteName) ?> Host
     margin-bottom: 0;
 }
 
-.event-label {
-    font-size: 0.86rem;
-    font-weight: 700;
+.event-label,
+.create-event-wrapper .form-card .event-label {
+    font-size: 0.86rem !important;
+    font-weight: 700 !important;
     color: rgb(var(--text));
     display: flex;
+    flex-direction: row;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.35rem;
+    margin-bottom: 0;
+    letter-spacing: normal !important;
+    text-transform: none !important;
 }
 
 .event-label .required-star {
@@ -397,6 +428,8 @@ Create Event - <?= e($siteName) ?> Host
 .event-select,
 .event-textarea {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 48px;
     padding: 0.75rem 1rem;
     border-radius: 12px;
@@ -463,6 +496,8 @@ Create Event - <?= e($siteName) ?> Host
 .url-slug-wrapper {
     display: flex;
     align-items: center;
+    min-width: 0;
+    max-width: 100%;
     border-radius: 12px;
     border: 1px solid rgb(var(--muted) / 0.25);
     background: rgb(var(--bg) / 0.85);
@@ -494,6 +529,8 @@ Create Event - <?= e($siteName) ?> Host
     min-height: 48px;
     padding: 0.75rem 1rem;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     color: rgb(var(--text));
     font: inherit;
     font-size: max(1rem, 1em);
@@ -507,16 +544,23 @@ Create Event - <?= e($siteName) ?> Host
 /* Responsive Grids */
 .event-grid-2 {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.15rem;
     margin-bottom: 1.15rem;
 }
 
 .event-grid-3 {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.15rem;
     margin-bottom: 1.15rem;
+}
+
+.event-grid-2 > *,
+.event-grid-3 > *,
+.wizard-review-grid > *,
+.staff-roles-grid > * {
+    min-width: 0;
 }
 
 /* Picker Wrapper */
@@ -547,7 +591,13 @@ Create Event - <?= e($siteName) ?> Host
     padding: 1.25rem;
     background: rgb(var(--muted) / 0.02);
     text-align: center;
+    max-width: 100%;
+    box-sizing: border-box;
     transition: all 0.2s ease;
+}
+
+.image-upload-card input[type="file"] {
+    max-width: 100%;
 }
 
 .image-upload-card:hover {
@@ -572,6 +622,7 @@ Create Event - <?= e($siteName) ?> Host
 .preview-container img {
     display: block;
     max-width: 100%;
+    height: auto;
     max-height: 240px;
     object-fit: cover;
     border-radius: 14px;
@@ -634,11 +685,20 @@ Create Event - <?= e($siteName) ?> Host
     background: rgba(99, 102, 241, 0.04);
 }
 
-.setting-tile-label {
+.setting-tile-label,
+.create-event-wrapper .form-card .setting-tile-label {
     display: flex;
+    flex-direction: row;
     align-items: flex-start;
     gap: 0.9rem;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 0;
     cursor: pointer;
+    font-size: 0.95rem !important;
+    font-weight: 400 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
 }
 
 .setting-tile-checkbox-wrap {
@@ -697,12 +757,14 @@ Create Event - <?= e($siteName) ?> Host
     font-size: 0.96rem;
     color: rgb(var(--text));
     margin-bottom: 0.3rem;
+    overflow-wrap: anywhere;
 }
 
 .setting-tile-desc {
     font-size: 0.84rem;
     color: rgb(var(--muted));
     line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .setting-badge-recommended,
@@ -734,7 +796,7 @@ Create Event - <?= e($siteName) ?> Host
 /* Staffing Roles Grid */
 .staff-roles-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: 0.9rem;
     margin-bottom: 1.15rem;
 }
@@ -756,14 +818,30 @@ Create Event - <?= e($siteName) ?> Host
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.5rem;
     margin-bottom: 0.5rem;
+}
+
+.create-event-wrapper .form-card .staff-role-card label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 150px;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
 }
 
 .staff-role-qty-wrap {
     display: flex;
     align-items: center;
     gap: 0.35rem;
+    flex-shrink: 0;
 }
 
 .staff-qty-input {
@@ -804,6 +882,12 @@ Create Event - <?= e($siteName) ?> Host
     justify-content: space-between;
     align-items: flex-start;
     gap: 0.5rem;
+    min-width: 0;
+}
+
+.wizard-review-item > div {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .wizard-review-label {
@@ -819,6 +903,7 @@ Create Event - <?= e($siteName) ?> Host
     font-size: 0.9rem;
     font-weight: 700;
     color: rgb(var(--text));
+    overflow-wrap: anywhere;
     word-break: break-word;
 }
 
@@ -925,19 +1010,33 @@ Create Event - <?= e($siteName) ?> Host
     color: #10b981;
 }
 
+/* Fluid width & overflow safeguards */
+.create-event-wrapper .wizard-step-panel,
+.create-event-wrapper .wizard-stepper-shell,
+.create-event-wrapper .wizard-nav-bar,
+.create-event-wrapper .wizard-review-card,
+.create-event-wrapper .optional-step-banner {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.create-event-wrapper .form-card code {
+    overflow-wrap: anywhere;
+}
+
 /* ── Tablet Breakpoint (<= 900px) ── */
 @media (max-width: 900px) {
-    .form-card {
-        padding: 1.4rem;
-        border-radius: 20px;
-    }
-
     .wizard-steps-list {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .event-grid-3 {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .event-form-section {
+        padding: 1.2rem;
     }
 }
 
@@ -947,49 +1046,104 @@ Create Event - <?= e($siteName) ?> Host
         margin-bottom: 5.5rem;
     }
 
-    .form-card {
-        padding: 1rem 0.85rem;
-        border-radius: 16px;
+    .create-event-wrapper .form-card {
+        padding: 0.85rem !important;
+        border-radius: 16px !important;
+        gap: 1rem;
     }
 
     .wizard-stepper-shell {
-        padding: 0.9rem;
+        padding: 0.75rem;
+        margin-bottom: 1.25rem;
     }
 
     .wizard-mobile-bar {
         display: flex;
+        flex-wrap: wrap;
     }
 
     .wizard-steps-list {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 0.4rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.35rem;
     }
 
     .wizard-step-btn {
         justify-content: center;
-        padding: 0.45rem 0.25rem;
+        padding: 0.4rem 0.2rem;
         min-height: 44px;
+    }
+
+    .wizard-step-num {
+        width: 28px;
+        height: 28px;
+        font-size: 0.78rem;
     }
 
     .wizard-step-meta {
         display: none;
     }
 
+    .wizard-step-heading {
+        font-size: 1.15rem;
+    }
+
     .event-form-section {
-        padding: 1rem 0.85rem;
+        padding: 0.95rem 0.8rem;
         border-radius: 14px;
+        margin-bottom: 1rem;
+    }
+
+    .event-section-title {
+        font-size: 1rem;
+    }
+
+    .optional-step-banner {
+        align-items: flex-start;
+        padding: 0.8rem 0.9rem;
+    }
+
+    .setting-tile {
+        padding: 0.9rem;
+        border-radius: 14px;
+    }
+
+    .staff-roles-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .staff-role-card {
+        padding: 0.85rem;
+    }
+
+    .wizard-review-card {
+        padding: 1rem 0.9rem;
+        border-radius: 16px;
+    }
+
+    .wizard-review-item {
+        padding: 0.7rem 0.75rem;
     }
 
     .event-grid-2,
     .event-grid-3,
     .wizard-review-grid {
-        grid-template-columns: 1fr;
-        gap: 0.9rem;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.85rem;
+    }
+
+    .event-grid-2,
+    .event-grid-3 {
+        margin-bottom: 0.9rem;
     }
 
     .wizard-nav-bar {
         flex-direction: column-reverse;
         align-items: stretch;
+        gap: 0.65rem;
+    }
+
+    .wizard-nav-bar > span:empty {
+        display: none;
     }
 
     .wizard-btn-secondary,
@@ -998,9 +1152,13 @@ Create Event - <?= e($siteName) ?> Host
         width: 100%;
     }
 
+    .wizard-next-studio-pill {
+        align-items: flex-start;
+    }
+
     .url-prefix-badge {
-        padding: 0.75rem 0.6rem;
-        font-size: 0.8rem;
+        padding: 0.75rem 0.55rem;
+        font-size: 0.78rem;
     }
 }
 

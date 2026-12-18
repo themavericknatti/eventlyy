@@ -29,6 +29,18 @@ body.vn-shell main.container {
   box-sizing: border-box;
 }
 
+/* Host event create/edit pages use a full-width layout with small gutters */
+body.vn-shell main.container.create-event-page,
+body.vn-shell main.container.edit-event-page,
+body.vn-shell main.container:has(.create-event-wrapper),
+body.vn-shell main.container:has(.edit-event-wrapper) {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: clamp(10px, 1.5vw, 20px) clamp(10px, 2vw, 24px) 3rem !important;
+  box-sizing: border-box !important;
+}
+
 /* Override legacy vintage tokens globally across Client, Host, Admin & Auth */
 :root,
 :root[data-theme='dark'],
