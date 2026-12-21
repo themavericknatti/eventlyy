@@ -2209,8 +2209,7 @@ body.vn-shell .ve-desk-title {
 }
 
 body.vn-shell .ve-desk-pre,
-body.vn-shell .ve-tier-desc,
-body.vn-shell .ve-tier-stock {
+body.vn-shell .ve-tier-desc {
     color: rgb(var(--ed-ink-soft)) !important;
     font-size: 0.86rem !important;
 }

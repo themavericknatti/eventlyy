@@ -16027,14 +16027,6 @@ button[type="submit"]:disabled,
     word-break: break-word;
 }
 
-.ve-tier-stock {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--ve-ink-muted);
-    margin: 0.4rem 0 0;
-    font-variant-numeric: tabular-nums;
-}
-
 /* Perforated dashed divider (hidden on desktop, visible on mobile) */
 .ve-tier-divider {
     display: none;

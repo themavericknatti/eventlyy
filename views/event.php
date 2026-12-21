@@ -864,9 +864,6 @@ $wallActivityLabel = $wallPosts > 0
                                         <?php if (!empty($tt['description'])): ?>
                                             <p class="ve-tier-desc"><?= e($tt['description']) ?></p>
                                         <?php endif; ?>
-                                        <?php if ($capacity > 0): ?>
-                                            <p class="ve-tier-stock"><?= number_format($sold) ?> sold &middot; <strong><?= number_format($remaining) ?></strong> left</p>
-                                        <?php endif; ?>
                                     </div>
 
                                     <!-- Perforated separator for mobile & tablet -->
