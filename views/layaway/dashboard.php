@@ -11,8 +11,8 @@
  */
 
 $user = $user ?? Application::$app->user;
-$layaways = $layaways ?? [];
-$credits = $credits ?? [];
+$layaways = view_array($layaways ?? []);
+$credits = view_array($credits ?? []);
 $siteTitle = site_setting('site_title', 'Eventlyy');
 ?>
 

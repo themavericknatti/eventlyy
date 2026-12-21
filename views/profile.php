@@ -42,6 +42,12 @@ if (!empty($nameParts)) {
 // Dynamic avatar hue from name
 $avatarHue = abs(crc32($user->name ?: 'Eventlyy')) % 360;
 
+// ViewData-wrapped lists need unwrapping so empty()/count() behave normally
+$events = view_array($events ?? []);
+$purchasedTickets = view_array($purchasedTickets ?? []);
+$availableCredits = view_array($availableCredits ?? []);
+$activeLayaways = view_array($activeLayaways ?? []);
+
 // Member since
 if (!isset($member_since)) {
     $member_since = '—';

@@ -132,18 +132,18 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
                     <tbody>
                         <?php foreach ($sponsors as $s): ?>
                             <tr>
-                                <td>
+                                <td data-label="Order">
                                     <span class="sp-order-badge">#<?= (int)$s['sort_order'] ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Brand / Sponsor">
                                     <strong class="sp-brand-name"><?= e($s['name']) ?></strong>
                                 </td>
-                                <td>
+                                <td data-label="Type">
                                     <span class="sp-type-pill sp-type-<?= $s['type'] ?>">
                                         <?= $s['type'] === 'image' ? '🖼️ Logo Image' : '🔤 Stylized Text' ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Visual Representation">
                                     <div class="sp-preview-chip-cell">
                                         <?php if ($s['type'] === 'image' && !empty($s['image_url'])): ?>
                                             <div class="sp-chip-logo-box">
@@ -157,14 +157,14 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
                                         <?php endif; ?>
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Category / Badge">
                                     <?php if (!empty($s['badge_text'])): ?>
                                         <span class="sp-badge-tag"><?= e($s['badge_text']) ?></span>
                                     <?php else: ?>
                                         <span class="sp-text-muted">—</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Website">
                                     <?php if (!empty($s['website_url'])): ?>
                                         <a href="<?= e($s['website_url']) ?>" target="_blank" rel="noopener" class="sp-link-btn" title="Visit website">
                                             <span>🔗</span> <?= parse_url($s['website_url'], PHP_URL_HOST) ?: 'Visit' ?>
@@ -173,7 +173,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
                                         <span class="sp-text-muted">—</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <form method="POST" action="{{ route('admin/sponsors/' . $s['id'] . '/toggle') }}" style="display:inline;" onsubmit="event.preventDefault(); toggleSponsorStatus(<?= $s['id'] ?>, this);">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="sp-status-btn <?= $s['is_active'] ? 'status-active' : 'status-paused' ?>">
@@ -181,7 +181,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
                                         </button>
                                     </form>
                                 </td>
-                                <td style="text-align: right;">
+                                <td data-label="Actions" style="text-align: right;">
                                     <div class="sp-actions-cell">
                                         <button type="button" class="sp-action-btn" onclick='editSponsor(<?= json_encode($s, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)' title="Edit sponsor">
                                             ✏️
@@ -1120,6 +1120,202 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
     padding: 0.25rem 0.6rem;
     border-radius: 999px;
     white-space: nowrap;
+}
+
+/* ── Responsive: Tablet & Mobile ─────────────────────────────────────── */
+@media (max-width: 1024px) {
+    .sp-admin-container {
+        max-width: 100%;
+        padding: 0 0.5rem;
+        margin: 1rem auto 2rem;
+    }
+    .sp-card {
+        padding: 1.25rem;
+    }
+}
+
+@media (max-width: 860px) {
+    .sp-header-row {
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .sp-card-header {
+        flex-wrap: wrap;
+        gap: 0.65rem;
+    }
+    .sp-card-header > div {
+        flex: 1 1 220px;
+        min-width: 0;
+    }
+    .sp-page-title,
+    .sp-page-desc,
+    .sp-card-title,
+    .sp-card-subtitle {
+        overflow-wrap: anywhere;
+    }
+    .sp-tape-status-tag {
+        flex: 0 0 auto;
+    }
+
+    /* Roster table collapses into stacked cards */
+    .sp-table-responsive {
+        overflow-x: visible;
+    }
+    .sp-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        font-size: 0.86rem;
+    }
+    .sp-table thead {
+        display: none;
+    }
+    .sp-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+    .sp-table tr {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        background: rgba(var(--muted), 0.03);
+        border: 1px solid var(--vn-border, rgba(var(--muted), 0.14));
+        border-radius: 14px;
+        padding: 0.85rem 0.9rem;
+    }
+    .sp-table td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 0.4rem 0;
+        border-bottom: 1px dashed rgba(var(--muted), 0.12);
+        text-align: left !important;
+        overflow-wrap: anywhere;
+    }
+    .sp-table td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .sp-table td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        max-width: 45%;
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--vn-ink-muted, rgb(var(--muted)));
+        line-height: 1.5;
+    }
+    .sp-table td > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .sp-preview-chip-cell {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.4rem;
+    }
+    .sp-link-btn {
+        overflow-wrap: anywhere;
+        text-align: right;
+    }
+    .sp-actions-cell {
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 600px) {
+    .sp-admin-container {
+        padding: 0;
+        margin: 0.5rem auto 2rem;
+    }
+    .sp-page-title {
+        font-size: 1.55rem;
+        line-height: 1.2;
+    }
+    .sp-page-desc {
+        font-size: 0.86rem;
+    }
+    .sp-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .sp-header-actions .sp-btn {
+        flex: 1 1 150px;
+        justify-content: center;
+    }
+    .sp-stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+        gap: 0.75rem;
+    }
+    .sp-card {
+        padding: 1rem 0.9rem;
+        margin-bottom: 1.25rem;
+    }
+    .sp-stat-card {
+        padding: 0.9rem 1rem;
+    }
+    .sp-table td {
+        flex-wrap: wrap;
+    }
+    .sp-table td::before {
+        max-width: 100%;
+    }
+    .sp-table td > * {
+        flex: 1 1 auto;
+    }
+
+    /* Modals */
+    .sp-modal-backdrop {
+        padding: 0.75rem;
+    }
+    .sp-modal {
+        max-width: 100%;
+        max-height: 92vh;
+        border-radius: 16px;
+    }
+    .sp-modal-head,
+    .sp-modal-body,
+    .sp-modal-foot {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .sp-modal-head h3 {
+        font-size: 1rem;
+        overflow-wrap: anywhere;
+    }
+    .sp-grid-2,
+    .sp-type-selector {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .sp-modal-foot {
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+    .sp-modal-foot .sp-btn {
+        flex: 1 1 140px;
+        justify-content: center;
+    }
+    .sp-color-picker-row {
+        flex-wrap: wrap;
+    }
+    .sp-color-native {
+        flex: 0 0 auto;
+    }
+    .sp-input-hex {
+        max-width: 100%;
+        flex: 1 1 120px;
+    }
+    .sp-current-logo-card {
+        flex-wrap: wrap;
+    }
 }
 </style>
 

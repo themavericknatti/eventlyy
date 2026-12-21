@@ -40,10 +40,25 @@ $year = date('Y');
 // Derive display name for split logo/text presentation if needed
 $firstLetter = mb_substr($siteTitle, 0, 1);
 $restOfTitle = mb_substr($siteTitle, 1);
+
+// The client layout opts into the editorial "Colophon" footer chrome.
+$isClientFooter = ($footerMode ?? null) === 'client';
 ?>
 
-<footer class="footer reveal" role="contentinfo">
+<footer class="footer reveal<?= $isClientFooter ? ' ed-footer' : '' ?>" role="contentinfo">
     <div class="footer-wave" aria-hidden="true"></div>
+
+    <?php if ($isClientFooter): ?>
+    <div class="ed-footer-ticker" aria-hidden="true">
+        <span>Live culture &amp; admissions</span>
+        <span class="ed-footer-ticker-dot">&#10022;</span>
+        <span>Verified QR passes</span>
+        <span class="ed-footer-ticker-dot">&#10022;</span>
+        <span>Layaway &amp; event credits</span>
+        <span class="ed-footer-ticker-dot">&#10022;</span>
+        <span>Direct host payouts</span>
+    </div>
+    <?php endif; ?>
     <div class="footer-content">
         <!-- Brand Column -->
         <div class="footer-section footer-brand-col">
@@ -153,7 +168,7 @@ $restOfTitle = mb_substr($siteTitle, 1);
             <?php elseif ($isHost): ?>
                 <h4>Account</h4>
                 <nav>
-                    <a href="{{ route('profile') }}">👤 <?= e(user_first_name()) ?></a>
+                    <a href="{{ route('profile') }}"><?= e(user_first_name()) ?></a>
                     <a href="{{ route('host/dashboard') }}">Host Dashboard</a>
                     <a href="{{ route('/') }}">Browse Events</a>
                     <a href="{{ route('support') }}">Help &amp; Support</a>
@@ -167,7 +182,7 @@ $restOfTitle = mb_substr($siteTitle, 1);
                     @endguest
                     <a href="{{ route('register') }}">Become a Host</a>
                     @auth
-                    <a href="{{ route('profile') }}">👤 <?= e(user_first_name()) ?></a>
+                    <a href="{{ route('profile') }}"><?= e(user_first_name()) ?></a>
                     @endauth
                     <a href="{{ route('support') }}">Help &amp; Support</a>
                 </nav>
@@ -194,8 +209,21 @@ $restOfTitle = mb_substr($siteTitle, 1);
         </div>
     </div>
 
+    <?php if ($isClientFooter): ?>
+    <div class="ed-footer-plate" aria-hidden="true"><?= e($siteTitle) ?></div>
+    <?php endif; ?>
+
     <div class="footer-bottom">
         <p>&copy; <?= $year ?> <?= e($siteTitle) ?>. All rights reserved.</p>
+        <?php if ($isClientFooter): ?>
+        <a href="#top" class="ed-footer-top" aria-label="Back to top of page">
+            <span>Back to top</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+        </a>
+        <?php endif; ?>
     </div>
 </footer>
 

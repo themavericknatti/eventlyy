@@ -179,7 +179,7 @@ class EventController extends Controller
         // 4. Fetch ticket types for this event using internal ID
         $stmt = $db->prepare("
             SELECT tt.*,
-                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped')) as sold
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped', 'Layaway')) as sold
             FROM ticket_types tt
             WHERE tt.event_id = :event_id
             ORDER BY tt.price ASC
@@ -392,7 +392,7 @@ class EventController extends Controller
         // 5. Fetch ticket types
         $stmt = $db->prepare("
             SELECT tt.*,
-                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped')) as sold
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped', 'Layaway')) as sold
             FROM ticket_types tt
             WHERE tt.event_id = :event_id
             ORDER BY tt.price ASC

@@ -61,7 +61,7 @@ class TicketService
             SELECT t.*, tt.name as ticket_type
             FROM tickets t
             INNER JOIN ticket_types tt ON t.ticket_type_id = tt.id
-            WHERE t.event_id = :event_id AND t.checked_in = 1
+            WHERE t.event_id = :event_id AND t.checked_in = 1 AND t.status IN ('Paid', 'Comped')
             ORDER BY t.checked_in_at DESC
         ");
         $stmt->execute(['event_id' => $eventId]);
@@ -72,8 +72,8 @@ class TicketService
         $stmt->execute(['event_id' => $eventId]);
         $totalTicketsCount = (int)$stmt->fetchColumn();
 
-        // Total tickets sold
-        $stmt = $db->prepare("SELECT COUNT(*) FROM tickets WHERE event_id = :event_id");
+        // Valid entry tickets (Paid/Comped) expected at the gate
+        $stmt = $db->prepare("SELECT COUNT(*) FROM tickets WHERE event_id = :event_id AND status IN ('Paid', 'Comped')");
         $stmt->execute(['event_id' => $eventId]);
         $soldTicketsCount = (int)$stmt->fetchColumn();
 

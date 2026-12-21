@@ -181,9 +181,8 @@ main.container:has(.au-page) {
     color: rgb(var(--muted));
     font-weight: 600;
     margin-top: 0.15rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 .au-stat-link {

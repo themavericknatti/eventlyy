@@ -32,9 +32,12 @@ $available_to_disburse = $available_to_disburse ?? max(0.00, $host_earnings - $d
 $event_payouts = $event_payouts ?? [];
 $recurring_occurrences = $recurring_occurrences ?? [];
 $tickets_sold = $tickets_sold ?? 0;
+$tickets_online_sold = $tickets_online_sold ?? $tickets_sold;
 $tickets_issued = $tickets_issued ?? 0;
+$tickets_layaway = $tickets_layaway ?? 0;
 $issued_nominal = $issued_nominal ?? 0;
 $total_capacity = $total_capacity ?? 0;
+$tickets_remaining = $tickets_remaining ?? ($total_capacity > 0 ? max(0, $total_capacity - $tickets_sold) : 0);
 $hostBankName = $host_bank_name ?? '';
 $hostBankAccount = $host_bank_account ?? '';
 $attendees = $attendees ?? [];
@@ -56,7 +59,8 @@ if ($total_capacity === 0 && isset($event['capacity'])) {
 }
 
 $salesPct = $total_capacity > 0 ? min(100, round(($tickets_sold / $total_capacity) * 100)) : 0;
-$checkInPct = $tickets_sold > 0 ? min(100, round(($checkedIn / $tickets_sold) * 100)) : 0;
+$eligibleEntryTickets = $tickets_online_sold + $tickets_issued;
+$checkInPct = $eligibleEntryTickets > 0 ? min(100, round(($checkedIn / $eligibleEntryTickets) * 100)) : 0;
 
 // Resolve Host Payout Readiness
 $payoutReady = $host_payout_ready ?? 'Not Set';
@@ -293,16 +297,20 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
             </div>
             <div class="ed-kpi-body">
                 <div class="ed-kpi-val"><?= number_format($tickets_sold) ?></div>
-                <div class="ed-kpi-label">Tickets Sold</div>
+                <div class="ed-kpi-label">Tickets Sold / Taken</div>
                 <div class="ed-kpi-progress">
                     <div class="ed-kpi-prog-bar" style="width: <?= $salesPct ?>%;"></div>
                 </div>
             </div>
             <div class="ed-kpi-footer">
                 <span>Cap: <strong><?= number_format($total_capacity) ?></strong></span>
+                <span>Left: <strong><?= number_format($tickets_remaining) ?></strong></span>
                 <span>Gate: <strong><?= number_format($checkedIn) ?></strong> in (<?= $checkInPct ?>%)</span>
                 <?php if ($tickets_issued > 0): ?>
-                    <span>+<?= number_format($tickets_issued) ?> issued</span>
+                    <span><?= number_format($tickets_issued) ?> issued</span>
+                <?php endif; ?>
+                <?php if ($tickets_layaway > 0): ?>
+                    <span><?= number_format($tickets_layaway) ?> layaway</span>
                 <?php endif; ?>
             </div>
         </div>
@@ -318,9 +326,9 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
                 <div class="ed-kpi-label">Total Online Ticket Sold Price</div>
             </div>
             <div class="ed-kpi-footer">
-                <span>Sold: <strong><?= number_format($tickets_sold) ?> tickets</strong></span>
+                <span>Online: <strong><?= number_format($tickets_online_sold) ?> paid tickets</strong></span>
                 <?php if ($tickets_issued > 0): ?>
-                    <span>Issued: <strong>+<?= number_format($tickets_issued) ?> passes</strong></span>
+                    <span>Issued: <strong><?= number_format($tickets_issued) ?> passes</strong></span>
                 <?php endif; ?>
             </div>
         </div>
@@ -485,6 +493,9 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
                                             <td>
                                                 <strong><?= (int)$tt['sold'] ?></strong>
                                                 <span class="ed-text-muted">/ <?= (int)$tt['capacity'] ?></span>
+                                                <?php if ((int)$tt['capacity'] > 0): ?>
+                                                    <div class="ed-text-muted" style="font-size:0.72rem;"><?= (int)($tt['remaining'] ?? max(0, (int)$tt['capacity'] - (int)$tt['sold'])) ?> left</div>
+                                                <?php endif; ?>
                                             </td>
                                             <td>
                                                 <div class="ed-prog-cell">
@@ -529,7 +540,7 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
                                     </div>
                                     <div class="ed-tier-card-progress">
                                         <div class="ed-tier-prog-header">
-                                            <span><?= (int)$tt['sold'] ?> / <?= (int)$tt['capacity'] ?> sold</span>
+                                            <span><?= (int)$tt['sold'] ?> / <?= (int)$tt['capacity'] ?> sold<?php if ((int)$tt['capacity'] > 0): ?> &middot; <?= (int)($tt['remaining'] ?? max(0, (int)$tt['capacity'] - (int)$tt['sold'])) ?> left<?php endif; ?></span>
                                             <strong><?= $tierPct ?>%</strong>
                                         </div>
                                         <div class="ed-progress-track">
@@ -673,7 +684,7 @@ $isLive = (!$isCompleted && !$isDraft && !$isCancelled);
                     <div class="ed-fin-tile">
                         <span class="ed-fin-lbl">Online Ticket Sold Price</span>
                         <div class="ed-fin-val"><?= format_price($ticket_sales_subtotal ?? $net_online_sales ?? 0) ?></div>
-                        <span class="ed-fin-sub"><?= number_format($tickets_sold) ?> tickets sold online</span>
+                        <span class="ed-fin-sub"><?= number_format($tickets_online_sold) ?> tickets sold online</span>
                     </div>
 
                     <div class="ed-fin-tile">

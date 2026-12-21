@@ -41,6 +41,14 @@ body.vn-shell main.container:has(.edit-event-wrapper) {
   box-sizing: border-box !important;
 }
 
+/* Phones: reclaim a little horizontal room for admin & host dashboards */
+@media (max-width: 520px) {
+  body.vn-shell .container,
+  body.vn-shell main.container {
+    padding: clamp(12px, 3vw, 18px) clamp(12px, 3.5vw, 18px) 3.5rem !important;
+  }
+}
+
 /* Override legacy vintage tokens globally across Client, Host, Admin & Auth */
 :root,
 :root[data-theme='dark'],

@@ -12,7 +12,7 @@
 
 $user = $user ?? \Ace\Application::$app->user;
 $email = $email ?? '';
-$credits = $credits ?? [];
+$credits = view_array($credits ?? []);
 $totalBalance = (float)($totalBalance ?? 0.00);
 $siteTitle = site_setting('site_title', 'Eventlyy');
 ?>

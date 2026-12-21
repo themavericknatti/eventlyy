@@ -543,6 +543,14 @@ a {
     margin-top: 0.2rem;
 }
 
+.flyer-tier-stock {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--flyer-text-muted);
+    margin: 0.3rem 0 0;
+    font-variant-numeric: tabular-nums;
+}
+
 .flyer-stepper {
     display: inline-flex;
     align-items: center;
@@ -933,5 +941,308 @@ a {
     .flyer-checkout-cta,
     .flyer-mobile-bar {
         transition: none;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   EDITORIAL PAPER & INK LAYER — matches the platform's journal masthead
+   (warm paper stock, hairline rules, serif display type, mono overlines)
+   ══════════════════════════════════════════════════════════════════════════ */
+@font-face {
+    font-family: 'Instrument Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/InstrumentSerif-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/InstrumentSerif-Italic.ttf') format('truetype');
+}
+
+:root {
+    --flyer-bg: #edf5f0;
+    --flyer-surface: #fcfffd;
+    --flyer-tint: rgba(18, 32, 25, 0.045);
+    --flyer-line: rgba(18, 32, 25, 0.16);
+    --flyer-line-strong: rgba(18, 32, 25, 0.4);
+    --flyer-text-main: #122019;
+    --flyer-text-muted: #54695e;
+    --flyer-nav-bg: rgba(237, 245, 240, 0.94);
+    --flyer-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+    --flyer-item-ink: #122019;
+    --flyer-item-rule: rgba(18, 32, 25, 0.9);
+}
+
+:root[data-theme='dark'] {
+    --flyer-bg: #0d1611;
+    --flyer-surface: #15221a;
+    --flyer-tint: rgba(219, 235, 225, 0.05);
+    --flyer-line: rgba(219, 235, 225, 0.16);
+    --flyer-line-strong: rgba(219, 235, 225, 0.4);
+    --flyer-text-main: #dbeae1;
+    --flyer-text-muted: #98b0a1;
+    --flyer-nav-bg: rgba(13, 22, 17, 0.94);
+    --flyer-item-ink: #dbeae1;
+    --flyer-item-rule: rgba(219, 235, 225, 0.85);
+}
+
+body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+}
+
+/* Masthead */
+.flyer-nav-bar {
+    border-bottom: 1px solid var(--flyer-line);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.flyer-nav-tag,
+.flyer-nav-link {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.flyer-nav-cta {
+    border-radius: 3px;
+    border: 1px solid var(--flyer-item-rule);
+    box-shadow: 3px 3px 0 var(--flyer-item-rule);
+    font-weight: 700;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.flyer-nav-cta:hover {
+    opacity: 1;
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0 var(--flyer-item-rule);
+}
+
+.flyer-theme-btn {
+    border-radius: 3px;
+    border-color: var(--flyer-line-strong);
+}
+
+/* Poster plate */
+.flyer-poster-frame {
+    border: 1px solid var(--flyer-line-strong);
+    border-radius: 3px;
+    box-shadow: 8px 8px 0 var(--flyer-tint);
+    padding: 10px;
+}
+
+.flyer-poster-img {
+    border-radius: 0;
+}
+
+.flyer-tool-link,
+.flyer-share-label {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.flyer-share-link {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid transparent;
+}
+
+.flyer-share-link:hover {
+    border-bottom-color: var(--flyer-brand);
+}
+
+/* Typography */
+.flyer-overline {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+}
+
+.flyer-title {
+    font-family: var(--flyer-serif);
+    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1;
+}
+
+.flyer-facts-strip {
+    border-top: 3px double var(--flyer-line-strong);
+    border-bottom: 1px solid var(--flyer-line);
+}
+
+.flyer-fact-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+}
+
+.flyer-fact-val {
+    font-size: 0.9rem;
+}
+
+.flyer-countdown-bar {
+    border-radius: 2px;
+    border-left-width: 3px;
+}
+
+.flyer-about {
+    border-left: 2px solid var(--flyer-brand);
+}
+
+/* Ticket desk */
+.flyer-tickets-desk {
+    border-top: 3px double var(--flyer-line-strong);
+    padding-top: 1.35rem;
+}
+
+.flyer-tickets-head h2 {
+    font-family: var(--flyer-serif);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+}
+
+.flyer-tickets-note {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+}
+
+.flyer-tiers-list {
+    border-top: 1px solid var(--flyer-line);
+}
+
+.flyer-tier-row {
+    border-bottom: 1px dashed var(--flyer-line-strong);
+    border-left-width: 2px;
+}
+
+.flyer-tier-row.is-selected {
+    border-left-color: var(--flyer-brand);
+    background: rgba(var(--flyer-brand-rgb), 0.06);
+}
+
+.flyer-tier-name {
+    font-family: var(--flyer-serif);
+    font-size: 1.2rem;
+    font-weight: 400;
+}
+
+.flyer-tier-tag {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-radius: 2px;
+}
+
+.flyer-tier-price {
+    font-family: var(--flyer-serif);
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.flyer-stepper-btn {
+    border-radius: 2px;
+    border: 1px solid var(--flyer-line-strong);
+    background: var(--flyer-surface);
+    color: var(--flyer-text-main);
+    box-shadow: 2px 2px 0 var(--flyer-tint);
+}
+
+.flyer-stepper-btn:hover {
+    border-color: var(--flyer-brand);
+    color: var(--flyer-brand);
+}
+
+.flyer-stepper-val {
+    font-family: var(--font-mono);
+    font-weight: 600;
+}
+
+/* Receipt stub */
+.flyer-receipt {
+    border: 1px dashed var(--flyer-line-strong);
+    border-radius: 3px;
+    box-shadow: none;
+    background: var(--flyer-surface);
+}
+
+.flyer-summary-row,
+.flyer-summary-empty {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--flyer-text-muted);
+}
+
+.flyer-summary-total {
+    border-top: 1px solid var(--flyer-line-strong);
+    padding-top: 0.75rem;
+    font-family: var(--flyer-serif);
+    font-size: 1.35rem;
+    color: var(--flyer-text-main);
+}
+
+.flyer-checkout-cta {
+    border: 1px solid var(--flyer-item-rule);
+    border-radius: 3px;
+    box-shadow: 3px 3px 0 var(--flyer-item-rule);
+    font-weight: 700;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.flyer-checkout-cta:hover:not(:disabled) {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0 var(--flyer-item-rule);
+}
+
+.flyer-mobile-bar {
+    background: var(--flyer-bg);
+    border-top: 1px solid var(--flyer-line);
+}
+
+.flyer-mobile-bar-total {
+    font-family: var(--flyer-serif);
+    font-size: 1.3rem;
+}
+
+.flyer-mobile-bar-btn {
+    border: 1px solid var(--flyer-item-rule);
+    border-radius: 3px;
+    box-shadow: 3px 3px 0 var(--flyer-item-rule);
+    font-weight: 700;
+}
+
+.flyer-calendar-row a,
+.flyer-calendar-row span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+    body {
+        background-image: none;
+    }
+
+    .flyer-poster-frame {
+        box-shadow: 5px 5px 0 var(--flyer-tint);
+        padding: 7px;
+    }
+
+    .flyer-title {
+        font-size: clamp(2rem, 9vw, 2.6rem);
     }
 }

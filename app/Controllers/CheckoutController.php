@@ -61,7 +61,7 @@ class CheckoutController extends Controller
         // Fetch ticket types for event
         $stmt = $db->prepare("
             SELECT tt.*,
-                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped')) as sold
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped', 'Layaway')) as sold
             FROM ticket_types tt
             WHERE tt.event_id = :event_id
             ORDER BY tt.price ASC
@@ -232,7 +232,7 @@ class CheckoutController extends Controller
         // Fetch ticket types
         $stmt = $db->prepare("
             SELECT tt.*,
-                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped')) as sold
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped', 'Layaway')) as sold
             FROM ticket_types tt
             WHERE tt.event_id = :event_id
             ORDER BY tt.price ASC
@@ -449,6 +449,30 @@ class CheckoutController extends Controller
             Application::$app->session->setFlash('error', 'Please select at least 1 ticket to complete purchase.');
             redirect(event_url($event));
             return;
+        }
+
+        // Enforce remaining tier capacity before taking payment
+        foreach ($ticketTypes as $tt) {
+            $qty = isset($qtyMap[$tt['id']]) ? (int)$qtyMap[$tt['id']] : 0;
+            if ($qty <= 0) continue;
+
+            $capacity = (int)($tt['capacity'] ?? 0);
+            if ($capacity <= 0) continue; // unlimited
+
+            $admits = max(1, (int)($tt['admits'] ?? 1));
+            $occupiedStmt = $db->prepare("SELECT COUNT(*) FROM tickets WHERE ticket_type_id = :tt_id AND status IN ('Paid', 'Comped', 'Layaway')");
+            $occupiedStmt->execute(['tt_id' => $tt['id']]);
+            $occupied = (int)$occupiedStmt->fetchColumn();
+            $remainingPasses = max(0, $capacity - $occupied);
+            $requestedPasses = $qty * $admits;
+
+            if ($requestedPasses > $remainingPasses) {
+                $remainingPackages = (int)floor($remainingPasses / $admits);
+                $msg = "Not enough tickets left for \"{$tt['name']}\". Only {$remainingPasses} admission(s) remaining" . ($admits > 1 ? " ({$remainingPackages} package(s))." : '.');
+                Application::$app->session->setFlash('error', $msg);
+                redirect('/checkout/' . $eventId);
+                return;
+            }
         }
 
         // Enforce per-person purchase limit (max_per_person) set by the host

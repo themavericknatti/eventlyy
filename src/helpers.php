@@ -17,6 +17,37 @@ if (!function_exists('app')) {
     }
 }
 
+if (!function_exists('view_array')) {
+    /**
+     * Normalise a view value into a plain PHP array.
+     *
+     * View parameters arrive wrapped in Ace\ViewData (Object + Countable +
+     * ArrayAccess), which makes `empty($list)` always evaluate to false.
+     * Unwrapping once at the top of a view restores normal empty()/count()
+     * behaviour for list parameters.
+     */
+    function view_array(mixed $value): array
+    {
+        if ($value instanceof \Ace\ViewData) {
+            return $value->toArray();
+        }
+
+        if ($value instanceof \Traversable) {
+            return iterator_to_array($value, false);
+        }
+
+        if (is_array($value)) {
+            return $value;
+        }
+
+        if (is_object($value)) {
+            return get_object_vars($value);
+        }
+
+        return [];
+    }
+}
+
 if (!function_exists('env')) {
     /**
      * Get environment variables with type casting and fallbacks.

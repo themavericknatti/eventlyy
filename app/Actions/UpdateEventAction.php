@@ -406,6 +406,14 @@ class UpdateEventAction
                 $existingId = $ticketIds[$index] ?? null;
 
                 if ($existingId && is_numeric($existingId)) {
+                    // Never allow total capacity to drop below tickets already sold/taken.
+                    $occupiedStmt = $db->prepare("SELECT COUNT(*) FROM tickets WHERE ticket_type_id = :tt_id AND status IN ('Paid', 'Comped', 'Layaway')");
+                    $occupiedStmt->execute(['tt_id' => (int)$existingId]);
+                    $occupied = (int)$occupiedStmt->fetchColumn();
+                    if ($qty < $occupied) {
+                        $qty = $occupied;
+                    }
+
                     // Update existing tier
                     $updateTierStmt = $db->prepare("
                         UPDATE ticket_types 

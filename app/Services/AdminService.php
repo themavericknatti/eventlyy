@@ -466,7 +466,7 @@ class AdminService
         // 6. Recent Published Events (enriched, deduplicating recurring series)
         $stmt = $db->prepare("
             SELECT e.*, u.name as organizer_name, u.email as organizer_email,
-                   (SELECT COUNT(*) FROM tickets t WHERE t.event_id = e.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL)) as sold,
+                   (SELECT COUNT(*) FROM tickets t WHERE t.event_id = e.id AND t.status IN ('Paid', 'Comped', 'Layaway') AND (t.is_issued = 0 OR t.is_issued IS NULL)) as sold,
                    (SELECT COALESCE(SUM(t.price), 0) FROM tickets t WHERE t.event_id = e.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL)) as total_sales,
                    (SELECT SUM(capacity) FROM ticket_types tt WHERE tt.event_id = e.id) as capacity
             FROM events e

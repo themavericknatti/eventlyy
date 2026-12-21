@@ -68,10 +68,12 @@ $checkedInCount = count($verified_tickets ?? []);
     border-radius: 14px;
     margin-bottom: 1.25rem;
     gap: 0.35rem;
+    flex-wrap: wrap;
 }
 
 .tv-tab-btn {
-    flex: 1;
+    flex: 1 1 130px;
+    min-width: 0;
     padding: 0.65rem 0.75rem;
     font-size: 0.86rem;
     font-weight: 700;
@@ -86,7 +88,8 @@ $checkedInCount = count($verified_tickets ?? []);
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.2;
 }
 
 .tv-tab-btn.active {

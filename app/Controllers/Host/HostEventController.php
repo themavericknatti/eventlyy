@@ -233,6 +233,14 @@ class HostEventController extends Controller
             $existingId = $ticketIds[$index] ?? null;
 
             if ($existingId && is_numeric($existingId)) {
+                // Never allow total capacity to drop below tickets already sold/taken.
+                $occupiedStmt = $db->prepare("SELECT COUNT(*) FROM tickets WHERE ticket_type_id = :tt_id AND status IN ('Paid', 'Comped', 'Layaway')");
+                $occupiedStmt->execute(['tt_id' => (int)$existingId]);
+                $occupied = (int)$occupiedStmt->fetchColumn();
+                if ($qty < $occupied) {
+                    $qty = $occupied;
+                }
+
                 $updateStmt = $db->prepare("
                     UPDATE ticket_types 
                     SET name = :name, 
@@ -671,27 +679,34 @@ class HostEventController extends Controller
         // Fetch ticket types breakdown via EventService
         $ticketTypes = $this->eventService->getEventTicketTypesBreakdown($event->id);
 
-        // Calculate aggregates (organic sales only — excludes host-issued tickets)
+        // Calculate aggregates. `$ticketsSold` is total occupied inventory
+        // (online sales + host-issued + active layaway) so sold + remaining = capacity.
         $totalRevenue = 0;
+        $onlineTicketsSold = 0;
         $ticketsSold = 0;
         $ticketsIssued = 0;
+        $ticketsLayaway = 0;
         $totalCapacity = 0;
 
         foreach ($ticketTypes as $tt) {
-            $totalCapacity += (int)$tt['capacity'];
-            $ticketsSold += (int)$tt['sold'];
+            $totalCapacity += (int)($tt['capacity'] ?? 0);
+            $onlineTicketsSold += (int)($tt['online_sold'] ?? 0);
+            $ticketsSold += (int)($tt['sold'] ?? 0);
             $ticketsIssued += (int)($tt['issued'] ?? 0);
+            $ticketsLayaway += (int)($tt['layaway'] ?? 0);
             $totalRevenue += (float)($tt['revenue'] ?? 0.00);
         }
-        
+
+        $ticketsRemaining = $totalCapacity > 0 ? max(0, $totalCapacity - $ticketsSold) : 0;
+
         $db = Application::$app->db->pdo;
         $discStmt = $db->prepare("SELECT COALESCE(SUM(discount_amount), 0.00) FROM transactions WHERE event_id = :event_id AND status = 'completed' AND type = 'payment'");
         $discStmt->execute(['event_id' => $event->id]);
         $eventDiscounts = (float)$discStmt->fetchColumn();
         $netTicketRevenue = max(0.00, $totalRevenue - $eventDiscounts);
 
-        $occupancyPercentage = $totalCapacity > 0 ? (($ticketsSold + $ticketsIssued) / $totalCapacity) * 100 : 0;
-        $avgPrice = $ticketsSold > 0 ? ($netTicketRevenue / $ticketsSold) : 0;
+        $occupancyPercentage = $totalCapacity > 0 ? ($ticketsSold / $totalCapacity) * 100 : 0;
+        $avgPrice = $onlineTicketsSold > 0 ? ($netTicketRevenue / $onlineTicketsSold) : 0;
 
         // Layaway reserved funds (incomplete layaways; NOT accessible until fully paid)
         $layStmt = $db->prepare("
@@ -861,7 +876,10 @@ class HostEventController extends Controller
             'nominalTicketRevenue' => $totalRevenue,
             'eventDiscounts' => $eventDiscounts,
             'ticketsSold' => $ticketsSold,
+            'onlineTicketsSold' => $onlineTicketsSold,
             'ticketsIssued' => $ticketsIssued,
+            'ticketsLayaway' => $ticketsLayaway,
+            'ticketsRemaining' => $ticketsRemaining,
             'totalCapacity' => $totalCapacity,
             'occupancyPercentage' => $occupancyPercentage,
             'avgPrice' => $avgPrice,

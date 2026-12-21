@@ -231,17 +231,21 @@ class TeamService
                   AND ticket_type_id = :tt_id
                   AND status IN ('Paid', 'Comped', 'Free', 'Active')
                   AND (
-                      (:user_id IS NOT NULL AND user_id = :user_id)
-                      OR (:email != '' AND LOWER(attendee_email) = :email)
+                      (:has_user = 1 AND user_id = :user_id)
+                      OR (:has_email = 1 AND LOWER(attendee_email) = :email)
                   )
                 ORDER BY attendee_role ASC, id ASC
             ");
+            $companionUserId = !empty($ticket['user_id']) ? $ticket['user_id'] : null;
+            $companionEmail = !empty($ticket['attendee_email']) ? strtolower(trim($ticket['attendee_email'])) : '';
             $compStmt->execute([
                 'event_id' => $eventId,
                 'curr_id' => $ticket['id'],
                 'tt_id' => $ticket['ticket_type_id'],
-                'user_id' => !empty($ticket['user_id']) ? $ticket['user_id'] : null,
-                'email' => !empty($ticket['attendee_email']) ? strtolower(trim($ticket['attendee_email'])) : ''
+                'has_user' => $companionUserId !== null ? 1 : 0,
+                'user_id' => $companionUserId,
+                'has_email' => $companionEmail !== '' ? 1 : 0,
+                'email' => $companionEmail
             ]);
             $companions = $compStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         }
@@ -841,7 +845,7 @@ class TeamService
         // Fetch ticket type
         $ttStmt = $db->prepare("
             SELECT tt.*, 
-                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped')) as sold
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped', 'Layaway')) as sold
             FROM ticket_types tt 
             WHERE tt.id = :id AND tt.event_id = :event_id
             LIMIT 1

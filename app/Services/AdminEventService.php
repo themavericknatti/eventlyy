@@ -21,7 +21,7 @@ class AdminEventService
         $totalEvents = $db->query("SELECT COUNT(*) FROM events e WHERE {$recurDedup}")->fetchColumn();
         $totalOccurrences = $db->query("SELECT COUNT(*) FROM events")->fetchColumn();
         $activeEvents = $db->query("SELECT COUNT(*) FROM events e WHERE e.status = 'published' AND e.date >= NOW() - INTERVAL {$completionHours} HOUR AND {$recurDedup}")->fetchColumn();
-        $ticketsSold = $db->query("SELECT COUNT(*) FROM tickets WHERE status IN ('Paid', 'Comped') AND (is_issued = 0 OR is_issued IS NULL)")->fetchColumn();
+        $ticketsSold = $db->query("SELECT COUNT(*) FROM tickets WHERE status IN ('Paid', 'Comped', 'Layaway')")->fetchColumn();
         $ticketsIssued = $db->query("SELECT COUNT(*) FROM tickets WHERE status IN ('Paid', 'Comped') AND is_issued = 1")->fetchColumn();
         $totalGross = (float)$db->query("
             SELECT COALESCE(SUM(total_amount), 0) FROM transactions WHERE type = 'payment' AND status = 'completed'
@@ -127,9 +127,9 @@ class AdminEventService
                    (SELECT COUNT(*) FROM ticket_types tt WHERE tt.event_id = e.id) as ticket_type_count,
                    (CASE 
                        WHEN e.recurrence_group_id IS NOT NULL AND e.recurrence_group_id != '' THEN
-                           (SELECT COUNT(*) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL))
+                           (SELECT COUNT(*) FROM tickets t INNER JOIN events ev ON t.event_id = ev.id WHERE ev.recurrence_group_id = e.recurrence_group_id AND t.status IN ('Paid', 'Comped', 'Layaway'))
                        ELSE
-                           (SELECT COUNT(*) FROM tickets t WHERE t.event_id = e.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL))
+                           (SELECT COUNT(*) FROM tickets t WHERE t.event_id = e.id AND t.status IN ('Paid', 'Comped', 'Layaway'))
                    END) as sold,
                    (CASE 
                        WHEN e.recurrence_group_id IS NOT NULL AND e.recurrence_group_id != '' THEN
@@ -238,11 +238,12 @@ class AdminEventService
             return null;
         }
 
-        // Fetch ticket types breakdown with sales & exact revenue per tier
+        // Fetch ticket types breakdown with inventory & exact revenue per tier
         $stmt = $db->prepare("
             SELECT tt.*, 
-                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL)) as sold,
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped') AND (t.is_issued = 0 OR t.is_issued IS NULL)) as online_sold,
                    (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped') AND t.is_issued = 1) as issued,
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status = 'Layaway') as layaway,
                    (SELECT COALESCE(SUM(t.price), 0) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL)) as tier_revenue
             FROM ticket_types tt
             WHERE tt.event_id = :event_id
@@ -250,29 +251,41 @@ class AdminEventService
         $stmt->execute(['event_id' => $id]);
         $ticketTypesRaw = $stmt->fetchAll() ?: [];
 
+        $ticketsOnlineSold = 0;
         $ticketsSold = 0;
         $ticketsIssued = 0;
+        $ticketsLayaway = 0;
         $totalCapacity = 0;
         $ticketTypes = [];
 
         foreach ($ticketTypesRaw as $tt) {
-            $sold = (int)$tt['sold'];
+            $onlineSold = (int)($tt['online_sold'] ?? 0);
             $issued = (int)($tt['issued'] ?? 0);
+            $layaway = (int)($tt['layaway'] ?? 0);
+            $sold = $onlineSold + $issued + $layaway;
             $cap = (int)$tt['capacity'];
-            $tierRevenue = (float)($tt['tier_revenue'] ?? ($sold * $tt['price']));
-            $pct = $cap > 0 ? min(100, round((($sold + $issued) / $cap) * 100)) : 0;
+            $remaining = TicketInventoryService::remaining($cap, $sold);
+            $tierRevenue = (float)($tt['tier_revenue'] ?? ($onlineSold * $tt['price']));
+            $pct = $cap > 0 ? min(100, round(($sold / $cap) * 100)) : 0;
 
+            $ticketsOnlineSold += $onlineSold;
             $ticketsSold += $sold;
             $ticketsIssued += $issued;
+            $ticketsLayaway += $layaway;
             $totalCapacity += $cap;
 
+            $tt['online_sold'] = $onlineSold;
             $tt['sold'] = $sold;
             $tt['issued'] = $issued;
+            $tt['layaway'] = $layaway;
             $tt['capacity'] = $cap;
+            $tt['remaining'] = $remaining;
             $tt['revenue'] = $tierRevenue;
             $tt['percentage'] = $pct;
             $ticketTypes[] = $tt;
         }
+
+        $ticketsRemaining = $totalCapacity > 0 ? max(0, $totalCapacity - $ticketsSold) : 0;
 
         // 1. Exact online ticket sold price (organic checkouts only, excluding comped/issued)
         $ticketSubtotalStmt = $db->prepare("
@@ -497,7 +510,10 @@ class AdminEventService
             'event' => $event,
             'ticketTypes' => $ticketTypes,
             'tickets_sold' => $ticketsSold,
+            'tickets_online_sold' => $ticketsOnlineSold,
             'tickets_issued' => $ticketsIssued,
+            'tickets_layaway' => $ticketsLayaway,
+            'tickets_remaining' => $ticketsRemaining,
             'issued_nominal' => $issuedNominalSubtotal,
             'total_capacity' => $totalCapacity,
             'total_revenue' => $grossRevenue,

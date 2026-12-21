@@ -888,3 +888,253 @@ a {
         transition: none;
     }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   EDITORIAL PAPER & INK LAYER — matches the journal masthead & flyer pages
+   ══════════════════════════════════════════════════════════════════════════ */
+@font-face {
+    font-family: 'Instrument Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/InstrumentSerif-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/InstrumentSerif-Italic.ttf') format('truetype');
+}
+
+:root {
+    --co-bg: #edf5f0;
+    --co-surface: #fcfffd;
+    --co-tint: rgba(18, 32, 25, 0.045);
+    --co-line: rgba(18, 32, 25, 0.16);
+    --co-line-strong: rgba(18, 32, 25, 0.4);
+    --co-text: #122019;
+    --co-muted: #54695e;
+    --co-nav-bg: rgba(237, 245, 240, 0.94);
+    --co-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+    --co-item-ink: #122019;
+    --co-card: #f7fcf9;
+}
+
+:root[data-theme='dark'] {
+    --co-bg: #0d1611;
+    --co-surface: #15221a;
+    --co-tint: rgba(219, 235, 225, 0.05);
+    --co-line: rgba(219, 235, 225, 0.16);
+    --co-line-strong: rgba(219, 235, 225, 0.4);
+    --co-text: #dbeae1;
+    --co-muted: #98b0a1;
+    --co-nav-bg: rgba(13, 22, 17, 0.94);
+    --co-item-ink: #dbeae1;
+    --co-card: #1c2b22;
+}
+
+body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+}
+
+/* Masthead */
+.back-pill-btn,
+.checkout-security-pill {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.co-theme-btn {
+    border-radius: 3px;
+    border-color: var(--co-line-strong);
+}
+
+/* Ledger column */
+.summary-column {
+    border-top: 3px double var(--co-line-strong);
+    padding-top: 1.25rem;
+}
+
+.summary-overline {
+    font-size: 0.64rem;
+    letter-spacing: 0.18em;
+}
+
+.summary-header h1 {
+    font-family: var(--co-serif);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+}
+
+.summary-meta-text {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+}
+
+.summary-section-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+}
+
+.selected-tickets-box {
+    border-top: 1px solid var(--co-line);
+}
+
+.ticket-item-pill {
+    border-bottom: 1px dashed var(--co-line-strong);
+}
+
+.ticket-item-title {
+    font-family: var(--co-serif);
+    font-size: 1.15rem;
+    font-weight: 400;
+}
+
+.ticket-item-price {
+    font-family: var(--co-serif);
+    font-size: 1.15rem;
+    font-weight: 400;
+}
+
+.ticket-item-meta {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+}
+
+.breakdown-charges-box {
+    background: var(--co-card);
+    border: 1px dashed var(--co-line-strong);
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+.charge-row,
+.charge-row span:first-child {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--co-muted);
+}
+
+.charge-row strong,
+.charge-row span:last-child {
+    font-family: var(--font-mono);
+    color: var(--co-text);
+}
+
+.charge-row--total,
+.charge-row--total strong,
+.charge-row--total span:last-child {
+    font-family: var(--co-serif);
+    font-size: 1.35rem;
+    color: var(--co-text);
+    border-top: 1px solid var(--co-line-strong);
+    padding-top: 0.7rem;
+}
+
+/* Form column */
+.form-column {
+    border-top: 1px solid var(--co-line);
+    padding-top: 1.25rem;
+}
+
+.form-column h2,
+.form-column h3,
+.form-section-title {
+    font-family: var(--co-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+}
+
+.field-label,
+.form-label {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--co-muted);
+}
+
+.cyber-input {
+    border: 1px solid var(--co-line-strong);
+    border-radius: 3px;
+    background: var(--co-surface);
+    color: var(--co-text);
+    font-family: var(--font-sans);
+}
+
+.cyber-input:focus {
+    outline: none;
+    border-color: var(--flyer-dominant);
+    box-shadow: 0 0 0 3px rgba(var(--flyer-dominant-rgb), 0.16);
+}
+
+.promo-apply-btn {
+    border: 1px solid var(--co-line-strong);
+    border-radius: 3px;
+    background: var(--co-card);
+    color: var(--co-text);
+    font-weight: 700;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.promo-apply-btn:hover {
+    border-color: var(--flyer-dominant);
+    color: var(--flyer-dominant);
+}
+
+.flyer-addon-item {
+    background: var(--co-card);
+    border: 1px solid var(--co-line);
+    border-radius: 3px;
+}
+
+.payment-plan-card {
+    background: var(--co-card);
+    border: 1px solid var(--co-line);
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+.payment-plan-card--active {
+    border-color: var(--flyer-dominant);
+    background: rgba(var(--flyer-dominant-rgb), 0.06);
+    box-shadow: inset 0 0 0 1px var(--flyer-dominant);
+}
+
+.pay-action-btn {
+    border: 1px solid var(--co-item-ink);
+    border-radius: 3px;
+    box-shadow: 3px 3px 0 var(--co-item-ink);
+    font-weight: 700;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pay-action-btn:hover:not(:disabled) {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0 var(--co-item-ink);
+}
+
+@media (max-width: 640px) {
+    body {
+        background-image: none;
+    }
+
+    .summary-column {
+        border-top-width: 2px;
+        padding-top: 1rem;
+    }
+
+    .pay-action-btn {
+        box-shadow: 2px 2px 0 var(--co-item-ink);
+    }
+}

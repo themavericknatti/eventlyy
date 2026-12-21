@@ -100,6 +100,29 @@ if (!in_array($activeTab, $validTabs)) {
     border-bottom: 1px solid var(--vn-border) !important;
     color: var(--vn-ink) !important;
 }
+#per-event-financials .au-table td:first-child {
+    min-width: 160px;
+}
+@media (max-width: 900px) {
+    #tab-activity .ticket-stream-table-wrap.au-table-wrap {
+        display: block !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    #tab-activity .ticket-stream-table-wrap .au-table {
+        min-width: 760px;
+    }
+}
+@media (max-width: 640px) {
+    #per-event-financials .au-table-wrap {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    #per-event-financials .au-table {
+        min-width: 760px;
+    }
+}
 </style>
 
 <!-- ════════════════════════════════════════════════════════════════

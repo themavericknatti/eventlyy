@@ -373,38 +373,68 @@ class EventService
 
     /**
      * Fetch ticket types breakdown for an event.
-     * Separates organic sales from host-issued tickets.
+     *
+     * `sold` is the total inventory occupied (online sales + host-issued + active layaway)
+     * so that sold + remaining always equals capacity. Online revenue metrics stay separate.
      */
     public function getEventTicketTypesBreakdown(int|string $eventId): array
     {
         $db = Application::$app->db->pdo;
         $stmt = $db->prepare("
             SELECT tt.*, 
-                   IFNULL(s.sold, 0) as sold,
+                   IFNULL(s.online_sold, 0) as online_sold,
                    IFNULL(s.revenue, 0.00) as revenue,
                    IFNULL(i.issued, 0) as issued,
-                   IFNULL(i.nominal_value, 0.00) as issued_nominal
+                   IFNULL(i.nominal_value, 0.00) as issued_nominal,
+                   IFNULL(l.layaway, 0) as layaway
             FROM ticket_types tt
             LEFT JOIN (
-                SELECT ticket_type_id, 
-                       COUNT(*) as sold, 
-                       COALESCE(SUM(price), 0.00) as revenue 
-                FROM tickets 
+                SELECT ticket_type_id,
+                       COUNT(*) as online_sold,
+                       COALESCE(SUM(price), 0.00) as revenue
+                FROM tickets
                 WHERE status IN ('Paid', 'Comped') AND (is_issued = 0 OR is_issued IS NULL)
                 GROUP BY ticket_type_id
             ) s ON s.ticket_type_id = tt.id
             LEFT JOIN (
-                SELECT ticket_type_id, 
-                       COUNT(*) as issued, 
-                       COALESCE(SUM(price), 0.00) as nominal_value 
-                FROM tickets 
+                SELECT ticket_type_id,
+                       COUNT(*) as issued,
+                       COALESCE(SUM(price), 0.00) as nominal_value
+                FROM tickets
                 WHERE status IN ('Paid', 'Comped') AND is_issued = 1
                 GROUP BY ticket_type_id
             ) i ON i.ticket_type_id = tt.id
+            LEFT JOIN (
+                SELECT ticket_type_id,
+                       COUNT(*) as layaway
+                FROM tickets
+                WHERE status = 'Layaway'
+                GROUP BY ticket_type_id
+            ) l ON l.ticket_type_id = tt.id
             WHERE tt.event_id = :event_id
+            ORDER BY tt.price ASC, tt.id ASC
         ");
         $stmt->execute(['event_id' => $eventId]);
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+        foreach ($rows as &$row) {
+            $capacity = (int)($row['capacity'] ?? 0);
+            $onlineSold = (int)($row['online_sold'] ?? 0);
+            $issued = (int)($row['issued'] ?? 0);
+            $layaway = (int)($row['layaway'] ?? 0);
+            $sold = $onlineSold + $issued + $layaway;
+
+            $row['capacity'] = $capacity;
+            $row['online_sold'] = $onlineSold;
+            $row['issued'] = $issued;
+            $row['layaway'] = $layaway;
+            $row['sold'] = $sold;
+            $row['remaining'] = \App\Services\TicketInventoryService::remaining($capacity, $sold);
+            $row['percentage'] = $capacity > 0 ? min(100, (int)round(($sold / $capacity) * 100)) : 0;
+        }
+        unset($row);
+
+        return $rows;
     }
 
     /**

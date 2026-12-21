@@ -263,8 +263,10 @@ $encodedFlyerUrl = urlencode($flyerUrl);
                                     $ttCap = (int)($tt['capacity'] ?? 0);
                                     $ttSold = (int)($tt['sold'] ?? 0);
                                     $admits = max(1, (int)($tt['admits'] ?? 1));
-                                    $soldUnits = $admits > 1 ? (int)floor($ttSold / $admits) : $ttSold;
-                                    $remaining = max(0, $ttCap - $soldUnits);
+                                    $remaining = \App\Services\TicketInventoryService::remaining($ttCap, $ttSold);
+                                    $maxPurchaseQty = $ttCap > 0
+                                        ? \App\Services\TicketInventoryService::maxPackages($remaining, $admits)
+                                        : 20;
                                     $isSoldOut = ($ttCap > 0 && $remaining <= 0);
                                 ?>
                                     <div class="flyer-tier-row<?= $isSoldOut ? ' flyer-tier-row--soldout' : '' ?>"
@@ -276,7 +278,7 @@ $encodedFlyerUrl = urlencode($flyerUrl);
                                                 <span class="flyer-tier-name"><?= e($tt['name']) ?></span>
                                                 <?php if ($isSoldOut): ?>
                                                     <span class="flyer-tier-tag flyer-tier-tag--soldout">Sold Out</span>
-                                                <?php elseif ($remaining <= 15): ?>
+                                                <?php elseif ($ttCap > 0 && $remaining <= 15): ?>
                                                     <span class="flyer-tier-tag flyer-tier-tag--low"><?= $remaining ?> left</span>
                                                 <?php endif; ?>
                                                 <?php if ($admits > 1): ?>
@@ -289,12 +291,15 @@ $encodedFlyerUrl = urlencode($flyerUrl);
                                             <?php if (!empty($tt['description'])): ?>
                                                 <p class="flyer-tier-desc"><?= e($tt['description']) ?></p>
                                             <?php endif; ?>
+                                            <?php if ($ttCap > 0): ?>
+                                                <p class="flyer-tier-stock"><?= number_format($ttSold) ?> sold &middot; <strong><?= number_format($remaining) ?></strong> left</p>
+                                            <?php endif; ?>
                                         </div>
 
                                         <div class="flyer-stepper">
                                             <button type="button" class="flyer-stepper-btn" data-action="dec" <?= $isSoldOut ? 'disabled' : '' ?> aria-label="Decrease quantity">−</button>
                                             <span class="flyer-stepper-val" aria-live="polite">0</span>
-                                            <input type="hidden" name="qty[<?= $tt['id'] ?>]" value="0" class="flyer-qty-input" data-max="<?= $isSoldOut ? 0 : ($remaining > 0 ? $remaining : 20) ?>" data-max-per-person="<?= !empty($tt['max_per_person']) ? (int)$tt['max_per_person'] : '' ?>">
+                                            <input type="hidden" name="qty[<?= $tt['id'] ?>]" value="0" class="flyer-qty-input" data-max="<?= $isSoldOut ? 0 : $maxPurchaseQty ?>" data-max-per-person="<?= !empty($tt['max_per_person']) ? (int)$tt['max_per_person'] : '' ?>">
                                             <button type="button" class="flyer-stepper-btn" data-action="inc" <?= $isSoldOut ? 'disabled' : '' ?> aria-label="Increase quantity">+</button>
                                         </div>
 

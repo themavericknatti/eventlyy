@@ -31,10 +31,18 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 @section('content')
 <div class="vn-wrapper">
 
+    <div class="ed-masthead" aria-hidden="true">
+        <span>Vol. 01 &middot; The Eventlyy Journal</span>
+        <span>Live Culture &amp; Admissions</span>
+        <span><?= date('l, F j, Y') ?></span>
+    </div>
+
     <!-- ═══ 1. Split Editorial Hero ═══ -->
     <?php
         $hasActiveFilters = !empty($search) || !empty($location) || (!empty($category) && strtolower($category) !== 'all');
-        $spotlight = !empty($featuredEvents) ? $featuredEvents[0] : (!empty($events) ? $events[0] : null);
+        $featuredList = view_array($featuredEvents ?? []);
+        $rosterPreview = view_array($events ?? []);
+        $spotlight = $featuredList[0] ?? ($rosterPreview[0] ?? null);
     ?>
     <header class="vn-hero">
         <div class="vn-hero-split">
@@ -217,8 +225,8 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
     <!-- ═══ 3. Featured Highlights Carousel ═══ -->
     <?php 
         $isFiltered = !empty($search) || !empty($location) || (!empty($category) && strtolower($category) !== 'all') || ($page ?? 1) > 1;
-        $hasFeatured = !empty($featuredEvents) && count($featuredEvents) >= 1;
-        $multiFeatured = !empty($featuredEvents) && count($featuredEvents) > 1;
+        $hasFeatured = count($featuredList) >= 1;
+        $multiFeatured = count($featuredList) > 1;
     ?>
     <?php if ($hasFeatured && !$isFiltered): ?>
         <section class="vn-featured-section">
@@ -237,7 +245,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
                 <?php endif; ?>
 
                 <div class="vn-carousel-track" id="vn-carousel-track">
-                    <?php foreach ($featuredEvents as $idx => $fe):
+                    <?php foreach ($featuredList as $idx => $fe):
                         $feUrl = event_url($fe);
                         $feImg = !empty($fe['image']) ? $fe['image'] : 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=1200&q=80&auto=format&fit=crop';
                         $feDate = date('M d, Y', strtotime($fe['date']));
@@ -276,7 +284,10 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
                                         <span class="vn-price-lbl">From</span>
                                         <span class="vn-price-val"><?= $feMinPrice ?></span>
                                     </div>
-                                    <span class="vn-action-badge">Get Tickets →</span>
+                                    <span class="vn-action-badge">
+                                        <span>Get Tickets</span>
+                                        <span class="vn-action-badge-arrow" aria-hidden="true">→</span>
+                                    </span>
                                 </div>
                             </div>
                         </a>
@@ -292,7 +303,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 
             <?php if ($multiFeatured): ?>
                 <div class="vn-carousel-dots" id="vn-carousel-dots" role="tablist" aria-label="Featured highlight indicators">
-                    <?php foreach ($featuredEvents as $idx => $fe): ?>
+                    <?php foreach ($featuredList as $idx => $fe): ?>
                         <button type="button" class="vn-carousel-dot <?= $idx === 0 ? 'active' : '' ?>" data-index="<?= $idx ?>" aria-label="Slide <?= $idx + 1 ?>"></button>
                     <?php endforeach; ?>
                 </div>
@@ -302,7 +313,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 
     <!-- ═══ 4. All Events Admission Roster ═══ -->
     <?php
-        $events = $events ?? [];
+        $events = view_array($events ?? []);
         $total = $total ?? count($events);
         $page = isset($page) ? max(1, (int) $page) : 1;
         $totalPages = isset($totalPages) ? max(1, (int) $totalPages) : 1;
@@ -458,7 +469,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 
     <!-- ═══ 6. How Eventlyy Works ═══ -->
     <section class="vn-guide-section" id="how-it-works">
-        <div class="vn-section-head" style="text-align: center; max-width: 640px; margin: 0 auto 2rem;">
+        <div class="vn-section-head">
             <h2 class="vn-section-title">How it works</h2>
             <p class="vn-section-sub">Simple ticket booking from discovery to door check-in.</p>
         </div>
@@ -582,7 +593,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 
     <!-- ═══ 8. Frequently Asked Questions ═══ -->
     <section class="vn-faq-section" id="faqs-section">
-        <div class="vn-section-head" style="text-align: center; max-width: 640px; margin: 0 auto 2rem;">
+        <div class="vn-section-head">
             <h2 class="vn-section-title">Frequently asked questions</h2>
             <p class="vn-section-sub">Quick answers about tickets, payments, transfers, and host payouts.</p>
         </div>

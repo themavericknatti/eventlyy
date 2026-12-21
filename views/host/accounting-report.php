@@ -516,16 +516,25 @@ Accounting Report - <?= e($event->name) ?>
     .acc-actions-wrap {
         width: 100% !important;
         display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 0.5rem !important;
     }
     .acc-btn {
         width: 100% !important;
+        min-width: 0;
         justify-content: center !important;
         padding: 0.6rem !important;
+        white-space: normal;
+        line-height: 1.25;
     }
     .acc-search-input {
         width: 100% !important;
+    }
+}
+
+@media (max-width: 420px) {
+    .acc-actions-wrap {
+        grid-template-columns: 1fr !important;
     }
 }
 </style>

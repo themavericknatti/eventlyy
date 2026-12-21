@@ -1,0 +1,3018 @@
+/* ==========================================================================
+   Eventlyy — Editorial Broadsheet Client Theme
+   Loaded last on client pages only (main + auth layouts, standalone pages).
+   Deliberately scoped under body.vn-shell / body.auth-body so host, admin and
+   team workstations keep their own visual language.
+   ========================================================================== */
+
+/* ── 1. Paper & Ink tokens ─────────────────────────────────────────────── */
+/* Palette is a botanical emerald stock (logo green) rather than warm parchment.
+   Brand colours are intentionally NOT set here: --brand / --accent still come
+   from dynamic-theme.css so Admin → Settings → Theme continues to drive them. */
+html body.vn-shell,
+html body.auth-body,
+html body.ed-standalone {
+    --ed-paper: 237 245 240;
+    --ed-card: 252 255 253;
+    --ed-card-2: 243 250 245;
+    --ed-ink: 18 32 25;
+    --ed-ink-soft: 84 106 94;
+    --ed-rule: 18 32 25;
+    --ed-ink-panel: 12 44 31;
+    --ed-ink-panel-text: 236 247 240;
+    --ed-footer-bg: 15 58 42;
+    --ed-footer-bg-2: 9 34 25;
+    --ed-footer-text: 233 246 239;
+    --ed-footer-soft: 160 196 176;
+    --ed-footer-hover: 168 231 198;
+    --ed-ok: 22 120 78;
+    --ed-warn: 156 90 12;
+    --ed-err: 176 38 38;
+    --ed-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+    --ed-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+    --ed-radius: 4px;
+    --ed-fold: 3px double rgb(var(--ed-rule) / 0.42);
+    --ed-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+    --ed-wash: radial-gradient(1100px 520px at 8% -8%, rgb(var(--accent) / 0.1), transparent 70%),
+        radial-gradient(900px 420px at 100% 0%, rgb(var(--brand) / 0.07), transparent 72%);
+
+    /* Mirror the palette into legacy tokens so older client rules agree */
+    --bg: 237 245 240;
+    --card: 252 255 253;
+    --text: 18 32 25;
+    --muted: 84 106 94;
+}
+
+html[data-theme='dark'] body.vn-shell,
+html[data-theme='dark'] body.auth-body,
+html[data-theme='dark'] body.ed-standalone {
+    --ed-paper: 13 22 17;
+    --ed-card: 21 34 26;
+    --ed-card-2: 27 43 33;
+    --ed-ink: 219 235 225;
+    --ed-ink-soft: 152 176 161;
+    --ed-rule: 219 235 225;
+    --ed-ink-panel: 8 18 13;
+    --ed-ink-panel-text: 219 235 225;
+    --ed-footer-bg: 8 27 19;
+    --ed-footer-bg-2: 5 17 12;
+    --ed-footer-text: 219 235 225;
+    --ed-footer-soft: 124 154 137;
+    --ed-footer-hover: 152 224 186;
+    --ed-ok: 74 196 138;
+    --ed-warn: 226 163 70;
+    --ed-err: 240 110 110;
+    --ed-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+    --ed-wash: radial-gradient(1100px 520px at 8% -8%, rgb(var(--accent) / 0.05), transparent 70%),
+        radial-gradient(900px 420px at 100% 0%, rgb(var(--brand) / 0.05), transparent 72%);
+
+    --bg: 13 22 17;
+    --card: 21 34 26;
+    --text: 219 235 225;
+    --muted: 152 176 161;
+}
+
+/* ── 2. Base canvas & type ─────────────────────────────────────────────── */
+html:has(body.vn-shell),
+html:has(body.auth-body) {
+    scroll-behavior: smooth;
+}
+
+html body.vn-shell,
+html body.auth-body,
+html body.ed-standalone {
+    background-color: rgb(var(--ed-paper)) !important;
+    background-image: var(--ed-noise), var(--ed-wash) !important;
+    background-repeat: repeat, no-repeat !important;
+    background-size: 140px 140px, auto !important;
+    background-attachment: scroll !important;
+    color: rgb(var(--ed-ink)) !important;
+    font-family: var(--font-sans) !important;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+body.vn-shell main.container,
+body.vn-shell main.auth-container {
+    max-width: 1340px !important;
+    padding-top: clamp(1rem, 2.4vw, 2rem) !important;
+}
+
+body.vn-shell ::selection {
+    background: rgb(var(--brand)) !important;
+    color: #fff !important;
+}
+
+body.vn-shell main h1,
+body.vn-shell main h2,
+body.auth-body h1,
+body.auth-body h2 {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.01em !important;
+}
+
+body.vn-shell main em,
+body.auth-body em {
+    font-style: italic;
+}
+
+body.vn-shell main a:focus-visible,
+body.vn-shell main button:focus-visible,
+body.auth-body a:focus-visible,
+body.auth-body button:focus-visible,
+body.vn-shell .top-nav a:focus-visible,
+body.vn-shell .top-nav button:focus-visible {
+    outline: 2px solid rgb(var(--brand)) !important;
+    outline-offset: 2px !important;
+}
+
+/* ── 3. Masthead / chrome ──────────────────────────────────────────────── */
+body.vn-shell .top-nav {
+    background: rgb(var(--ed-paper) / 0.94) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgb(var(--ed-rule) / 0.14) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0.7rem clamp(14px, 3vw, 34px) !important;
+    margin: 0 !important;
+    min-height: 60px !important;
+    gap: 1rem !important;
+}
+
+body.vn-shell .top-nav::before,
+body.vn-shell .top-nav::after {
+    display: none !important;
+}
+
+body.vn-shell .top-nav .brand img {
+    max-height: 40px !important;
+    width: auto !important;
+}
+
+@media (min-width: 901px) {
+    body.vn-shell .nav-desktop {
+        display: flex;
+        align-items: center;
+        gap: clamp(0.75rem, 2vw, 1.75rem) !important;
+    }
+}
+
+@media (max-width: 900px) {
+    body.vn-shell .nav-desktop {
+        display: none !important;
+    }
+}
+
+body.vn-shell .nav-desktop .nav-link {
+    background-color: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0.3rem 0 0.45rem !important;
+    color: rgb(var(--ed-ink) / 0.78) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    line-height: 1.2;
+    white-space: nowrap;
+    background-image: linear-gradient(currentColor, currentColor) !important;
+    background-repeat: no-repeat !important;
+    background-position: 0 100% !important;
+    background-size: 0% 1.5px !important;
+    transition: color 0.18s ease, background-size 0.24s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 0.2s ease !important;
+}
+
+body.vn-shell .nav-desktop .nav-link::after,
+body.vn-shell .nav-desktop .nav-link::before {
+    display: none !important;
+}
+
+body.vn-shell .nav-desktop .nav-link:hover,
+body.vn-shell .nav-desktop .nav-link:focus-visible {
+    color: rgb(var(--ed-ink)) !important;
+    background-color: transparent !important;
+    background-size: 100% 1.5px !important;
+    letter-spacing: 0.16em !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .nav-desktop .nav-link.active,
+body.vn-shell .nav-desktop .nav-link[aria-current='true'] {
+    color: rgb(var(--brand)) !important;
+    background-color: transparent !important;
+    background-size: 100% 1.5px !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+/* Dark mode: dynamic-theme.css forces a solid pill behind nav links with
+   higher specificity, which left the background hugging the text. Keep the
+   same underline treatment in both themes. */
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link,
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link {
+    color: rgb(var(--ed-ink) / 0.78) !important;
+    background-color: transparent !important;
+    background-image: linear-gradient(currentColor, currentColor) !important;
+    background-repeat: no-repeat !important;
+    background-position: 0 100% !important;
+    background-size: 0% 1.5px !important;
+    box-shadow: none !important;
+    padding: 0.3rem 0 0.45rem !important;
+    border-radius: 0 !important;
+}
+
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link:hover,
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link:focus-visible,
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link:hover,
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link:focus-visible {
+    color: rgb(var(--ed-ink)) !important;
+    background-color: transparent !important;
+    background-size: 100% 1.5px !important;
+    letter-spacing: 0.16em !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link.active,
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link[aria-current='true'],
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link.active,
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link[aria-current='true'] {
+    color: rgb(var(--brand)) !important;
+    background-color: transparent !important;
+    background-size: 100% 1.5px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    font-weight: 600 !important;
+}
+
+body.vn-shell #theme-toggle {
+    width: 34px !important;
+    height: 34px !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
+    border-radius: 3px !important;
+    background: transparent !important;
+    color: rgb(var(--ed-ink)) !important;
+    box-shadow: none !important;
+    font-size: 0.95rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+}
+
+body.vn-shell #theme-toggle:hover {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .bottom-nav,
+body.vn-shell .bottom-nav:not(.admin-bottom):not(.host-bottom) {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    justify-content: space-around !important;
+    gap: 0 !important;
+    padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px)) !important;
+    background: rgb(var(--ed-paper) / 0.98) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 0 !important;
+    border-top: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 -8px 20px rgb(var(--ed-ink) / 0.07) !important;
+    isolation: auto !important;
+}
+
+body.vn-shell .bottom-nav::before,
+body.vn-shell .bottom-nav::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.vn-shell .bottom-nav .nav-item {
+    color: rgb(var(--ed-ink) / 0.62) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.09em !important;
+    text-transform: uppercase !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 0.45rem 0.2rem !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .bottom-nav .nav-item.active,
+body.vn-shell .bottom-nav .nav-item[aria-current='true'] {
+    color: rgb(var(--brand)) !important;
+    background: transparent !important;
+}
+
+body.vn-shell .bottom-nav .nav-item svg {
+    fill: currentColor;
+}
+
+@media (min-width: 901px) {
+    body.vn-shell .bottom-nav,
+    body.vn-shell .bottom-nav:not(.admin-bottom):not(.host-bottom) {
+        display: none !important;
+    }
+}
+
+/* Footer — "The Colophon": reversed ink panel, ticker rule, numbered index
+   columns and an oversized wordmark plate clipped by the page edge.
+   The Colophon layout extras are opt-in via `.ed-footer` (client layout only);
+   host/admin footers keep the simpler ink-panel treatment. */
+body.vn-shell .footer {
+    position: relative !important;
+    overflow: hidden !important;
+    background-color: rgb(var(--ed-footer-bg)) !important;
+    background-image: linear-gradient(180deg, rgb(var(--ed-footer-bg)) 0%, rgb(var(--ed-footer-bg-2)) 100%) !important;
+    color: rgb(var(--ed-footer-text)) !important;
+    border: 0 !important;
+    border-top: 3px solid rgb(var(--brand)) !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .footer .footer-wave,
+body.vn-shell .footer::before,
+body.vn-shell .footer::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.vn-shell .footer-content {
+    max-width: 1340px !important;
+    margin-inline: auto !important;
+    padding: clamp(2rem, 4vw, 3.25rem) clamp(16px, 3vw, 40px) clamp(1.25rem, 2.5vw, 2rem) !important;
+    gap: clamp(1.25rem, 3vw, 3rem) !important;
+}
+
+body.vn-shell .footer .footer-section h4 {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-footer-soft)) !important;
+    margin-bottom: 0.85rem !important;
+}
+
+body.vn-shell .footer .footer-section nav a,
+body.vn-shell .footer .footer-logout-link {
+    color: rgb(var(--ed-footer-text) / 0.86) !important;
+    font-size: 0.88rem !important;
+    padding: 0.28rem 0 !important;
+    display: inline-block;
+    text-decoration: none !important;
+    background-image: linear-gradient(currentColor, currentColor) !important;
+    background-repeat: no-repeat !important;
+    background-position: 0 100% !important;
+    background-size: 0% 1px !important;
+    transition: color 0.18s ease, background-size 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+body.vn-shell .footer .footer-section nav a:hover,
+body.vn-shell .footer .footer-logout-link:hover,
+body.vn-shell .footer .footer-section nav a:focus-visible,
+body.vn-shell .footer .footer-logout-link:focus-visible {
+    color: rgb(var(--ed-footer-hover)) !important;
+    text-decoration: none !important;
+    background-size: 100% 1px !important;
+}
+
+body.vn-shell .footer .footer-tagline {
+    color: rgb(var(--ed-footer-text) / 0.74) !important;
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+    margin: 0 !important;
+}
+
+body.vn-shell .footer .footer-socials a {
+    border: 1px solid rgb(var(--ed-footer-text) / 0.26) !important;
+    border-radius: 3px !important;
+    background: transparent !important;
+    color: rgb(var(--ed-footer-text) / 0.84) !important;
+    width: 34px !important;
+    height: 34px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none !important;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease, transform 0.18s ease !important;
+}
+
+body.vn-shell .footer .footer-socials a:hover,
+body.vn-shell .footer .footer-socials a:focus-visible {
+    border-color: rgb(var(--ed-footer-hover) / 0.7) !important;
+    background: rgb(var(--ed-footer-hover) / 0.12) !important;
+    color: rgb(var(--ed-footer-hover)) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .footer .footer-bottom {
+    max-width: 1340px !important;
+    margin-inline: auto !important;
+    padding: 1rem clamp(16px, 3vw, 40px) 2.25rem !important;
+    border-top: 1px solid rgb(var(--ed-footer-text) / 0.16) !important;
+    color: rgb(var(--ed-footer-soft)) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    text-align: left !important;
+}
+
+body.vn-shell .footer .footer-brand-name {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(1.6rem, 3vw, 2.1rem) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.015em !important;
+    color: rgb(var(--ed-footer-text)) !important;
+}
+
+/* ── Colophon extras (client layout only) ──────────────────────────────── */
+body.vn-shell .footer.ed-footer .footer-content {
+    counter-reset: ed-col;
+    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr)) !important;
+    text-align: left !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-content > .footer-section:not(.footer-brand-col) {
+    border-left: 1px solid rgb(var(--ed-footer-text) / 0.14);
+    padding-left: clamp(0.9rem, 2vw, 1.85rem);
+    text-align: left;
+}
+
+body.vn-shell .footer.ed-footer .footer-section {
+    align-items: flex-start !important;
+    text-align: left !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-brand-col {
+    align-items: flex-start !important;
+    text-align: left !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-section h4 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    counter-increment: ed-col;
+    text-align: left !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-section h4::before {
+    content: "0" counter(ed-col);
+    font-family: var(--ed-serif);
+    font-size: 1.05rem;
+    font-style: italic;
+    letter-spacing: 0;
+    line-height: 1;
+    color: rgb(var(--ed-footer-hover));
+}
+
+body.vn-shell .footer.ed-footer .footer-section nav {
+    align-items: flex-start !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-section nav a:hover,
+body.vn-shell .footer.ed-footer .footer-section nav a:focus-visible {
+    letter-spacing: 0.015em;
+    transform: none !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-brand-row {
+    margin-bottom: 0.35rem;
+}
+
+body.vn-shell .footer.ed-footer .footer-tagline {
+    max-width: 34ch !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-socials {
+    gap: 0.5rem !important;
+    margin-top: 0.35rem !important;
+    justify-content: flex-start !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-logout {
+    display: flex;
+    justify-content: flex-start !important;
+}
+
+/* Ticker rule across the top of the colophon */
+body.vn-shell .ed-footer-ticker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    max-width: 1340px;
+    margin-inline: auto;
+    padding: 0.85rem clamp(16px, 3vw, 40px);
+    border-bottom: 1px solid rgb(var(--ed-footer-text) / 0.16);
+    font-family: var(--ed-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgb(var(--ed-footer-soft));
+    text-align: center;
+}
+
+body.vn-shell .ed-footer-ticker span {
+    white-space: nowrap;
+}
+
+body.vn-shell .ed-footer-ticker .ed-footer-ticker-dot {
+    color: rgb(var(--ed-footer-hover));
+    letter-spacing: 0;
+    font-size: 0.66rem;
+}
+
+/* Oversized wordmark plate, clipped by the page edge */
+body.vn-shell .ed-footer-plate {
+    max-width: 1340px;
+    margin: clamp(0.35rem, 1.4vw, 0.85rem) auto 0;
+    padding: 0 clamp(8px, 2vw, 24px);
+    font-family: var(--ed-serif);
+    font-size: clamp(3.2rem, 15vw, 11rem);
+    font-weight: 400;
+    line-height: 0.76;
+    letter-spacing: -0.025em;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    color: rgb(var(--ed-footer-text) / 0.06);
+    user-select: none;
+    pointer-events: none;
+}
+
+body.vn-shell .footer.ed-footer .footer-bottom {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    padding-bottom: 1.9rem !important;
+    text-align: left !important;
+}
+
+body.vn-shell .footer .footer-bottom p {
+    margin: 0 !important;
+}
+
+body.vn-shell .ed-footer-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--ed-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--ed-footer-text) / 0.8);
+    border-bottom: 1px solid rgb(var(--ed-footer-text) / 0.24);
+    padding-bottom: 2px;
+    text-decoration: none;
+    transition: color 0.18s ease, border-color 0.18s ease, letter-spacing 0.18s ease;
+}
+
+body.vn-shell .ed-footer-top:hover,
+body.vn-shell .ed-footer-top:focus-visible {
+    color: rgb(var(--ed-footer-hover));
+    border-bottom-color: rgb(var(--ed-footer-hover));
+    letter-spacing: 0.18em;
+}
+
+body.vn-shell .ed-footer-top svg {
+    display: block;
+    transition: transform 0.18s ease;
+}
+
+body.vn-shell .ed-footer-top:hover svg,
+body.vn-shell .ed-footer-top:focus-visible svg {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 1024px) {
+    body.vn-shell .footer.ed-footer .footer-content {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 1.75rem 2rem !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-content > .footer-brand-col {
+        grid-column: 1 / -1;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-content > .footer-section:nth-of-type(even) {
+        border-left: 0 !important;
+        padding-left: 0 !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-content > .footer-section:nth-of-type(n + 4) {
+        border-top: 1px solid rgb(var(--ed-footer-text) / 0.14);
+        padding-top: 1.4rem;
+    }
+}
+
+@media (max-width: 720px) {
+    body.vn-shell .ed-footer-ticker {
+        font-size: 0.54rem;
+        letter-spacing: 0.12em;
+        gap: 0.4rem 0.7rem;
+        padding-block: 0.75rem;
+    }
+
+    body.vn-shell .ed-footer-ticker .ed-footer-ticker-dot {
+        display: none;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-content {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 1.5rem !important;
+        padding-top: 1.6rem !important;
+        text-align: left !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-content > .footer-section:not(.footer-brand-col) {
+        border-left: 0 !important;
+        border-top: 1px solid rgb(var(--ed-footer-text) / 0.14) !important;
+        padding-left: 0 !important;
+        padding-top: 1.15rem !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-section,
+    body.vn-shell .footer.ed-footer .footer-brand-col {
+        align-items: flex-start !important;
+        text-align: left !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-section h4 {
+        justify-content: flex-start !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-section nav {
+        align-items: flex-start !important;
+        text-align: left !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-tagline {
+        text-align: left !important;
+        max-width: 42ch !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-socials {
+        justify-content: flex-start !important;
+    }
+
+    body.vn-shell .footer.ed-footer .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-bottom: 1.6rem !important;
+    }
+}
+
+@media (max-width: 400px) {
+    body.vn-shell .ed-footer-plate {
+        font-size: 2.9rem;
+        line-height: 0.82;
+    }
+
+    body.vn-shell .ed-footer-ticker {
+        font-size: 0.5rem;
+        letter-spacing: 0.08em;
+    }
+}
+
+
+body.vn-shell .scroll-to-top-btn {
+    border-radius: 3px !important;
+    background: rgb(var(--ed-card)) !important;
+    color: rgb(var(--ed-ink)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-rule) / 0.16) !important;
+}
+
+body.vn-shell .scroll-to-top-btn:hover {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+}
+
+/* Flash alerts */
+body.vn-shell main.container > .alert {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.16) !important;
+    border-left: 3px solid rgb(var(--brand)) !important;
+    border-radius: 3px !important;
+    color: rgb(var(--ed-ink)) !important;
+    box-shadow: none !important;
+    font-size: 0.9rem !important;
+    padding: 0.85rem 1rem !important;
+}
+
+body.vn-shell main.container > .alert-success { border-left-color: rgb(var(--ed-ok)) !important; }
+body.vn-shell main.container > .alert-danger { border-left-color: rgb(var(--ed-err)) !important; }
+body.vn-shell main.container > .alert-warning { border-left-color: rgb(var(--ed-warn)) !important; }
+
+/* ── 4. Shared components: buttons, chips, badges, inputs, surfaces ────── */
+body.vn-shell :is(
+    .vn-btn-primary, .vn-btn-brass,
+    .pf-btn--primary, .co-submit-btn, .pay-action-btn, .ve-checkout-btn,
+    .ve-act-cta-btn, .vn-modal-submit-btn, .co-promo-btn, .suc-btn--primary,
+    .suc-btn-reveal-code, .vn-lg-contact-btn, .vn-sp-dispatch-btn,
+    .vn-sp-involve-btn, .vn-ab-cta .vn-btn-brass, .hub-submit-btn, .pv-pay-btn,
+    .pv-pack-btn, .layaway-pay-btn, .credits-btn, .p-credits-action-btn,
+    .checkout-btn, .vn-fb-btn, .vn-mloc-chip.active, .flyer-addon-item.active
+):not(:disabled):not([disabled]) {
+    background: rgb(var(--brand)) !important;
+    background-image: none !important;
+    color: #fff !important;
+    border: 1px solid rgb(var(--ed-ink) / 0.9) !important;
+    border-radius: 3px !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    font-family: var(--font-sans) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.005em !important;
+    text-transform: none !important;
+    text-shadow: none !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+}
+
+body.vn-shell :is(
+    .vn-btn-primary, .vn-btn-brass,
+    .pf-btn--primary, .co-submit-btn, .pay-action-btn, .ve-checkout-btn,
+    .ve-act-cta-btn, .vn-modal-submit-btn, .co-promo-btn, .suc-btn--primary,
+    .suc-btn-reveal-code, .vn-lg-contact-btn, .vn-sp-dispatch-btn,
+    .vn-sp-involve-btn, .vn-ab-cta .vn-btn-brass, .hub-submit-btn, .pv-pay-btn,
+    .pv-pack-btn, .layaway-pay-btn, .credits-btn, .p-credits-action-btn,
+    .checkout-btn, .vn-fb-btn
+):not(:disabled):not([disabled]):hover {
+    transform: translate(-1.5px, -1.5px) !important;
+    box-shadow: 4.5px 4.5px 0 rgb(var(--ed-ink) / 0.85) !important;
+    filter: none !important;
+}
+
+body.vn-shell :is(
+    .vn-btn-primary, .vn-btn-brass,
+    .pf-btn--primary, .co-submit-btn, .pay-action-btn, .ve-checkout-btn,
+    .ve-act-cta-btn, .vn-modal-submit-btn, .co-promo-btn, .suc-btn--primary,
+    .suc-btn-reveal-code, .vn-lg-contact-btn, .vn-sp-dispatch-btn,
+    .vn-sp-involve-btn, .vn-ab-cta .vn-btn-brass, .hub-submit-btn, .pv-pay-btn,
+    .pv-pack-btn, .layaway-pay-btn, .credits-btn, .p-credits-action-btn,
+    .checkout-btn, .vn-fb-btn
+):not(:disabled):not([disabled]):active {
+    transform: translate(1px, 1px) !important;
+    box-shadow: 1px 1px 0 rgb(var(--ed-ink) / 0.85) !important;
+}
+
+body.vn-shell :is(
+    .vn-btn-secondary, .vn-btn-outline,
+    .pf-btn--secondary, .suc-btn--secondary, .suc-btn-resend-pin,
+    .vn-modal-cancel-btn, .auth-secondary-btn, .suc-cal-btn, .vn-trigger-reset-pill,
+    .hub-back-btn, .layaway-back-link, .p-back-link, .co-back-link,
+    .vn-sp-card-link, .voucher-copy-btn
+):not(:disabled):not([disabled]) {
+    background: rgb(var(--ed-card)) !important;
+    background-image: none !important;
+    color: rgb(var(--ed-ink)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.32) !important;
+    border-radius: 3px !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-rule) / 0.12) !important;
+    font-family: var(--font-sans) !important;
+    font-weight: 700 !important;
+    text-transform: none !important;
+    text-shadow: none !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+}
+
+body.vn-shell :is(
+    .vn-btn-secondary, .vn-btn-outline,
+    .pf-btn--secondary, .suc-btn--secondary, .suc-btn-resend-pin,
+    .vn-modal-cancel-btn, .auth-secondary-btn, .suc-cal-btn, .vn-trigger-reset-pill,
+    .hub-back-btn, .layaway-back-link, .p-back-link, .co-back-link,
+    .vn-sp-card-link, .voucher-copy-btn
+):not(:disabled):not([disabled]):hover {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.14) !important;
+}
+
+body.vn-shell .pf-btn--danger,
+body.vn-shell .pf-btn--danger-ghost {
+    background: transparent !important;
+    color: rgb(var(--ed-err)) !important;
+    border: 1px solid rgb(var(--ed-err) / 0.55) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+}
+
+body.vn-shell .pf-btn--danger:hover,
+body.vn-shell .pf-btn--danger-ghost:hover {
+    background: rgb(var(--ed-err)) !important;
+    color: #fff !important;
+}
+
+body.vn-shell :is(.pf-btn--sm, .suc-btn--sm) {
+    padding: 0.5rem 0.85rem !important;
+    font-size: 0.8rem !important;
+}
+
+body.vn-shell :is(.pf-btn--xs) {
+    padding: 0.36rem 0.62rem !important;
+    font-size: 0.74rem !important;
+    box-shadow: 2px 2px 0 rgb(var(--ed-rule) / 0.14) !important;
+}
+
+body.vn-shell :is(button, a).pf-btn,
+body.vn-shell :is(.vn-btn-primary, .vn-btn-secondary, .vn-btn-outline, .vn-btn-brass),
+body.vn-shell :is(.co-submit-btn, .suc-btn--primary, .suc-btn--secondary, .pay-action-btn, .ve-checkout-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 0;
+}
+
+body.vn-shell :is(.checkout-btn, .co-submit-btn, .ve-checkout-btn, .pay-action-btn, .vn-btn-primary, .suc-btn--primary) {
+    background-image: none !important;
+    border-radius: 3px !important;
+}
+
+body.vn-shell :is(.checkout-btn, .co-submit-btn, .ve-checkout-btn, .pay-action-btn, .suc-btn--primary):disabled,
+body.vn-shell :is(.checkout-btn, .co-submit-btn, .ve-checkout-btn, .pay-action-btn, .suc-btn--primary)[disabled] {
+    background: rgb(var(--ed-rule) / 0.14) !important;
+    background-image: none !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+    border: 1px dashed rgb(var(--ed-rule) / 0.4) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* De-gradient legacy duo-tone accents that leak through dynamic-theme.css */
+body.vn-shell :is(.ve-concluded-btn, .ve-hero-btn--primary, .btn-brand-gradient, .btn-duo-tone) {
+    background: rgb(var(--brand)) !important;
+    background-image: none !important;
+    color: #fff !important;
+    border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
+    border-radius: 3px !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    font-weight: 700 !important;
+}
+
+body.vn-shell :is(.ve-concluded-btn, .ve-hero-btn--primary, .btn-brand-gradient, .btn-duo-tone):hover {
+    background: rgb(var(--brand)) !important;
+    background-image: none !important;
+    transform: translate(-1.5px, -1.5px) !important;
+    box-shadow: 4.5px 4.5px 0 rgb(var(--ed-ink) / 0.85) !important;
+}
+
+body.vn-shell :is(.progress-bar, .progress-bar-fill) {
+    background: rgb(var(--brand)) !important;
+    background-image: none !important;
+}
+
+body.auth-body .auth-submit-btn,
+body.auth-body .auth-secondary-btn {
+    background-image: none !important;
+}
+
+body.auth-body .ticket-header-strip,
+body.auth-body .ticket-footer-strip {
+    background: rgb(var(--ed-card-2)) !important;
+    background-image: none !important;
+}
+
+body.auth-body .auth-checkbox-label input[type='checkbox']:checked,
+body.auth-body .role-card-option.active .role-check-indicator {
+    background: rgb(var(--brand)) !important;
+    background-image: none !important;
+    border-color: rgb(var(--brand)) !important;
+    color: #fff !important;
+}
+
+/* Filter chips (mono, stamp-like) */
+body.vn-shell .vn-chip,
+body.vn-shell .hub-chip,
+body.vn-shell .hub-filter-pill {
+    background: transparent !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
+    border-radius: 2px !important;
+    color: rgb(var(--ed-ink) / 0.82) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    padding: 0.46rem 0.8rem !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .vn-chip:hover,
+body.vn-shell .hub-chip:hover,
+body.vn-shell .hub-filter-pill:hover {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+    transform: none !important;
+}
+
+body.vn-shell .vn-chip.active,
+body.vn-shell .hub-chip.active,
+body.vn-shell .hub-filter-pill.active {
+    background: rgb(var(--brand)) !important;
+    border-color: rgb(var(--brand)) !important;
+    color: #fff !important;
+}
+
+/* Small stamps / badges */
+body.vn-shell :is(.vn-tag, .vn-card-tag, .co-kind-badge, .suc-kind-pill, .ve-badge, .vn-lg-meta-item) {
+    background: transparent !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.26) !important;
+    border-radius: 2px !important;
+    color: rgb(var(--ed-ink) / 0.8) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    padding: 0.24rem 0.5rem !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell :is(.vn-card-status-badge, .ve-tier-badge, .suc-status-badge-locked, .suc-status-badge-unlocked, .pf-badge, .pf-role-badge, .p-status-pill, .layaway-badge) {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Shared card surfaces — flat paper with hairline rule, crisp corners */
+body.vn-shell :is(
+    .vn-step-card, .vn-ticket-card, .vn-featured-stub, .vn-hero-spotlight,
+    .ve-desk-card, .ve-act-card, .ve-narrative-card, .ve-meta-card,
+    .ve-receipt-card, .ve-guests-section, .ve-series-card,
+    .co-card, .co-trust-card, .co-summary-card, .co-attendee-card,
+    .suc-receipt, .suc-pass-card, .suc-calendar, .suc-story-banner,
+    .suc-whatsapp-banner, .suc-seating-banner,
+    .pf-card, .pf-header, .pf-ticket-card, .pf-event-item,
+    .vn-ab-ticket-card, .vn-ab-value-card, .vn-ab-ledger,
+    .vn-lg-summary-card, .vn-lg-document, .vn-lg-toc,
+    .vn-sp-card, .vn-sp-involve-card, .vn-sp-form-card,
+    .vn-fb-card, .layaway-card, .credit-card, .credits-lookup-card,
+    .instructions-card, .balance-card,
+    .p-hero-card, .p-xp-card, .p-badge-card, .p-prestige-card, .p-credits-banner,
+    .hub-card-item, .hub-panel-card, .hub-poll-card, .hub-trivia-card,
+    .redirect-card, .payments-card
+) {
+    background: rgb(var(--ed-card)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.16) !important;
+    border-radius: var(--ed-radius) !important;
+    box-shadow: 0 1px 0 rgb(var(--ed-ink) / 0.04) !important;
+}
+
+/* Form controls across client pages */
+body.vn-shell main.container :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']):not([type='submit']):not([type='button']),
+    select,
+    textarea
+),
+body.auth-body :is(.auth-input, input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
+    border-radius: 3px !important;
+    color: rgb(var(--ed-ink)) !important;
+    font-family: var(--font-sans) !important;
+    box-shadow: inset 0 1px 0 rgb(var(--ed-ink) / 0.03) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+body.vn-shell main.container :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']):not([type='submit']):not([type='button']),
+    select,
+    textarea
+):focus,
+body.auth-body :is(.auth-input, input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea):focus {
+    outline: none !important;
+    border-color: rgb(var(--brand)) !important;
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.16) !important;
+}
+
+body.vn-shell main.container :is(input, textarea)::placeholder,
+body.auth-body :is(input, textarea)::placeholder {
+    color: rgb(var(--ed-ink-soft) / 0.78) !important;
+}
+
+body.vn-shell main.container input[type='checkbox'],
+body.vn-shell main.container input[type='radio'],
+body.auth-body input[type='checkbox'] {
+    accent-color: rgb(var(--brand)) !important;
+}
+
+/* Search trigger inner input stays bare (wrapper carries the frame) */
+body.vn-shell .vn-minput-box .vn-minput,
+body.vn-shell .vn-search-trigger .vn-minput {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+}
+
+body.vn-shell .co-promo-input {
+    border-right: 0 !important;
+    border-radius: 3px 0 0 3px !important;
+}
+
+body.vn-shell :is(.co-label, .pf-label, .vn-fb-label, .hub-label, .layaway-label, .credits-label, .auth-label, .vn-mlabel) {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+/* Modals become paper sheets */
+body.vn-shell :is(.vn-modal-card, .pf-modal-card) {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
+    border-radius: 4px !important;
+    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.14), 0 24px 60px rgb(0 0 0 / 0.28) !important;
+}
+
+body.vn-shell :is(.vn-modal-heading, .vn-modal-head, .pf-modal-title) {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+}
+
+/* Generic editorial helpers */
+body.vn-shell .ed-rule-top {
+    border-top: var(--ed-fold) !important;
+    padding-top: 1.5rem !important;
+}
+
+body.vn-shell .ed-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .ed-eyebrow::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: currentColor;
+}
+
+/* ── 4b. Link hover language ──────────────────────────────────────────── */
+/* One shared motion for text links on the client shell: the label warms to
+   the brand hue and an underline draws in from the left. */
+body.vn-shell main.container a:not([class]) {
+    color: rgb(var(--brand));
+    text-decoration: none;
+    padding-bottom: 1px;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: color 0.18s ease, background-size 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.vn-shell main.container a:not([class]):hover,
+body.vn-shell main.container a:not([class]):focus-visible {
+    background-size: 100% 1px;
+    color: rgb(var(--brand));
+}
+
+body.vn-shell .vn-sp-channel-content a {
+    color: rgb(var(--ed-ink));
+    font-weight: 700;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: color 0.18s ease, background-size 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.vn-shell .vn-sp-channel-content a:hover,
+body.vn-shell .vn-sp-channel-content a:focus-visible {
+    color: rgb(var(--brand));
+    background-size: 100% 1px;
+}
+
+/* Outline ghost chips (hero / studio CTAs) */
+body.vn-shell :is(.vn-btn-secondary, .vn-btn-outline):hover {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+}
+
+/* Pagination buttons */
+body.vn-shell .vn-page-btn:hover,
+body.vn-shell .vn-page-btn:focus-visible {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+    background: rgb(var(--brand) / 0.06) !important;
+}
+
+/* Event hero activity link */
+body.vn-shell .ve-hero-activity-link:hover,
+body.vn-shell .ve-hero-activity-link:focus-visible {
+    border-color: rgb(var(--brand) / 0.55) !important;
+    background: rgb(var(--brand) / 0.06) !important;
+}
+
+body.vn-shell .ve-hero-activity-link:hover .ve-hero-activity-arrow,
+body.vn-shell .ve-hero-activity-link:focus-visible .ve-hero-activity-arrow {
+    transform: translateX(3px);
+}
+
+/* Featured card badge keeps the hairline-underline CTA treatment */
+body.vn-shell .vn-action-badge {
+    transition: color 0.18s ease, letter-spacing 0.18s ease, transform 0.18s ease !important;
+}
+
+body.vn-shell .vn-ticket-card:hover .vn-card-cta-btn,
+body.vn-shell .vn-ticket-card:focus-within .vn-card-cta-btn {
+    background: rgb(var(--brand)) !important;
+    color: #fff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.vn-shell main.container a:not([class]),
+    body.vn-shell .vn-sp-channel-content a,
+    body.vn-shell .vn-action-badge,
+    body.vn-shell .vn-card-cta-btn {
+        transition: none !important;
+    }
+}
+
+/* Home masthead strip */
+.ed-masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.15rem;
+    margin-bottom: clamp(1rem, 2.5vw, 1.75rem);
+    border-top: 1px solid rgb(var(--ed-rule) / 0.3);
+    border-bottom: var(--ed-fold);
+    font-family: var(--ed-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--ed-ink-soft));
+}
+
+.ed-masthead span:nth-child(2) {
+    color: rgb(var(--ed-ink));
+    letter-spacing: 0.24em;
+}
+
+@media (max-width: 640px) {
+    .ed-masthead {
+        font-size: 0.56rem;
+        letter-spacing: 0.1em;
+    }
+
+    .ed-masthead span:nth-child(2) {
+        display: none;
+    }
+}
+
+/* ── 5. Home ───────────────────────────────────────────────────────────── */
+body.vn-shell .vn-hero {
+    background: rgb(var(--ed-card)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-top: var(--ed-fold) !important;
+    border-radius: 4px !important;
+    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.07) !important;
+    padding: clamp(1.25rem, 4vw, 3.25rem) !important;
+    margin-bottom: clamp(1.75rem, 4vw, 3rem) !important;
+}
+
+body.vn-shell .vn-hero-split {
+    gap: clamp(1.25rem, 4vw, 3rem) !important;
+}
+
+body.vn-shell .vn-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .vn-hero-eyebrow::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: currentColor;
+}
+
+body.vn-shell .vn-hero-title {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(2.3rem, 5.4vw, 4.5rem) !important;
+    font-weight: 400 !important;
+    line-height: 0.98 !important;
+    letter-spacing: -0.015em !important;
+    color: rgb(var(--ed-ink)) !important;
+    margin: 0.4rem 0 0.95rem !important;
+}
+
+body.vn-shell .vn-hero-title em {
+    font-style: italic !important;
+    color: rgb(var(--brand)) !important;
+    font-weight: 400 !important;
+}
+
+body.vn-shell .vn-hero-subtitle {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: clamp(0.96rem, 1.3vw, 1.06rem) !important;
+    line-height: 1.65 !important;
+    max-width: 46ch !important;
+}
+
+body.vn-shell .vn-search-trigger {
+    background: rgb(var(--ed-card-2)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
+    border-radius: 3px !important;
+    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.1) !important;
+    padding: 0.85rem 1rem !important;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+body.vn-shell .vn-search-trigger:hover {
+    border-color: rgb(var(--brand)) !important;
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 5px 5px 0 rgb(var(--ed-rule) / 0.12) !important;
+}
+
+body.vn-shell .vn-trigger-placeholder,
+body.vn-shell .vn-trigger-active-summary {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.88rem !important;
+}
+
+body.vn-shell .vn-trigger-active-summary {
+    color: rgb(var(--ed-ink)) !important;
+    font-weight: 600 !important;
+}
+
+body.vn-shell .vn-trigger-icon {
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .vn-trigger-loc-tag {
+    border: 0 !important;
+    background: transparent !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .vn-trigger-filter-cta {
+    background: rgb(var(--brand)) !important;
+    color: #fff !important;
+    border-radius: 2px !important;
+    padding: 0.42rem 0.7rem !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .vn-kbd-hint {
+    background: rgb(255 255 255 / 0.22) !important;
+    border: 1px solid rgb(255 255 255 / 0.35) !important;
+    border-radius: 2px !important;
+    color: #fff !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.6rem !important;
+    padding: 0.05rem 0.3rem !important;
+}
+
+body.vn-shell .vn-active-pill {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
+    border-radius: 2px !important;
+    color: rgb(var(--ed-ink)) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+}
+
+body.vn-shell .vn-active-pill--clear {
+    border-color: rgb(var(--brand) / 0.6) !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .vn-hero-spotlight {
+    border-radius: 3px !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
+    box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.1) !important;
+    overflow: hidden;
+}
+
+body.vn-shell .vn-hero-spotlight-pill {
+    background: rgb(var(--ed-ink-panel)) !important;
+    color: rgb(var(--ed-ink-panel-text)) !important;
+    border-radius: 2px !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    padding: 0.3rem 0.55rem !important;
+}
+
+body.vn-shell .vn-hero-spotlight-title {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.01em !important;
+}
+
+body.vn-shell .vn-hero-spotlight-date,
+body.vn-shell .vn-hero-spotlight-loc,
+body.vn-shell .vn-hero-spotlight-foot {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.04em !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .vn-hero-spotlight-cta {
+    color: rgb(var(--brand)) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+}
+
+body.vn-shell .vn-section-head {
+    border-top: var(--ed-fold) !important;
+    padding-top: clamp(1rem, 2vw, 1.4rem) !important;
+    margin-bottom: clamp(1rem, 2.5vw, 1.8rem) !important;
+}
+
+body.vn-shell .vn-section-title {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1.05 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .vn-section-sub {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.95rem !important;
+    line-height: 1.6 !important;
+}
+
+body.vn-shell .vn-event-count {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+/* Categories & featured */
+body.vn-shell .vn-categories-section {
+    margin-bottom: clamp(1.75rem, 4vw, 2.75rem) !important;
+}
+
+body.vn-shell .vn-featured-stub {
+    border-radius: 3px !important;
+    overflow: hidden;
+    box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.08) !important;
+}
+
+body.vn-shell .vn-featured-ribbon {
+    background: rgb(var(--ed-ink-panel)) !important;
+    color: rgb(var(--ed-ink-panel-text)) !important;
+    border-radius: 2px !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+}
+
+body.vn-shell .vn-featured-title {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.01em !important;
+}
+
+body.vn-shell .vn-carousel-btn {
+    border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
+    border-radius: 3px !important;
+    background: rgb(var(--ed-card)) !important;
+    color: rgb(var(--ed-ink)) !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-rule) / 0.12) !important;
+}
+
+body.vn-shell .vn-carousel-dot.active {
+    background: rgb(var(--brand)) !important;
+}
+
+/* Event roster cards — ticket stubs */
+body.vn-shell .vn-roster-section {
+    padding-top: 0 !important;
+}
+
+body.vn-shell .vn-ticket-card {
+    border-radius: 3px !important;
+    overflow: hidden;
+    box-shadow: 5px 5px 0 rgb(var(--ed-rule) / 0.08) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+body.vn-shell .vn-ticket-card:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.12) !important;
+    border-color: rgb(var(--brand) / 0.55) !important;
+}
+
+body.vn-shell .vn-card-thumb-wrap {
+    border-bottom: 1px solid rgb(var(--ed-rule) / 0.16) !important;
+}
+
+body.vn-shell .vn-card-date-stamp {
+    background: transparent !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+/* Featured carousel CTA — solid button matching the roster ticket CTA */
+body.vn-shell .vn-featured-stub .vn-action-badge {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0.62rem 1.05rem !important;
+    background: rgb(var(--brand)) !important;
+    background-image: none !important;
+    color: #fff !important;
+    border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
+    border-radius: 3px !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, letter-spacing 0.18s ease, background-color 0.15s ease !important;
+}
+
+body.vn-shell .vn-featured-stub:hover .vn-action-badge,
+body.vn-shell .vn-featured-stub:focus-visible .vn-action-badge {
+    background: rgb(var(--brand)) !important;
+    color: #fff !important;
+    letter-spacing: 0.16em !important;
+    transform: translate(-1.5px, -1.5px) !important;
+    box-shadow: 4.5px 4.5px 0 rgb(var(--ed-ink) / 0.85) !important;
+}
+
+body.vn-shell .vn-featured-stub .vn-action-badge-arrow {
+    transition: transform 0.18s ease;
+}
+
+body.vn-shell .vn-featured-stub:hover .vn-action-badge-arrow,
+body.vn-shell .vn-featured-stub:focus-visible .vn-action-badge-arrow {
+    transform: translateX(3px);
+}
+
+@media (max-width: 640px) {
+    body.vn-shell .vn-featured-stub .vn-action-badge {
+        width: 100%;
+        min-height: 44px;
+        box-shadow: 2px 2px 0 rgb(var(--ed-ink) / 0.85) !important;
+    }
+
+    body.vn-shell .vn-featured-stub:hover .vn-action-badge,
+    body.vn-shell .vn-featured-stub:focus-visible .vn-action-badge {
+        box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    }
+}
+
+/* Sponsors tape — parchment strip with mono labels */
+body.vn-shell .sp-tape-wrapper {
+    background: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-top: 1px solid rgb(var(--ed-rule) / 0.2) !important;
+    border-bottom: 1px solid rgb(var(--ed-rule) / 0.2) !important;
+    margin: clamp(1.25rem, 2.6vw, 1.9rem) 0 !important;
+    padding: 1rem 0 1.15rem !important;
+}
+
+body.vn-shell .sp-tape-header {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2em !important;
+    margin-bottom: 0.75rem !important;
+}
+
+body.vn-shell .sp-tape-header .sp-tape-star {
+    color: rgb(var(--brand)) !important;
+    opacity: 1 !important;
+}
+
+body.vn-shell .sp-tape-item {
+    background: transparent !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
+    border-radius: 2px !important;
+    height: 48px !important;
+    filter: grayscale(100%) opacity(0.72) !important;
+}
+
+body.vn-shell .sp-tape-item:hover {
+    background: rgb(var(--ed-card)) !important;
+    border-color: rgb(var(--brand)) !important;
+    filter: grayscale(0%) opacity(1) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-rule) / 0.14) !important;
+}
+
+body.vn-shell .sp-tape-item .sp-item-badge {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.5rem !important;
+    letter-spacing: 0.16em !important;
+}
+
+body.vn-shell .sp-tape-item .sp-text-box,
+body.vn-shell .sp-tape-item .sp-text-label {
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .sp-tape-item:hover .sp-item-badge {
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .vn-card-title {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(1.25rem, 1.9vw, 1.55rem) !important;
+    font-weight: 400 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.01em !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .vn-card-location,
+body.vn-shell .vn-card-pass-id {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.82rem !important;
+}
+
+body.vn-shell .vn-card-pass-id {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.64rem !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+}
+
+body.vn-shell .vn-card-footer {
+    border-top: 1px dashed rgb(var(--ed-rule) / 0.28) !important;
+    background: transparent !important;
+}
+
+body.vn-shell .vn-price-lbl {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.58rem !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .vn-price-val {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.32rem !important;
+    color: rgb(var(--ed-ink)) !important;
+    letter-spacing: 0 !important;
+}
+
+body.vn-shell .vn-card-cta-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 42px;
+    padding: 0.62rem 0.95rem !important;
+    background: rgb(var(--brand)) !important;
+    background-image: none !important;
+    color: #fff !important;
+    border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
+    border-radius: 3px !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    text-decoration: none !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, letter-spacing 0.18s ease, background-color 0.15s ease !important;
+}
+
+body.vn-shell .vn-card-cta-btn:hover,
+body.vn-shell .vn-card-cta-btn:focus-visible {
+    background: rgb(var(--brand)) !important;
+    color: #fff !important;
+    letter-spacing: 0.16em !important;
+    transform: translate(-1.5px, -1.5px) !important;
+    box-shadow: 4.5px 4.5px 0 rgb(var(--ed-ink) / 0.85) !important;
+}
+
+body.vn-shell .vn-card-cta-btn:active {
+    transform: translate(1px, 1px) !important;
+    box-shadow: 1px 1px 0 rgb(var(--ed-ink) / 0.85) !important;
+}
+
+body.vn-shell .vn-card-cta-btn > span:last-child {
+    transition: transform 0.18s ease;
+}
+
+body.vn-shell .vn-card-cta-btn:hover > span:last-child,
+body.vn-shell .vn-card-cta-btn:focus-visible > span:last-child {
+    transform: translateX(3px);
+}
+
+@media (max-width: 640px) {
+    body.vn-shell .vn-card-cta-btn {
+        min-height: 44px;
+        box-shadow: 2px 2px 0 rgb(var(--ed-ink) / 0.85) !important;
+    }
+
+    body.vn-shell .vn-card-cta-btn:hover,
+    body.vn-shell .vn-card-cta-btn:focus-visible {
+        box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.vn-shell .vn-card-cta-btn,
+    body.vn-shell .vn-card-cta-btn > span:last-child {
+        transition: none !important;
+    }
+}
+
+body.vn-shell .vn-empty-card {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px dashed rgb(var(--ed-rule) / 0.35) !important;
+    border-radius: 4px !important;
+}
+
+/* Empty roster sits inside the event grid, so span every column and centre */
+body.vn-shell .vn-events-grid > .vn-empty-card {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.85rem;
+    padding: clamp(2rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 2.5rem);
+}
+
+body.vn-shell .vn-empty-card .vn-empty-stamp {
+    align-self: center;
+}
+
+body.vn-shell .vn-empty-card .vn-empty-title {
+    margin: 0;
+    text-align: center;
+}
+
+body.vn-shell .vn-empty-card .vn-empty-text {
+    margin: 0 auto;
+    max-width: 44ch;
+    text-align: center;
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.95rem !important;
+    line-height: 1.65 !important;
+}
+
+body.vn-shell .vn-empty-card .vn-btn-primary {
+    margin-top: 0.35rem;
+}
+
+body.vn-shell .vn-empty-stamp {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--brand)) !important;
+    border: 1px solid rgb(var(--brand) / 0.5) !important;
+    border-radius: 2px !important;
+    padding: 0.25rem 0.6rem !important;
+}
+
+body.vn-shell .vn-empty-title {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+}
+
+/* Pagination */
+body.vn-shell .vn-pagination {
+    border-top: 1px solid rgb(var(--ed-rule) / 0.16) !important;
+    padding-top: 1.25rem !important;
+}
+
+body.vn-shell .vn-pagination-summary {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .vn-page-btn {
+    border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
+    border-radius: 2px !important;
+    background: transparent !important;
+    color: rgb(var(--ed-ink)) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.74rem !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .vn-page-btn.active,
+body.vn-shell .vn-page-btn[aria-current='page'] {
+    background: rgb(var(--brand)) !important;
+    border-color: rgb(var(--brand)) !important;
+    color: #fff !important;
+}
+
+body.vn-shell .vn-page-dots {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+/* How it works steps */
+body.vn-shell .vn-step-card {
+    border-top: var(--ed-fold) !important;
+    padding: clamp(1.1rem, 2.4vw, 1.75rem) !important;
+}
+
+body.vn-shell .vn-step-number {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(2.2rem, 4vw, 3rem) !important;
+    font-style: italic !important;
+    color: rgb(var(--brand)) !important;
+    line-height: 1 !important;
+}
+
+body.vn-shell .vn-step-title {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.35rem !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .vn-step-desc {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+}
+
+/* Host studio — reversed ink block */
+body.vn-shell .vn-studio-card {
+    background: rgb(var(--ed-ink-panel)) !important;
+    background-image: none !important;
+    color: rgb(var(--ed-ink-panel-text)) !important;
+    border: 1px solid rgb(var(--ed-ink-panel)) !important;
+    border-radius: 4px !important;
+    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.12) !important;
+    padding: clamp(1.35rem, 3.5vw, 2.75rem) !important;
+}
+
+body.vn-shell .vn-studio-card :is(.vn-host-eyebrow, .vn-host-title, .vn-studio-title, .vn-studio-desc, .vn-s-feature-item, .vn-s-stat-label, .vn-s-stat-num) {
+    color: rgb(var(--ed-ink-panel-text)) !important;
+}
+
+body.vn-shell .vn-studio-card .vn-host-eyebrow {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.64rem !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    opacity: 0.75;
+}
+
+body.vn-shell .vn-studio-card .vn-studio-title,
+body.vn-shell .vn-studio-card .vn-host-title {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.01em !important;
+}
+
+body.vn-shell .vn-studio-card .vn-studio-desc {
+    color: rgb(var(--ed-ink-panel-text) / 0.78) !important;
+}
+
+/* Feature list copy sits on the dark panel — keep every child legible */
+body.vn-shell .vn-studio-card .vn-s-feature-item :is(strong, p, span, small) {
+    color: rgb(var(--ed-ink-panel-text)) !important;
+}
+
+body.vn-shell .vn-studio-card .vn-s-feature-item p {
+    color: rgb(var(--ed-ink-panel-text) / 0.74) !important;
+}
+
+body.vn-shell .vn-studio-card .vn-s-stat-card {
+    background: transparent !important;
+    border: 1px solid rgb(var(--ed-ink-panel-text) / 0.22) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .vn-studio-card .vn-s-stat-num {
+    font-family: var(--ed-serif) !important;
+    color: rgb(var(--ed-ink-panel-text)) !important;
+}
+
+body.vn-shell .vn-studio-card .vn-s-stat-label {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-panel-text) / 0.66) !important;
+}
+
+body.vn-shell .vn-studio-card .vn-btn-primary {
+    border-color: rgb(var(--ed-ink-panel-text) / 0.95) !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-ink-panel-text) / 0.6) !important;
+}
+
+body.vn-shell .vn-studio-card .vn-btn-secondary,
+body.vn-shell .vn-studio-card .vn-btn-outline,
+body.vn-shell .vn-studio-card .vn-studio-cta-row .vn-btn-secondary,
+body.vn-shell .vn-studio-card .vn-studio-cta-row .vn-btn-outline {
+    background: transparent !important;
+    background-image: none !important;
+    color: rgb(var(--ed-ink-panel-text)) !important;
+    border: 1px solid rgb(var(--ed-ink-panel-text) / 0.42) !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-ink-panel-text) / 0.22) !important;
+}
+
+body.vn-shell .vn-studio-card .vn-s-stat-card small {
+    color: rgb(var(--ed-ink-panel-text) / 0.56) !important;
+}
+
+/* FAQ accordion */
+body.vn-shell .vn-faq-accordion {
+    border-top: 1px solid rgb(var(--ed-rule) / 0.2) !important;
+}
+
+body.vn-shell .vn-faq-item {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgb(var(--ed-rule) / 0.2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding-inline: 0 !important;
+}
+
+body.vn-shell .vn-faq-item summary {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem) !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .vn-faq-body {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.92rem !important;
+    line-height: 1.65 !important;
+}
+
+/* Host salon CTA band */
+body.vn-shell .vn-host-salon {
+    background: rgb(var(--ed-card)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.2) !important;
+    border-top: var(--ed-fold) !important;
+    border-radius: 4px !important;
+    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.08) !important;
+}
+
+body.vn-shell .vn-host-salon .vn-host-title {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+}
+
+body.vn-shell .vn-host-salon .vn-host-desc {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .vn-host-salon .vn-host-eyebrow {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.64rem !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--brand)) !important;
+}
+
+/* Search modal */
+body.vn-shell .vn-modal-card {
+    border-top: var(--ed-fold) !important;
+}
+
+body.vn-shell .vn-modal-heading {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+}
+
+body.vn-shell .vn-modal-sub {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .vn-minput-box,
+body.vn-shell .vn-mselect-wrap {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .vn-mcat-item {
+    border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
+    border-radius: 3px !important;
+    background: transparent !important;
+}
+
+body.vn-shell .vn-mcat-item:has(.vn-mcat-radio:checked) {
+    border-color: rgb(var(--brand)) !important;
+    background: rgb(var(--brand) / 0.07) !important;
+}
+
+body.vn-shell .vn-mloc-chip {
+    border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
+    border-radius: 2px !important;
+    background: transparent !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+}
+
+@media (max-width: 640px) {
+    body.vn-shell .vn-search-trigger {
+        gap: 0.55rem !important;
+        padding: 0.7rem 0.8rem !important;
+    }
+
+    body.vn-shell .vn-trigger-loc-tag,
+    body.vn-shell .vn-kbd-hint {
+        display: none !important;
+    }
+
+    body.vn-shell .vn-trigger-placeholder,
+    body.vn-shell .vn-trigger-active-summary {
+        font-size: 0.8rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+    }
+
+    body.vn-shell .vn-trigger-left {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+
+    body.vn-shell .vn-trigger-text {
+        min-width: 0 !important;
+        overflow: hidden;
+    }
+
+    body.vn-shell .vn-trigger-filter-cta {
+        padding: 0.38rem 0.6rem !important;
+        font-size: 0.6rem !important;
+    }
+}
+
+/* ── 6. Event detail ───────────────────────────────────────────────────── */
+body.vn-shell .ve-hero-main {
+    background: rgb(var(--ed-card)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-top: var(--ed-fold) !important;
+    border-radius: 4px !important;
+    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.07) !important;
+    padding: clamp(1.1rem, 3vw, 2.5rem) !important;
+}
+
+body.vn-shell .ve-poster-wrap {
+    border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
+    border-radius: 3px !important;
+    box-shadow: 7px 7px 0 rgb(var(--ed-rule) / 0.12) !important;
+    overflow: hidden;
+    background: rgb(var(--ed-card-2)) !important;
+}
+
+body.vn-shell .ve-poster-img {
+    border-radius: 0 !important;
+}
+
+body.vn-shell .ve-title {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(2rem, 4.4vw, 3.5rem) !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+    letter-spacing: -0.015em !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-badge {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    border-radius: 2px !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
+    background: transparent !important;
+    color: rgb(var(--ed-ink)) !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .ve-badge--live {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .ve-hero-activity-link {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .ve-meta-card {
+    border-radius: 3px !important;
+    padding: 0.9rem 1rem !important;
+}
+
+body.vn-shell .ve-meta-label,
+body.vn-shell .ve-block-label {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .ve-meta-val {
+    color: rgb(var(--ed-ink)) !important;
+    font-weight: 600 !important;
+}
+
+body.vn-shell .ve-activity-showcase {
+    margin-top: clamp(1.25rem, 3vw, 2rem) !important;
+}
+
+body.vn-shell .event-detail-page .ve-activity-showcase,
+body.vn-shell .ve-activity-showcase {
+    background: rgb(var(--ed-card)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-top: var(--ed-fold) !important;
+    border-radius: 4px !important;
+    box-shadow: 7px 7px 0 rgb(var(--ed-rule) / 0.07) !important;
+    padding: clamp(1.1rem, 2.6vw, 1.85rem) !important;
+}
+
+body.vn-shell .event-detail-page .ve-activity-counter,
+body.vn-shell .ve-activity-counter {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
+    border-radius: 3px !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+}
+
+body.vn-shell .event-detail-page .ve-activity-counter strong,
+body.vn-shell .ve-activity-counter strong {
+    color: rgb(var(--ed-ink)) !important;
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+}
+
+body.vn-shell .event-detail-page .ve-act-card,
+body.vn-shell .ve-act-card {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
+    border-radius: 3px !important;
+    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+}
+
+body.vn-shell .ve-act-cta-bar {
+    border-top: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+}
+
+body.vn-shell .ve-act-cta-text {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.86rem !important;
+}
+
+body.vn-shell .ve-act-card {
+    border-radius: 3px !important;
+    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.08) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+
+body.vn-shell .ve-act-card:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.12) !important;
+    border-color: rgb(var(--brand) / 0.55) !important;
+}
+
+body.vn-shell .ve-act-card-name {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.25rem !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-act-card-desc {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .ve-desk-card {
+    border-top: var(--ed-fold) !important;
+    padding: clamp(1.1rem, 2.6vw, 2rem) !important;
+}
+
+body.vn-shell .ve-desk-title {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(1.6rem, 3vw, 2.2rem) !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-desk-pre,
+body.vn-shell .ve-tier-desc,
+body.vn-shell .ve-tier-stock {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.86rem !important;
+}
+
+body.vn-shell .ve-tier-card {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
+    border-radius: 3px !important;
+    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    padding: 1rem !important;
+}
+
+body.vn-shell .ve-tier-name,
+body.vn-shell .ve-tier-title-row .ve-tier-name {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.3rem !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-tier-price {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.55rem !important;
+    color: rgb(var(--ed-ink)) !important;
+    letter-spacing: 0 !important;
+}
+
+body.vn-shell .ve-tier-price-box {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+body.vn-shell .ve-tier-badges .ve-tier-badge,
+body.vn-shell .ve-tier-badge--urgency {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.58rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    border-radius: 2px !important;
+}
+
+body.vn-shell .ve-stepper-btn {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.35) !important;
+    border-radius: 2px !important;
+    color: rgb(var(--ed-ink)) !important;
+    box-shadow: 2px 2px 0 rgb(var(--ed-rule) / 0.12) !important;
+}
+
+body.vn-shell .ve-stepper-btn:hover {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .ve-stepper-val {
+    font-family: var(--ed-mono) !important;
+    font-weight: 600 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-receipt-card {
+    border: 1px dashed rgb(var(--ed-rule) / 0.4) !important;
+    border-top: 1px dashed rgb(var(--ed-rule) / 0.4) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    padding: clamp(1rem, 2.4vw, 1.5rem) !important;
+}
+
+body.vn-shell .ve-receipt-title {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.35rem !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-receipt-row {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.78rem !important;
+    border-bottom: 1px dashed rgb(var(--ed-rule) / 0.22) !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .ve-receipt-total {
+    border-top: 1px solid rgb(var(--ed-rule) / 0.3) !important;
+    font-family: var(--ed-serif) !important;
+    font-size: 1.35rem !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-receipt-seal {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--brand)) !important;
+    border: 1px solid rgb(var(--brand) / 0.55) !important;
+    border-radius: 2px !important;
+    padding: 0.25rem 0.55rem !important;
+    transform: rotate(-2deg);
+    display: inline-block;
+}
+
+body.vn-shell .ve-narrative-card {
+    border-radius: 3px !important;
+    padding: clamp(1.1rem, 2.6vw, 2rem) !important;
+}
+
+body.vn-shell .ve-narrative-head {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.5rem !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-narrative-body {
+    color: rgb(var(--ed-ink-soft)) !important;
+    line-height: 1.7 !important;
+}
+
+body.vn-shell .ve-guests-section {
+    border-radius: 3px !important;
+    padding: clamp(1.1rem, 2.4vw, 1.75rem) !important;
+}
+
+body.vn-shell .ve-guests-title {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.5rem !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-guest-item {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-radius: 3px !important;
+}
+
+body.vn-shell .ve-guest-name {
+    color: rgb(var(--ed-ink)) !important;
+    font-weight: 700 !important;
+}
+
+body.vn-shell .ve-guest-role {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .ve-share-block {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+body.vn-shell .ve-share-btn {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.26) !important;
+    border-radius: 3px !important;
+    color: rgb(var(--ed-ink)) !important;
+    box-shadow: 2px 2px 0 rgb(var(--ed-rule) / 0.1) !important;
+}
+
+body.vn-shell .ve-share-btn:hover {
+    border-color: rgb(var(--brand)) !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .ve-host-block {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .ve-host-name {
+    color: rgb(var(--ed-ink)) !important;
+    font-family: var(--ed-serif) !important;
+    font-size: 1.15rem !important;
+}
+
+body.vn-shell .ve-policy-strip {
+    border-top: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-bottom: var(--ed-fold) !important;
+    background: transparent !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.64rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .ve-clockwork-card,
+body.vn-shell .ve-timer-box {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .ve-timer-val {
+    font-family: var(--ed-mono) !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-timer-lbl,
+body.vn-shell .ve-clockwork-label,
+body.vn-shell .ve-clockwork-sub {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.58rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .ve-series-card {
+    border-radius: 3px !important;
+}
+
+body.vn-shell .ve-mobile-bar {
+    background: rgb(var(--ed-paper) / 0.97) !important;
+    border-top: 1px solid rgb(var(--ed-rule) / 0.2) !important;
+    box-shadow: 0 -8px 22px rgb(var(--ed-ink) / 0.08) !important;
+    border-radius: 0 !important;
+}
+
+body.vn-shell .ve-mobile-bar-total {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.25rem !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-concluded-box,
+body.vn-shell .ve-completed-box {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
+    border-radius: 3px !important;
+}
+
+body.vn-shell .ve-concluded-title {
+    font-family: var(--ed-serif) !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .ve-concluded-text,
+body.vn-shell .ve-empty-summary-msg,
+body.vn-shell .ve-empty-tiers-msg {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+/* ── 7. Checkout (order docket) ─────────────────────────────────────────── */
+body.vn-shell .co-header__intro .co-title,
+body.vn-shell .co-title {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.01em !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .co-subtitle {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .co-card {
+    padding: clamp(1.05rem, 2.2vw, 1.65rem) !important;
+    box-shadow: 5px 5px 0 rgb(var(--ed-rule) / 0.06) !important;
+}
+
+body.vn-shell .co-card__header {
+    border-bottom: 1px solid rgb(var(--ed-rule) / 0.16) !important;
+    padding-bottom: 0.85rem !important;
+    margin-bottom: 1.1rem !important;
+}
+
+body.vn-shell .co-card__header :is(h2, h3, .co-section-heading) {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .co-buyer-section :is(h2, h3),
+body.vn-shell .co-attendees-section :is(h2, h3) {
+    font-family: var(--ed-serif) !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell :is(.co-attendee-hint, .co-attendees-subtitle, .co-subtitle, .co-section-hint, .co-field-group small) {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .co-attendee-card {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px dashed rgb(var(--ed-rule) / 0.34) !important;
+    border-radius: 3px !important;
+}
+
+body.vn-shell .co-primary-tag,
+body.vn-shell .co-guest-tag {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.58rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    border-radius: 2px !important;
+}
+
+body.vn-shell .co-seat-btn {
+    border-radius: 2px !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
+    background: rgb(var(--ed-card)) !important;
+    color: rgb(var(--ed-ink)) !important;
+    font-family: var(--ed-mono) !important;
+    font-size: 0.72rem !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .co-seat-btn--selected {
+    background: rgb(var(--brand)) !important;
+    border-color: rgb(var(--brand)) !important;
+    color: #fff !important;
+}
+
+body.vn-shell .co-seat-btn--taken {
+    background: rgb(var(--ed-rule) / 0.12) !important;
+    color: rgb(var(--ed-ink-soft) / 0.7) !important;
+}
+
+body.vn-shell .co-seat-picker-card {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-radius: 3px !important;
+}
+
+body.vn-shell .co-provider-grid {
+    gap: 0.6rem !important;
+}
+
+body.vn-shell :is(.pm-btn, .co-ptype-btn) {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.26) !important;
+    border-radius: 3px !important;
+    color: rgb(var(--ed-ink)) !important;
+    box-shadow: none !important;
+    font-weight: 600 !important;
+    transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+body.vn-shell :is(.pm-btn, .co-ptype-btn):hover {
+    border-color: rgb(var(--brand) / 0.65) !important;
+    transform: none !important;
+}
+
+body.vn-shell :is(.pm-btn.active, .co-ptype-btn--active, .co-ptype-btn.active) {
+    border-color: rgb(var(--brand)) !important;
+    background: rgb(var(--brand) / 0.07) !important;
+    color: rgb(var(--ed-ink)) !important;
+    box-shadow: inset 0 0 0 1px rgb(var(--brand)) !important;
+}
+
+body.vn-shell .co-promo-box {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px dashed rgb(var(--ed-rule) / 0.34) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .co-addon-item,
+body.vn-shell .co-addon-stepper {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.2) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .addon-step-btn {
+    border: 1px solid rgb(var(--ed-rule) / 0.32) !important;
+    border-radius: 2px !important;
+    background: rgb(var(--ed-card)) !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .co-summary-card {
+    border-top: var(--ed-fold) !important;
+    padding: clamp(1.05rem, 2.2vw, 1.6rem) !important;
+    box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.07) !important;
+}
+
+body.vn-shell .co-summary-event__title {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.35rem !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .co-summary-event__meta,
+body.vn-shell .co-summary-subhead,
+body.vn-shell .co-summary-items {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.84rem !important;
+}
+
+body.vn-shell .co-summary-subhead {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+}
+
+body.vn-shell .co-summary-items,
+body.vn-shell .co-ticket-row {
+    border-bottom: 1px dashed rgb(var(--ed-rule) / 0.24) !important;
+    background: transparent !important;
+}
+
+body.vn-shell .co-ticket-row__name {
+    color: rgb(var(--ed-ink)) !important;
+    font-weight: 600 !important;
+}
+
+body.vn-shell .co-ticket-row__price {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.8rem !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .co-breakdown__row,
+body.vn-shell .summary-row {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.78rem !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+    border-bottom: 1px dashed rgb(var(--ed-rule) / 0.2) !important;
+}
+
+body.vn-shell .co-summary-total {
+    border-top: 1px solid rgb(var(--ed-rule) / 0.36) !important;
+    font-family: var(--ed-serif) !important;
+    font-size: 1.5rem !important;
+    color: rgb(var(--ed-ink)) !important;
+    padding-top: 0.85rem !important;
+}
+
+body.vn-shell .co-summary-total strong,
+body.vn-shell .co-summary-total .summary-total {
+    font-family: var(--ed-serif) !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .co-submit-btn {
+    width: 100%;
+    padding: 0.95rem 1.2rem !important;
+    font-size: 0.95rem !important;
+}
+
+body.vn-shell .co-trust-card {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.16) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .co-trust-note,
+body.vn-shell .co-gateway-note,
+body.vn-shell .co-gateway-note__icon {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.78rem !important;
+}
+
+body.vn-shell .co-secure-badge {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.26) !important;
+    border-radius: 2px !important;
+    padding: 0.22rem 0.5rem !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .co-free-banner {
+    background: rgb(var(--ed-ok) / 0.08) !important;
+    border: 1px solid rgb(var(--ed-ok) / 0.4) !important;
+    border-radius: 3px !important;
+}
+
+body.vn-shell .co-free-banner__content {
+    color: rgb(var(--ed-ink)) !important;
+}
+
+/* ── 8. Success / passes ───────────────────────────────────────────────── */
+body.vn-shell .suc-hero {
+    background: rgb(var(--ed-card)) !important;
+    background-image: none !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
+    border-top: var(--ed-fold) !important;
+    border-radius: 4px !important;
+    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.07) !important;
+    padding: clamp(1.4rem, 3.5vw, 2.75rem) !important;
+}
+
+body.vn-shell .suc-check-ring {
+    background: rgb(var(--brand)) !important;
+    color: #fff !important;
+    border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
+    box-shadow: 4px 4px 0 rgb(var(--ed-ink) / 0.85) !important;
+}
+
+body.vn-shell .suc-eyebrow {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .suc-title {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(2.1rem, 4.6vw, 3.4rem) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .suc-subtitle {
+    color: rgb(var(--ed-ink-soft)) !important;
+    line-height: 1.65 !important;
+}
+
+body.vn-shell .suc-receipt {
+    border-radius: 3px !important;
+    border-style: dashed !important;
+    border-color: rgb(var(--ed-rule) / 0.38) !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .suc-receipt__top {
+    border-bottom: 1px solid rgb(var(--ed-rule) / 0.22) !important;
+}
+
+body.vn-shell .suc-receipt__order-no,
+body.vn-shell .suc-receipt__label,
+body.vn-shell .suc-receipt__tag,
+body.vn-shell .suc-receipt__method {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .suc-receipt__val {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.8rem !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .suc-receipt__val--amount {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.35rem !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .suc-receipt__item {
+    border-bottom: 1px dashed rgb(var(--ed-rule) / 0.22) !important;
+}
+
+body.vn-shell .suc-receipt__status-badge {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .suc-whatsapp-banner,
+body.vn-shell .suc-story-banner,
+body.vn-shell .suc-seating-banner {
+    border-left: 3px solid rgb(var(--brand)) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+
+body.vn-shell .suc-whatsapp-banner__title,
+body.vn-shell .suc-story-banner__title {
+    font-family: var(--ed-serif) !important;
+    font-size: 1.25rem !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .suc-whatsapp-banner__desc,
+body.vn-shell .suc-story-banner__text {
+    color: rgb(var(--ed-ink-soft)) !important;
+    font-size: 0.86rem !important;
+}
+
+body.vn-shell .suc-whatsapp-banner__input {
+    border-radius: 3px !important;
+}
+
+body.vn-shell .suc-whatsapp-banner__btn,
+body.vn-shell .suc-story-trigger-btn {
+    background: rgb(var(--brand)) !important;
+    color: #fff !important;
+    border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
+    border-radius: 3px !important;
+    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    font-weight: 700 !important;
+}
+
+body.vn-shell .suc-calendar {
+    border-radius: 3px !important;
+}
+
+body.vn-shell .suc-calendar__info {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+/* Ticket pass cards — perforated stubs */
+body.vn-shell .suc-passes-list {
+    gap: 1.4rem !important;
+}
+
+body.vn-shell .suc-pass-card {
+    position: relative;
+    overflow: visible !important;
+    border-radius: 4px !important;
+    box-shadow: 7px 7px 0 rgb(var(--ed-rule) / 0.09) !important;
+}
+
+body.vn-shell .suc-pass-card::before,
+body.vn-shell .suc-pass-card::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgb(var(--ed-paper));
+    border: 1px solid rgb(var(--ed-rule) / 0.16);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+body.vn-shell .suc-pass-card::before { left: -9px; }
+body.vn-shell .suc-pass-card::after { right: -9px; }
+
+body.vn-shell .suc-pass-header {
+    background: rgb(var(--ed-card-2)) !important;
+    border-bottom: 1px dashed rgb(var(--ed-rule) / 0.34) !important;
+    border-radius: 4px 4px 0 0 !important;
+}
+
+body.vn-shell .suc-pass-eyebrow,
+body.vn-shell .suc-pass-type-badge,
+body.vn-shell .suc-pass-code-label,
+body.vn-shell .suc-pass-meta-label,
+body.vn-shell .suc-pass-ref {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.62rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .suc-pass-type-badge {
+    border: 1px solid rgb(var(--brand) / 0.55) !important;
+    border-radius: 2px !important;
+    color: rgb(var(--brand)) !important;
+    background: transparent !important;
+    padding: 0.2rem 0.45rem !important;
+}
+
+body.vn-shell .suc-pass-event {
+    font-family: var(--ed-serif) !important;
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem) !important;
+    font-weight: 400 !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .suc-pass-meta-val {
+    color: rgb(var(--ed-ink)) !important;
+    font-weight: 600 !important;
+}
+
+body.vn-shell .suc-pass-qr-stub {
+    border-left: 1px dashed rgb(var(--ed-rule) / 0.34) !important;
+    background: rgb(var(--ed-card-2)) !important;
+}
+
+body.vn-shell .suc-pass-code-val {
+    font-family: var(--ed-mono) !important;
+    letter-spacing: 0.12em !important;
+    color: rgb(var(--ed-ink)) !important;
+}
+
+body.vn-shell .suc-pin-reveal-box {
+    background: rgb(var(--ed-card-2)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
+    border-radius: 3px !important;
+}
+
+body.vn-shell .suc-pin-reveal-box__title {
+    font-family: var(--ed-mono) !important;
+    font-size: 0.64rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+body.vn-shell .suc-pin-input-field {
+    font-family: var(--ed-mono) !important;
+    letter-spacing: 0.2em !important;
+}
+
+/* ── 9. Responsive refinements (shared) ────────────────────────────────── */
+@media (max-width: 1024px) {
+    body.vn-shell main.container,
+    body.vn-shell main.auth-container {
+        max-width: 100% !important;
+    }
+
+    body.vn-shell .top-nav {
+        padding-inline: 1rem !important;
+    }
+}
+
+@media (max-width: 900px) {
+    body.vn-shell .vn-hero,
+    body.vn-shell .ve-hero-main,
+    body.vn-shell .suc-hero {
+        box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.07) !important;
+    }
+
+    body.vn-shell .vn-hero-split {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+@media (max-width: 640px) {
+    body.vn-shell main.container {
+        padding-inline: 0.9rem !important;
+    }
+
+    body.vn-shell .vn-hero,
+    body.vn-shell .ve-hero-main,
+    body.vn-shell .suc-hero {
+        padding: 1.15rem 1rem 1.35rem !important;
+        box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.08) !important;
+    }
+
+    body.vn-shell .vn-hero-title {
+        font-size: clamp(2rem, 9.5vw, 2.75rem) !important;
+    }
+
+    body.vn-shell .vn-section-title {
+        font-size: clamp(1.65rem, 7.5vw, 2.1rem) !important;
+    }
+
+    body.vn-shell .vn-studio-card {
+        padding: 1.15rem 1rem !important;
+        box-shadow: 5px 5px 0 rgb(var(--ed-rule) / 0.12) !important;
+    }
+
+    body.vn-shell .co-card,
+    body.vn-shell .co-summary-card {
+        box-shadow: none !important;
+        padding: 1rem 0.9rem !important;
+    }
+
+    body.vn-shell .suc-pass-card {
+        box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.09) !important;
+    }
+
+    body.vn-shell .footer-content {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 1.5rem !important;
+    }
+}
+
+@media (max-width: 400px) {
+    body.vn-shell main.container {
+        padding-inline: 0.7rem !important;
+    }
+
+    body.vn-shell .vn-hero-title {
+        font-size: 1.95rem !important;
+    }
+
+    body.vn-shell .ve-title {
+        font-size: 1.85rem !important;
+    }
+
+    body.vn-shell .suc-title {
+        font-size: 1.9rem !important;
+    }
+}

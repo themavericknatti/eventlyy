@@ -67,6 +67,13 @@
     <?php endif; ?>
 
     @yield('style')
+
+    <?php
+    $editorialVer = asset_version('assets/css/editorial.css');
+    $editorialPagesVer = asset_version('assets/css/editorial-pages.css');
+    ?>
+    <link rel="stylesheet" href="{{ route('assets/css/editorial.css') }}?v=<?= $editorialVer ?>">
+    <link rel="stylesheet" href="{{ route('assets/css/editorial-pages.css') }}?v=<?= $editorialPagesVer ?>">
 </head>
 
 <body class="vn-shell">
@@ -110,7 +117,7 @@
 
         @yield('content')
     </main>
-    @include('partials/footer')
+    @include('partials/footer', ['footerMode' => 'client'])
     @include('partials/bottom-nav')
     @include('partials/announcement-modal')
 

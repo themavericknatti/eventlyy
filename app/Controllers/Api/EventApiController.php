@@ -100,8 +100,8 @@ class EventApiController extends Controller
 
         // Fetch ticket tiers
         $ttStmt = $db->prepare("
-            SELECT tt.id, tt.name, tt.price, tt.capacity,
-                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped')) as sold
+            SELECT tt.id, tt.name, tt.price, tt.capacity, tt.admits,
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped', 'Layaway')) as sold
             FROM ticket_types tt
             WHERE tt.event_id = :event_id
             ORDER BY tt.price ASC
@@ -122,14 +122,17 @@ class EventApiController extends Controller
             $totalCapacity += $cap;
             $totalSold += $sold;
 
+            $admits = max(1, (int)($tier['admits'] ?? 1));
             $ticketTiers[] = [
                 'id' => (int)$tier['id'],
                 'name' => $tier['name'],
                 'price' => (float)$tier['price'],
                 'formatted_price' => format_price((float)$tier['price']),
+                'admits' => $admits,
                 'capacity' => $cap,
                 'sold' => $sold,
                 'remaining' => $remaining,
+                'remaining_packages' => $cap > 0 ? (int)floor($remaining / $admits) : null,
                 'is_sold_out' => $isSoldOut,
                 'is_available' => (!$isSoldOut && !$isCompleted && $event['status'] === 'published')
             ];
@@ -394,7 +397,7 @@ class EventApiController extends Controller
         // Fetch ticket types and verify inventory
         $ttStmt = $db->prepare("
             SELECT tt.*,
-                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped')) as sold
+                   (SELECT COUNT(*) FROM tickets t WHERE t.ticket_type_id = tt.id AND t.status IN ('Paid', 'Comped', 'Layaway')) as sold
             FROM ticket_types tt
             WHERE tt.event_id = :event_id
         ");
@@ -424,12 +427,14 @@ class EventApiController extends Controller
             $tier = $tiersById[$tId];
             $capacity = (int)$tier['capacity'];
             $sold = (int)$tier['sold'];
+            $admits = max(1, (int)($tier['admits'] ?? 1));
             $remaining = max(0, $capacity - $sold);
 
-            if ($capacity > 0 && $quantity > $remaining) {
+            if ($capacity > 0 && ($quantity * $admits) > $remaining) {
+                $remainingPackages = (int)floor($remaining / $admits);
                 $this->jsonResponse([
                     'success' => false,
-                    'message' => "Insufficient ticket quantity for '{$tier['name']}'. Only {$remaining} remaining."
+                    'message' => "Insufficient ticket quantity for '{$tier['name']}'. Only {$remainingPackages} remaining."
                 ], 422);
             }
 

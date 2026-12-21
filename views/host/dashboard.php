@@ -748,6 +748,22 @@ main.container:has(.admin-dashboard-hero) {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
     }
+    .host-spotlight-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.85rem;
+        min-width: 0 !important;
+        width: 100%;
+    }
+    .host-spotlight-info > div:not(.host-spotlight-thumb) {
+        width: 100%;
+        min-width: 0 !important;
+    }
+    .host-spotlight-thumb {
+        width: 100%;
+        max-width: 100%;
+        height: 160px;
+    }
 }
 
 @media (max-width: 600px) {

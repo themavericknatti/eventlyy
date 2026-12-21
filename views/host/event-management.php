@@ -51,7 +51,10 @@ $webCheckoutUrl = url('checkout/' . $eventIdentifier);
 // Event statistics
 $totalRevenue = $totalRevenue ?? 0;
 $ticketsSold = $ticketsSold ?? 0;
+$onlineTicketsSold = $onlineTicketsSold ?? 0;
 $ticketsIssued = $ticketsIssued ?? 0;
+$ticketsLayaway = $ticketsLayaway ?? 0;
+$ticketsRemaining = $ticketsRemaining ?? max(0, ($totalCapacity ?? 0) - $ticketsSold);
 $totalCapacity = $totalCapacity ?? 0;
 $occupancyPercentage = $occupancyPercentage ?? 0;
 $avgPrice = $avgPrice ?? 0;
@@ -281,7 +284,7 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
             <span class="mgmt-kpi-label">Tickets Sold &amp; Capacity</span>
             <div class="mgmt-kpi-val"><?= number_format($ticketsSold) ?> <span style="font-size:0.9rem; color:rgb(var(--muted));">/ <?= number_format($totalCapacity) ?></span></div>
             <span class="mgmt-kpi-sub">
-                Organic sales <?php if ($ticketsIssued > 0): ?><strong style="color:#10b981;">(+<?= number_format($ticketsIssued) ?> comped)</strong><?php endif; ?>
+                <?= number_format($onlineTicketsSold) ?> online<?php if ($ticketsIssued > 0): ?> &middot; <strong style="color:#6366f1;"><?= number_format($ticketsIssued) ?> issued</strong><?php endif; ?><?php if ($ticketsLayaway > 0): ?> &middot; <strong style="color:#b45309;"><?= number_format($ticketsLayaway) ?> layaway</strong><?php endif; ?> &middot; <strong style="color:#10b981;"><?= number_format($ticketsRemaining) ?> left</strong>
             </span>
         </article>
 
@@ -302,13 +305,13 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
 
     <?php if (($layawayReservedAmount ?? 0) > 0): ?>
     <section style="margin-bottom:1.75rem;">
-        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; padding:0.85rem 1.15rem; border-radius:var(--vn-radius-md, 0.5rem); background:rgba(251, 191, 36, 0.08); border:1px solid rgba(251, 191, 36, 0.25);">
-            <span style="font-size:1.3rem;">⏳</span>
-            <div style="flex:1; min-width:0;">
-                <span style="font-size:0.82rem; font-weight:700; color:#b45309; overflow-wrap:anywhere;">Layaway Reserved: <?= format_price($layawayReservedAmount) ?></span>
-                <span style="font-size:0.76rem; color:var(--vn-ink-muted, #6b7280); margin-left:0.5rem;">(<?= (int)$layawayActiveCount ?> active plan<?= (int)$layawayActiveCount !== 1 ? 's' : '' ?>)</span>
+        <div class="mgmt-layaway-banner">
+            <span class="mgmt-layaway-icon">⏳</span>
+            <div class="mgmt-layaway-body">
+                <span class="mgmt-layaway-title">Layaway Reserved: <?= format_price($layawayReservedAmount) ?></span>
+                <span class="mgmt-layaway-count">(<?= (int)$layawayActiveCount ?> active plan<?= (int)$layawayActiveCount !== 1 ? 's' : '' ?>)</span>
             </div>
-            <span style="font-size:0.74rem; color:var(--vn-ink-muted, #6b7280); text-align:right; max-width:260px; min-width:0; overflow-wrap:anywhere;">Partial deposits locked until attendees complete full payment</span>
+            <span class="mgmt-layaway-note">Partial deposits locked until attendees complete full payment</span>
         </div>
     </section>
     <?php endif; ?>
@@ -383,18 +386,30 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                             <strong><?= number_format($totalCapacity) ?> seats</strong>
                         </div>
                         <div class="mgmt-stat-mini-row">
-                            <span style="color:rgb(var(--muted));">Tickets Sold:</span>
+                            <span style="color:rgb(var(--muted));">Tickets Sold / Taken:</span>
                             <strong style="color:#10b981;"><?= number_format($ticketsSold) ?></strong>
                         </div>
+                        <?php if ($onlineTicketsSold > 0): ?>
+                            <div class="mgmt-stat-mini-row">
+                                <span style="color:rgb(var(--muted));">Online Sales:</span>
+                                <strong><?= number_format($onlineTicketsSold) ?></strong>
+                            </div>
+                        <?php endif; ?>
                         <?php if ($ticketsIssued > 0): ?>
                             <div class="mgmt-stat-mini-row">
-                                <span style="color:rgb(var(--muted));">Issued Comp Tickets:</span>
+                                <span style="color:rgb(var(--muted));">Issued / Comp Tickets:</span>
                                 <strong style="color:#6366f1;"><?= number_format($ticketsIssued) ?></strong>
+                            </div>
+                        <?php endif; ?>
+                        <?php if ($ticketsLayaway > 0): ?>
+                            <div class="mgmt-stat-mini-row">
+                                <span style="color:rgb(var(--muted));">Layaway Reservations:</span>
+                                <strong style="color:#b45309;"><?= number_format($ticketsLayaway) ?></strong>
                             </div>
                         <?php endif; ?>
                         <div class="mgmt-stat-mini-row">
                             <span style="color:rgb(var(--muted));">Available Remaining:</span>
-                            <strong><?= number_format(max(0, $totalCapacity - ($ticketsSold + $ticketsIssued))) ?> seats</strong>
+                            <strong><?= number_format($ticketsRemaining) ?> seats</strong>
                         </div>
                     </div>
                 </div>
@@ -424,8 +439,10 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                         $tCap = (int)($tt['capacity'] ?? 0);
                         $tSold = (int)($tt['sold'] ?? 0);
                         $tIssued = (int)($tt['issued'] ?? 0);
+                        $tLayaway = (int)($tt['layaway'] ?? 0);
+                        $tRemaining = (int)($tt['remaining'] ?? max(0, $tCap - $tSold));
                         $tPrice = (float)($tt['price'] ?? 0);
-                        $tPercent = $tCap > 0 ? min(100, round((($tSold + $tIssued) / $tCap) * 100)) : 0;
+                        $tPercent = $tCap > 0 ? min(100, round(($tSold / $tCap) * 100)) : 0;
                         $tRev = isset($tt['revenue']) ? (float)$tt['revenue'] : ($tSold * $tPrice);
                     ?>
                         <div class="mgmt-tier-item">
@@ -444,10 +461,14 @@ Manage <?= e($event->name) ?> - <?= e($siteName) ?> Host
                             <div class="mgmt-tier-bar">
                                 <div class="mgmt-tier-fill" style="width:<?= $tPercent ?>%;"></div>
                             </div>
-                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:rgb(var(--muted)); margin-top:0.3rem;">
-                                <span><?= $tPercent ?>% occupancy</span>
-                                <?php if ($tIssued > 0): ?>
-                                    <span style="color:#6366f1; font-weight:600;">+<?= number_format($tIssued) ?> issued</span>
+                            <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; font-size:0.75rem; color:rgb(var(--muted)); margin-top:0.3rem;">
+                                <span><?= $tPercent ?>% occupancy &middot; <strong style="color:#10b981;"><?= number_format($tRemaining) ?> left</strong></span>
+                                <?php if ($tIssued > 0 || $tLayaway > 0): ?>
+                                    <span>
+                                        <?php if ($tIssued > 0): ?><span style="color:#6366f1; font-weight:600;"><?= number_format($tIssued) ?> issued</span><?php endif; ?>
+                                        <?php if ($tIssued > 0 && $tLayaway > 0): ?> &middot; <?php endif; ?>
+                                        <?php if ($tLayaway > 0): ?><span style="color:#b45309; font-weight:600;"><?= number_format($tLayaway) ?> layaway</span><?php endif; ?>
+                                    </span>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -2191,6 +2212,60 @@ main.container:has(.event-mgmt-wrapper) {
     min-width: 0;
 }
 
+/* ─── Admin Impersonation Notice & Layaway Banner ─── */
+.mgmt-admin-notice > span:first-child {
+    flex: 0 0 auto;
+    line-height: 1;
+}
+.mgmt-admin-notice > div {
+    flex: 1 1 220px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mgmt-layaway-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    padding: 0.85rem 1.15rem;
+    border-radius: var(--vn-radius-md, 0.5rem);
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+}
+.mgmt-layaway-icon {
+    flex: 0 0 auto;
+    font-size: 1.3rem;
+    line-height: 1;
+}
+.mgmt-layaway-body {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+.mgmt-layaway-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #b45309;
+    overflow-wrap: anywhere;
+}
+.mgmt-layaway-count {
+    font-size: 0.76rem;
+    color: rgb(var(--muted));
+    margin-left: 0.35rem;
+    overflow-wrap: anywhere;
+}
+.mgmt-layaway-note {
+    flex: 1 1 220px;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 0.74rem;
+    color: rgb(var(--muted));
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
 /* ─── Hero Card Styling ─── */
 .mgmt-hero-card {
     background: rgb(var(--card));
@@ -2447,6 +2522,11 @@ main.container:has(.event-mgmt-wrapper) {
     white-space: nowrap;
     transition: all 0.2s ease;
     flex-shrink: 0;
+}
+
+.mgmt-tab-btn > span {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .mgmt-tab-btn:hover {
@@ -2850,6 +2930,19 @@ main.container:has(.event-mgmt-wrapper) {
         max-width: 100% !important;
         margin-left: 0 !important;
         margin-right: 0 !important;
+    }
+
+    .mgmt-admin-notice {
+        align-items: flex-start !important;
+        padding: 0.65rem 0.85rem !important;
+    }
+    .mgmt-layaway-banner {
+        align-items: flex-start;
+        padding: 0.75rem 0.85rem;
+    }
+    .mgmt-layaway-note {
+        flex-basis: 100%;
+        text-align: left;
     }
 
     /* Topbar Stacking & Action Buttons */

@@ -39,7 +39,9 @@
     </a>
     @endauth
     <button class="nav-item theme-toggle-btn" data-theme-toggle="true" aria-label="Toggle theme">
-        <span aria-hidden="true">🌓</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <path d="M12 18a6 6 0 0 1 0-12 6 6 0 0 1 0 12Zm0-15a1 1 0 0 1 1 1v1.5a1 1 0 0 1-2 0V4a1 1 0 0 1 1-1Zm0 16.5a1 1 0 0 1 1 1V22a1 1 0 0 1-2 0v-1.5a1 1 0 0 1 1-1ZM3 12a1 1 0 0 1 1-1h1.5a1 1 0 0 1 0 2H4a1 1 0 0 1-1-1Zm15.5 0a1 1 0 0 1 1-1H21a1 1 0 0 1 0 2h-1.5a1 1 0 0 1-1-1ZM5.64 5.64a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 1 1-1.41 1.41L5.64 7.05a1 1 0 0 1 0-1.41Zm10.25 10.25a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 0 1-1.41 1.41l-1.06-1.06a1 1 0 0 1 0-1.41Zm1.47-10.25 1.06 1.06a1 1 0 0 1-1.41 1.41l-1.06-1.06a1 1 0 0 1 1.41-1.41ZM7.05 16.95l1.06 1.06a1 1 0 0 1-1.41 1.41L5.64 18.36a1 1 0 0 1 1.41-1.41Z" />
+        </svg>
         <span>Theme</span>
     </button>
     @guest

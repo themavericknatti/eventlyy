@@ -104,7 +104,7 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
                     </div>
                 </div>
                 <button type="button" class="studio-btn-add" id="studio-add-tier-btn">
-                    <span>➕</span> Add Ticket Package
+                    <span>➕</span> Add New Ticket Package
                 </button>
             </div>
 
@@ -128,6 +128,10 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
                         $kind = $tt['ticket_kind'] ?? 'standard';
                         $sold = (int)($tt['sold'] ?? 0);
                         $capacity = (int)($tt['capacity'] ?? 0);
+                        $onlineSold = (int)($tt['online_sold'] ?? 0);
+                        $issued = (int)($tt['issued'] ?? 0);
+                        $layaway = (int)($tt['layaway'] ?? 0);
+                        $remaining = $capacity > 0 ? (int)($tt['remaining'] ?? max(0, $capacity - $sold)) : 0;
                         $admits = max(1, (int)($tt['admits'] ?? 1));
                         $hasSeating = !empty($tt['has_seating']);
                         $sectionName = $tt['section_name'] ?? '';
@@ -157,6 +161,9 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
                                     </span>
                                     <?php if ($sold > 0): ?>
                                         <span class="studio-sold-chip">🔥 <?= $sold ?> Sold</span>
+                                    <?php endif; ?>
+                                    <?php if ($capacity > 0): ?>
+                                        <span class="studio-left-chip<?= $remaining <= 0 ? ' is-soldout' : '' ?>"><?= $remaining <= 0 ? 'Sold Out' : $remaining . ' Left' ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <button type="button" class="studio-tier-remove-btn" onclick="removeTierCard(this)" title="Remove package" <?= $sold > 0 ? 'disabled title="Cannot remove package with sold tickets"' : '' ?>>
@@ -214,9 +221,21 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
                                     <label class="studio-label">Price (<?= e($currency) ?>) <span class="req">*</span></label>
                                     <input type="number" step="0.01" min="0" name="ticket-price[]" class="studio-input" value="<?= e($tt['price']) ?>" required placeholder="0.00">
                                 </div>
-                                <div class="studio-field-item">
-                                    <label class="studio-label">Total Capacity <span class="req">*</span></label>
-                                    <input type="number" min="1" name="ticket-qty[]" class="studio-input studio-qty-input" value="<?= e($capacity) ?>" required placeholder="100">
+                                <div class="studio-field-item studio-capacity-field">
+                                    <label class="studio-label" for="tier-capacity-<?= $tierId ?>">Total Capacity <span class="req">*</span></label>
+                                    <input type="number" id="tier-capacity-<?= $tierId ?>" min="<?= max(1, $sold) ?>" name="ticket-qty[]" class="studio-input studio-qty-input" value="<?= e($capacity) ?>" required placeholder="100" data-sold="<?= $sold ?>">
+                                    <div class="studio-inventory-meta" data-inventory-meta>
+                                        <span><strong class="inv-sold"><?= $sold ?></strong> sold</span>
+                                        <span><strong class="inv-remaining"><?= $remaining ?></strong> left</span>
+                                    </div>
+                                    <div class="studio-restock-row">
+                                        <input type="number" min="1" inputmode="numeric" class="studio-input studio-restock-input" placeholder="Add e.g. 20" aria-label="Add more tickets to <?= e($tt['name']) ?>">
+                                        <button type="button" class="studio-btn-restock" onclick="addTierInventory(this)">+ Add tickets</button>
+                                    </div>
+                                    <small class="studio-field-hint">
+                                        Enter the total tickets for this tier. Add tickets above to increase the total.<?php if ($issued > 0 || $layaway > 0): ?>
+                                        Breakdown: <?= $onlineSold ?> online<?= $issued > 0 ? ', ' . $issued . ' issued' : '' ?><?= $layaway > 0 ? ', ' . $layaway . ' layaway' : '' ?>.<?php endif; ?>
+                                    </small>
                                 </div>
                             </div>
 
@@ -523,7 +542,8 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
             </div>
             <div class="studio-field-item">
                 <label class="studio-label">Total Capacity <span class="req">*</span></label>
-                <input type="number" min="1" name="ticket-qty[]" class="studio-input studio-qty-input" required placeholder="100" value="100">
+                <input type="number" min="1" name="ticket-qty[]" class="studio-input studio-qty-input" required placeholder="100" value="100" data-sold="0">
+                <small class="studio-field-hint">Enter the total tickets for this tier (not extra). You can add more tickets later.</small>
             </div>
         </div>
 
@@ -785,8 +805,8 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     display: flex;
     align-items: flex-start;
     gap: 1rem;
-    flex: 1;
-    min-width: 260px;
+    flex: 1 1 260px;
+    min-width: 0;
 }
 .studio-section-icon-badge {
     width: 48px;
@@ -897,6 +917,84 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
     background: rgba(239, 68, 68, 0.14);
     color: #dc2626;
     border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.studio-left-chip {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+}
+.studio-left-chip.is-soldout {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+    border-color: rgba(239, 68, 68, 0.28);
+}
+.studio-inventory-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgb(var(--muted));
+    margin-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+}
+.studio-inventory-meta .inv-remaining {
+    color: #059669;
+}
+.studio-inventory-meta.is-over-capacity .inv-remaining {
+    color: #dc2626;
+}
+.studio-restock-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+}
+.studio-restock-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 40px !important;
+    padding: 0.4rem 0.65rem !important;
+    font-size: 0.86rem !important;
+}
+.studio-btn-restock {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid rgb(var(--brand) / 0.35);
+    background: rgb(var(--brand) / 0.1);
+    color: rgb(var(--brand));
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+.studio-btn-restock:hover {
+    background: rgb(var(--brand));
+    color: #ffffff;
+}
+.studio-field-hint {
+    display: block;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: rgb(var(--muted));
+    margin-top: 0.3rem;
+}
+@media (max-width: 480px) {
+    .studio-restock-row {
+        flex-direction: column;
+    }
+    .studio-btn-restock {
+        width: 100%;
+    }
 }
 .studio-tier-remove-btn {
     background: transparent;
@@ -1352,6 +1450,56 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 }
 
 @media (max-width: 640px) {
+    .tickets-studio-wrapper {
+        padding: 0;
+        margin-bottom: 2rem;
+    }
+    .studio-stepper-card {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+    .studio-section-card {
+        padding: 1.05rem 0.9rem;
+        border-radius: 16px;
+    }
+    .studio-section-header {
+        gap: 0.85rem;
+        margin-bottom: 1.25rem;
+    }
+    .studio-section-header-info {
+        flex: 1 1 100%;
+        gap: 0.75rem;
+    }
+    .studio-section-icon-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        font-size: 1.15rem;
+    }
+    .studio-section-heading {
+        font-size: 1.12rem;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+    .studio-section-subheading {
+        font-size: 0.82rem;
+        overflow-wrap: anywhere;
+    }
+    .studio-btn-add {
+        width: 100%;
+        justify-content: center;
+    }
+    .studio-tier-card {
+        padding: 1.05rem 0.9rem;
+        border-radius: 16px;
+    }
+    .studio-topbar-right {
+        width: 100%;
+    }
+    .studio-topbar-right .studio-action-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
     .studio-stepper-track {
         flex-direction: column;
         align-items: flex-start;
@@ -1383,9 +1531,15 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
         align-self: center;
         margin: 0.25rem 0;
     }
+    .studio-sticky-bar {
+        padding: 0.75rem 0.9rem;
+    }
     .studio-sticky-bar-inner {
         flex-direction: column;
         align-items: stretch;
+    }
+    .studio-sticky-meta {
+        display: none;
     }
     .studio-sticky-actions {
         width: 100%;
@@ -1400,6 +1554,50 @@ Tickets &amp; Seating Studio — <?= e($event->name) ?>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     let tierIndexCounter = <?= count($ticketTypes) ?>;
+
+    window.updateTierInventoryMeta = function(card) {
+        if (!card) return;
+        const qtyInput = card.querySelector('.studio-qty-input');
+        const meta = card.querySelector('[data-inventory-meta]');
+        if (!qtyInput || !meta) return;
+
+        const sold = parseInt(qtyInput.dataset.sold || '0', 10) || 0;
+        const capacity = parseInt(qtyInput.value || '0', 10) || 0;
+        const remaining = Math.max(0, capacity - sold);
+        const remainingEl = meta.querySelector('.inv-remaining');
+        if (remainingEl) remainingEl.textContent = remaining;
+        meta.classList.toggle('is-over-capacity', capacity < sold);
+    };
+
+    window.addTierInventory = function(btn) {
+        const card = btn.closest('[data-tier-card]');
+        if (!card) return;
+        const restockInput = card.querySelector('.studio-restock-input');
+        const qtyInput = card.querySelector('.studio-qty-input');
+        if (!restockInput || !qtyInput) return;
+
+        const extra = parseInt(restockInput.value || '0', 10) || 0;
+        if (extra <= 0) {
+            restockInput.focus();
+            return;
+        }
+
+        const current = parseInt(qtyInput.value || '0', 10) || 0;
+        qtyInput.value = current + extra;
+        restockInput.value = '';
+        updateTierInventoryMeta(card);
+        qtyInput.focus();
+    };
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.classList && e.target.classList.contains('studio-qty-input')) {
+            updateTierInventoryMeta(e.target.closest('[data-tier-card]'));
+        }
+    });
+
+    document.querySelectorAll('#studio-tiers-container [data-tier-card]').forEach(function(card) {
+        updateTierInventoryMeta(card);
+    });
 
     // Handle ticket kind change on radio button click
     window.handleKindChange = function(radioEl) {
@@ -1483,6 +1681,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (qtyInput) qtyInput.value = count;
             if (countSpan) countSpan.textContent = count;
             if (summaryBox) summaryBox.style.display = 'block';
+            updateTierInventoryMeta(card);
         } else {
             if (summaryBox) summaryBox.style.display = 'none';
         }

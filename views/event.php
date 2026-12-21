@@ -15,6 +15,9 @@
  */
 
 $siteTitle = site_setting('site_title', 'Eventlyy');
+$ticketTypes = view_array($ticketTypes ?? []);
+$recurringOccurrences = view_array($recurringOccurrences ?? []);
+$eventGuests = view_array($eventGuests ?? []);
 $siteLogo = site_setting('site_logo');
 $absSiteLogo = !empty($siteLogo) ? (str_starts_with($siteLogo, 'http') ? $siteLogo : url($siteLogo)) : url('assets/images/logo.png');
 
@@ -825,8 +828,10 @@ $wallActivityLabel = $wallPosts > 0
                                 $sold = (int)($tt['sold'] ?? 0);
                                 $capacity = (int)($tt['capacity'] ?? 0);
                                 $admits = max(1, (int)($tt['admits'] ?? 1));
-                                $soldUnits = $admits > 1 ? (int)floor($sold / $admits) : $sold;
-                                $remaining = max(0, $capacity - $soldUnits);
+                                $remaining = \App\Services\TicketInventoryService::remaining($capacity, $sold);
+                                $maxPurchaseQty = $capacity > 0
+                                    ? \App\Services\TicketInventoryService::maxPackages($remaining, $admits)
+                                    : 99;
                                 $isSoldOut = ($capacity > 0 && $remaining <= 0);
                             ?>
                                 <div class="ve-tier-stub<?= $isSoldOut ? ' sold-out' : '' ?>"
@@ -841,7 +846,7 @@ $wallActivityLabel = $wallPosts > 0
                                             <div class="ve-tier-badges">
                                                 <?php if ($isSoldOut): ?>
                                                     <span class="ve-tier-badge ve-tier-badge--soldout">Sold Out</span>
-                                                <?php elseif ($remaining <= 15): ?>
+                                                <?php elseif ($capacity > 0 && $remaining <= 15): ?>
                                                     <span class="ve-tier-badge ve-tier-badge--urgency">🔥 <?= $remaining ?> left</span>
                                                 <?php endif; ?>
                                                 <?php if (($tt['ticket_kind'] ?? '') === 'duo'): ?>
@@ -858,6 +863,9 @@ $wallActivityLabel = $wallPosts > 0
                                         </div>
                                         <?php if (!empty($tt['description'])): ?>
                                             <p class="ve-tier-desc"><?= e($tt['description']) ?></p>
+                                        <?php endif; ?>
+                                        <?php if ($capacity > 0): ?>
+                                            <p class="ve-tier-stock"><?= number_format($sold) ?> sold &middot; <strong><?= number_format($remaining) ?></strong> left</p>
                                         <?php endif; ?>
                                     </div>
 
@@ -877,7 +885,7 @@ $wallActivityLabel = $wallPosts > 0
                                             <div class="ve-stepper">
                                                 <button type="button" class="ve-stepper-btn" data-action="decrease" <?= $isSoldOut ? 'disabled' : '' ?> aria-label="Decrease quantity">−</button>
                                                 <span class="ve-stepper-val" aria-live="polite">0</span>
-                                                <input type="hidden" name="qty[<?= $tt['id'] ?>]" class="qty-input" value="0" data-max="<?= $remaining ?>" data-max-per-person="<?= !empty($tt['max_per_person']) ? (int)$tt['max_per_person'] : '' ?>">
+                                                <input type="hidden" name="qty[<?= $tt['id'] ?>]" class="qty-input" value="0" data-max="<?= $maxPurchaseQty ?>" data-max-per-person="<?= !empty($tt['max_per_person']) ? (int)$tt['max_per_person'] : '' ?>">
                                                 <button type="button" class="ve-stepper-btn" data-action="increase" <?= $isSoldOut ? 'disabled' : '' ?> aria-label="Increase quantity">+</button>
                                             </div>
                                         </div>

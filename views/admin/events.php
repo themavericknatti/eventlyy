@@ -591,6 +591,27 @@ main.container:has(.ae-page) {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
 }
 
+.ae-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.65rem;
+    min-width: 0;
+}
+.ae-card-head .ae-event-cell {
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: flex-start;
+}
+.ae-card-head .ae-status-pill {
+    flex: 0 0 auto;
+}
+.ae-event-card .ae-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+}
+
 .ae-card-metrics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -688,6 +709,39 @@ main.container:has(.ae-page) {
     .ae-directory-card { padding: 1.2rem; border-radius: 18px; }
 }
 
+@media (max-width: 1024px) {
+    /* Let event details wrap instead of being squeezed/truncated */
+    .ae-event-title-link {
+        max-width: 100%;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        overflow-wrap: anywhere;
+    }
+    .ae-meta-line {
+        max-width: 100%;
+        flex-wrap: wrap;
+        white-space: normal;
+        overflow: visible;
+        row-gap: 2px;
+    }
+    .ae-meta-venue {
+        flex: 1 1 140px;
+        min-width: 0;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        overflow-wrap: anywhere;
+    }
+    .ae-org-sub {
+        max-width: 100%;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        overflow-wrap: anywhere;
+    }
+}
+
 @media (max-width: 768px) {
     .ae-hero { padding: 1.25rem 1.35rem; align-items: stretch; }
     .ae-hero-actions { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -710,6 +764,17 @@ main.container:has(.ae-page) {
     .ae-card-metrics { grid-template-columns: minmax(0, 1fr); }
     .ae-card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ae-card-feature-row { grid-column: 1 / -1; }
+
+    /* Let the status pill move below the event identity on very narrow phones */
+    .ae-card-head { flex-wrap: wrap; }
+    .ae-card-head .ae-event-cell { flex: 1 1 100%; }
+    .ae-card-head .ae-status-pill { margin-left: 0; }
+    .ae-event-card .ae-avatar,
+    .ae-event-card .ae-event-thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+    }
 }
 </style>
 
@@ -855,6 +920,8 @@ main.container:has(.ae-page) {
                 $timeStr = date('g:i A', strtotime($ev['date']));
                 $sold = (int)$ev['sold'];
                 $capacity = (int)($ev['capacity'] ?: 0);
+                $remaining = $capacity > 0 ? max(0, $capacity - $sold) : 0;
+                $issued = (int)($ev['issued'] ?? 0);
                 $pct = $capacity > 0 ? min(100, round(($sold / $capacity) * 100)) : 0;
                 $evTime = strtotime($ev['date']);
                 $evNow = time();
@@ -906,12 +973,12 @@ main.container:has(.ae-page) {
                      data-event-profit="<?= e(format_price($ev['platform_profit'] ?? 0)) ?>"
                      data-event-status="<?= e($evStatusLabel) ?>">
                 <!-- Card Header -->
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.65rem; min-width:0;">
-                    <div class="ae-event-cell" style="flex:1; min-width:0; align-items:flex-start;">
+                <div class="ae-card-head">
+                    <div class="ae-event-cell">
                         <?php if (!empty($ev['image'])): ?>
                             <img src="<?= e($ev['image']) ?>" alt="<?= e($ev['name']) ?>" class="ae-event-thumb" loading="lazy" />
                         <?php else: ?>
-                            <span class="ae-avatar" style="--avatar-hue:<?= $hue ?>; width:54px; height:54px; border-radius:12px;"><?= e($initials) ?></span>
+                            <span class="ae-avatar" style="--avatar-hue:<?= $hue ?>;"><?= e($initials) ?></span>
                         <?php endif; ?>
                         <div style="min-width:0; flex:1;">
                             <a href="{{ route('admin/events/' . $ev['id']) }}" class="ae-event-title-link" style="max-width:100%;" title="<?= e($ev['name']) ?>">
@@ -954,6 +1021,9 @@ main.container:has(.ae-page) {
                             <strong style="font-size:0.82rem; font-variant-numeric:tabular-nums;"><?= number_format($sold) ?> / <?= number_format($capacity) ?></strong>
                             <span style="font-size:0.72rem; font-weight:800; color:<?= $pct > 80 ? '#10b981' : 'rgb(var(--brand))' ?>;"><?= $pct ?>%</span>
                         </div>
+                        <?php if ($capacity > 0): ?>
+                            <span style="font-size:0.68rem; color:rgb(var(--muted));"><?= number_format($remaining) ?> left<?php if ($issued > 0): ?> &middot; <?= number_format($issued) ?> issued<?php endif; ?></span>
+                        <?php endif; ?>
                         <div style="height:5px; background:rgba(var(--muted),0.15); border-radius:999px; overflow:hidden; margin-top:4px;">
                             <div style="height:100%; width:<?= $pct ?>%; background:<?= $pct > 80 ? '#10b981' : 'rgb(var(--brand))' ?>;"></div>
                         </div>

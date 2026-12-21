@@ -213,7 +213,7 @@ Communications Center - Admin
             <p style="font-size: 0.88rem; color: var(--text-muted, #64748b); margin: 0;">Compose your first message above to get started.</p>
         </div>
     <?php else: ?>
-        <div class="au-table-wrap" style="overflow-x: auto;">
+        <div class="au-table-wrap broadcast-history-table" style="overflow-x: auto;">
             <table class="au-table" style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
                 <thead>
                     <tr>
@@ -305,6 +305,16 @@ Communications Center - Admin
     @media (max-width: 600px) {
         div[style*="grid-template-columns: 1fr 1fr"][style*="gap: 0.75rem"] {
             grid-template-columns: 1fr !important;
+        }
+    }
+    @media (max-width: 640px) {
+        .broadcast-history-table.au-table-wrap {
+            display: block;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .broadcast-history-table .au-table {
+            min-width: 720px;
         }
     }
 </style>

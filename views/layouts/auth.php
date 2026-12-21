@@ -48,6 +48,13 @@ $siteName = site_setting('site_title', 'Eventlyy');
     <link rel="stylesheet" href="{{ route('assets/css/modern-client.css') }}?v=<?= $modernClientVer ?>">
     @include('partials/pwa-head')
     @yield('style')
+
+    <?php
+    $editorialVer = asset_version('assets/css/editorial.css');
+    $editorialPagesVer = asset_version('assets/css/editorial-pages.css');
+    ?>
+    <link rel="stylesheet" href="{{ route('assets/css/editorial.css') }}?v=<?= $editorialVer ?>">
+    <link rel="stylesheet" href="{{ route('assets/css/editorial-pages.css') }}?v=<?= $editorialPagesVer ?>">
 </head>
 
 <body class="auth-body">

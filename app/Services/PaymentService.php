@@ -194,6 +194,28 @@ class PaymentService
         $createdTickets = [];
         $calculatedSubtotal = 0.00;
 
+        // Verify remaining tier capacity before issuing tickets
+        foreach ($qtyMap as $ttId => $qty) {
+            $qty = (int)$qty;
+            if ($qty <= 0 || !isset($ticketTypesById[$ttId])) continue;
+
+            $tt = $ticketTypesById[$ttId];
+            $capacity = (int)($tt['capacity'] ?? 0);
+            if ($capacity <= 0) continue;
+
+            $admits = max(1, (int)($tt['admits'] ?? 1));
+            $occupiedStmt = $db->prepare("SELECT COUNT(*) FROM tickets WHERE ticket_type_id = :tt_id AND status IN ('Paid', 'Comped', 'Layaway')");
+            $occupiedStmt->execute(['tt_id' => $ttId]);
+            $occupied = (int)$occupiedStmt->fetchColumn();
+            if (($occupied + ($qty * $admits)) > $capacity) {
+                $remainingPasses = max(0, $capacity - $occupied);
+                return [
+                    'success' => false,
+                    'message' => "Not enough tickets left for \"{$tt['name']}\". Only {$remainingPasses} admission(s) remaining."
+                ];
+            }
+        }
+
         // Enforce per-person purchase limit (max_per_person) before issuing tickets
         $buyerEmailLower = strtolower(trim($email));
         foreach ($qtyMap as $ttId => $qty) {

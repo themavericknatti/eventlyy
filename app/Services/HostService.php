@@ -553,14 +553,14 @@ class HostService
 
         $stmt = $db->prepare("
             SELECT e.id, e.name, e.date, e.location, e.image, e.status, e.pass_fee,
-                   COUNT(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.id END) as sold_count,
+                   COUNT(CASE WHEN t.status IN ('Paid', 'Comped', 'Layaway') AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.id END) as sold_count,
                    COUNT(CASE WHEN t.is_issued = 1 THEN t.id END) as issued_count,
                    COALESCE(SUM(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.price ELSE 0 END), 0) as gross_sales,
                    COALESCE(SUM(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN (CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) ELSE 0 END), 0) as net_sales,
                    COALESCE(SUM(CASE WHEN t.checked_in = 1 THEN 1 ELSE 0 END), 0) as checked_in_count,
                    (SELECT COALESCE(SUM(capacity), 0) FROM ticket_types WHERE event_id = e.id) as total_capacity
             FROM events e
-            LEFT JOIN tickets t ON e.id = t.event_id AND t.status IN ('Paid', 'Comped')
+            LEFT JOIN tickets t ON e.id = t.event_id AND t.status IN ('Paid', 'Comped', 'Layaway')
             WHERE e.organizer_id = :host_id
               AND e.status = 'published'
               AND e.date >= NOW() - INTERVAL " . (int)$completionHours . " HOUR
@@ -602,14 +602,14 @@ class HostService
 
         $stmt = $db->prepare("
             SELECT e.id, e.name, e.date, e.location, e.image, e.status, e.pass_fee,
-                   COUNT(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.id END) as sold_count,
+                   COUNT(CASE WHEN t.status IN ('Paid', 'Comped', 'Layaway') AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.id END) as sold_count,
                    COUNT(CASE WHEN t.is_issued = 1 THEN t.id END) as issued_count,
                    COALESCE(SUM(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN t.price ELSE 0 END), 0) as gross_sales,
                    COALESCE(SUM(CASE WHEN t.status = 'Paid' AND (t.is_issued = 0 OR t.is_issued IS NULL) THEN (CASE WHEN COALESCE(t.pass_fee, e.pass_fee) = 1 THEN t.price ELSE t.price * {$hostRetentionRate} END) ELSE 0 END), 0) as net_sales,
                    COALESCE(SUM(CASE WHEN t.checked_in = 1 THEN 1 ELSE 0 END), 0) as checked_in_count,
                    (SELECT COALESCE(SUM(capacity), 0) FROM ticket_types WHERE event_id = e.id) as total_capacity
             FROM events e
-            LEFT JOIN tickets t ON e.id = t.event_id AND t.status IN ('Paid', 'Comped')
+            LEFT JOIN tickets t ON e.id = t.event_id AND t.status IN ('Paid', 'Comped', 'Layaway')
             WHERE e.organizer_id = :host_id
               AND (e.status IN ('completed', 'past') OR (e.status = 'published' AND e.date < NOW() - INTERVAL " . (int)$completionHours . " HOUR))
             GROUP BY e.id
@@ -627,8 +627,8 @@ class HostService
         $event['sold_count'] = (int)$event['sold_count'];
         $event['total_capacity'] = (int)$event['total_capacity'];
         $event['checked_in_count'] = (int)$event['checked_in_count'];
-        $event['capacity_pct'] = $event['total_capacity'] > 0 ? min(100, round(($event['sold_count'] / $event['total_capacity']) * 100, 1)) : 0;
-        $event['checkin_pct'] = $event['sold_count'] > 0 ? min(100, round(($event['checked_in_count'] / $event['sold_count']) * 100, 1)) : 0;
+        $event['capacity_pct'] = $event['total_capacity'] > 0 ? min(100, round((($event['sold_count'] + $event['issued_count']) / $event['total_capacity']) * 100, 1)) : 0;
+        $event['checkin_pct'] = ($event['sold_count'] + $event['issued_count']) > 0 ? min(100, round((($event['checked_in_count'] ?? 0) / ($event['sold_count'] + $event['issued_count'])) * 100, 1)) : 0;
 
         return $event;
     }
