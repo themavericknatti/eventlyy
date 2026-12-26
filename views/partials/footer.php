@@ -214,7 +214,7 @@ $isClientFooter = ($footerMode ?? null) === 'client';
     <?php endif; ?>
 
     <div class="footer-bottom">
-        <p>&copy; <?= $year ?> <?= e($siteTitle) ?>. All rights reserved.</p>
+        <p>&copy; <?= $year ?> <?= e($siteTitle) ?>. All rights reserved. &middot; <span class="footer-dev-credit">Built by <strong>Celio Natti</strong></span></p>
         <?php if ($isClientFooter): ?>
         <a href="#top" class="ed-footer-top" aria-label="Back to top of page">
             <span>Back to top</span>
