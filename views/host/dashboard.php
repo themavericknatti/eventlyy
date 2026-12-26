@@ -856,6 +856,7 @@ main.container:has(.admin-dashboard-hero) {
 <!-- ════════════════════════════════════════════════════════════════
      1. HOST HERO BANNER & QUICK ACTIONS
      ════════════════════════════════════════════════════════════════ -->
+@include('partials/host-payout-reminder')
 <section class="admin-dashboard-hero" style="margin-bottom: 1.25rem;">
     <div class="hero-content-wrap">
         <div class="hero-badge-row">

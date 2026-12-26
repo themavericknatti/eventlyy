@@ -1041,6 +1041,16 @@ body.vn-shell .vn-search-trigger .vn-minput {
     padding-left: 0 !important;
 }
 
+/* Auth input wrapper carries the frame; inner input stays bare */
+body.auth-body .auth-input-wrapper :is(.auth-input, input:not([type='checkbox']):not([type='radio']):not([type='hidden'])),
+body.auth-body .auth-input-wrapper :is(.auth-input, input:not([type='checkbox']):not([type='radio']):not([type='hidden'])):focus {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
 body.vn-shell .co-promo-input {
     border-right: 0 !important;
     border-radius: 3px 0 0 3px !important;

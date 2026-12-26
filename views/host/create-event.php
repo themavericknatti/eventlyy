@@ -1184,6 +1184,7 @@ Create Event - <?= e($siteName) ?> Host
 </style>
 
 <div class="create-event-wrapper">
+    @include('partials/host-payout-reminder')
     <!-- Page Hero -->
     <header class="create-event-hero">
         <span class="panel-badge">✨ Host Dashboard</span>
