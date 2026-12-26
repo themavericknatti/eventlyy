@@ -503,7 +503,7 @@ $wallActivityLabel = $wallPosts > 0
     <div class="ve-hero-stage">
         <section class="ve-hero-main">
             <!-- Mobile Poster Showcase (visible on <= 960px) -->
-            <div class="ve-mobile-poster" aria-hidden="true">
+            <div class="ve-mobile-poster" style="--ve-poster-bg: url('<?= e(str_replace(["\\", "'"], ["\\\\", "\\'"], $eventImg)) ?>');" aria-hidden="true">
                 <img src="<?= e($eventImg) ?>" alt="<?= e($event->name) ?> Poster" loading="eager" decoding="async">
             </div>
 
@@ -572,7 +572,7 @@ $wallActivityLabel = $wallPosts > 0
 
         <!-- 2. Framed Poster & Host Ledger Sidebar -->
         <aside class="ve-sidebar">
-            <div class="ve-poster-wrap ve-desktop-only">
+            <div class="ve-poster-wrap ve-desktop-only" style="--ve-poster-bg: url('<?= e(str_replace(["\\", "'"], ["\\\\", "\\'"], $eventImg)) ?>');">
                 <img src="<?= e($eventImg) ?>" alt="<?= e($event->name) ?> Poster" class="ve-poster-img" loading="eager" decoding="async">
             </div>
             <div class="ve-sidebar-body">

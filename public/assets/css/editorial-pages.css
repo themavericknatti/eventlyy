@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    Eventlyy — Editorial Broadsheet Client Theme (inner pages)
    About · Legal · Support · Profile · Auth · Passport · Layaway · Credits
    Activity hub · Feedback · Ticket pass · Payment redirect
@@ -3880,19 +3880,21 @@ body.vn-shell .event-detail-page .ve-sidebar {
 body.vn-shell .event-detail-page .ve-poster-wrap {
     width: 100% !important;
     height: auto !important;
-    min-height: 300px !important;
-    aspect-ratio: 4 / 3 !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     overflow: hidden !important;
+    background: rgb(var(--ed-card-2)) !important;
 }
 
 body.vn-shell .event-detail-page .ve-poster-img {
     width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
+    height: auto !important;
+    max-height: 680px !important;
+    object-fit: contain !important;
     object-position: center !important;
     display: block !important;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -3913,22 +3915,32 @@ body.vn-shell .event-detail-page .ve-sidebar-body {
         gap: 1.15rem !important;
     }
 
+    body.vn-shell .event-detail-page .ve-desktop-only {
+        display: none !important;
+    }
+
     body.vn-shell .event-detail-page .ve-mobile-poster {
         width: 100% !important;
         max-width: 100% !important;
         min-height: 0 !important;
-        max-height: 500px !important;
-        aspect-ratio: 16 / 10 !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
         border-radius: 18px !important;
         overflow: hidden !important;
         margin: 0 0 1.25rem !important;
+        background: rgb(var(--ed-card-2)) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
 
     body.vn-shell .event-detail-page .ve-mobile-poster img {
         width: 100% !important;
-        height: 100% !important;
-        object-fit: cover !important;
+        height: auto !important;
+        max-height: 620px !important;
+        object-fit: contain !important;
         object-position: center !important;
+        display: block !important;
     }
 }
 
@@ -3951,8 +3963,8 @@ body.vn-shell .event-detail-page .ve-sidebar-body {
     }
 
     body.vn-shell .event-detail-page .ve-mobile-poster {
-        aspect-ratio: 4 / 3 !important;
-        max-height: 360px !important;
+        aspect-ratio: auto !important;
+        max-height: none !important;
         border-radius: 16px !important;
         margin: 0 0 1rem !important;
     }
@@ -4076,3 +4088,127 @@ body.vn-shell .event-detail-page .ve-sidebar-body {
 
 
 
+
+/* ── Auth dark mode & showcase card contrast fixes ───────────────────────── */
+body.auth-body .auth-showcase .auth-ticket-preview .org-pill {
+    color: #ffffff !important;
+    background: rgb(var(--brand)) !important;
+}
+
+body.auth-body .auth-showcase .organizer-preview,
+body.auth-body .auth-showcase .org-metric {
+    background: #f3f7f5 !important;
+    border-color: rgb(22 36 31 / 0.12) !important;
+}
+
+body.auth-body .auth-showcase .organizer-preview .metric-val.status-green {
+    color: #059669 !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview {
+    background: rgb(var(--ed-card)) !important;
+    border-color: rgb(var(--ed-rule) / 0.18) !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview,
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview :is(h1, h2, h3, h4, p, span, strong, small, div) {
+    color: rgb(var(--ed-ink)) !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview .ticket-type-tag,
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview .ticket-eyebrow,
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview .ticket-qr-label,
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview .ticket-footer-strip,
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview .metric-label {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-showcase .ticket-header-strip,
+html[data-theme='dark'] body.auth-body .auth-showcase .ticket-footer-strip,
+html[data-theme='dark'] body.auth-body .auth-showcase .organizer-preview,
+html[data-theme='dark'] body.auth-body .auth-showcase .org-metric {
+    background: rgb(var(--ed-card-2)) !important;
+    border-color: rgb(var(--ed-rule) / 0.14) !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview .org-pill {
+    color: #ffffff !important;
+    background: rgb(var(--brand)) !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview .metric-val.status-green {
+    color: #34d399 !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-showcase .auth-ticket-preview .ticket-qr-label {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-card-header p,
+html[data-theme='dark'] body.auth-body .auth-options,
+html[data-theme='dark'] body.auth-body .auth-checkbox-label,
+html[data-theme='dark'] body.auth-body .auth-legal-note,
+html[data-theme='dark'] body.auth-body .auth-foot,
+html[data-theme='dark'] body.auth-body .role-text-box span,
+html[data-theme='dark'] body.auth-body .auth-social-divider span,
+html[data-theme='dark'] body.auth-body .auth-card-divider span,
+html[data-theme='dark'] body.auth-body .pw-strength-caption,
+html[data-theme='dark'] body.auth-body .pw-strength-text {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-label,
+html[data-theme='dark'] body.auth-body .role-text-box strong,
+html[data-theme='dark'] body.auth-body .auth-secondary-btn,
+html[data-theme='dark'] body.auth-body .auth-social-button,
+html[data-theme='dark'] body.auth-body .auth-input {
+    color: rgb(var(--ed-ink)) !important;
+}
+
+html[data-theme='dark'] body.auth-body :is(input, textarea)::placeholder {
+    color: rgb(var(--ed-ink-soft) / 0.85) !important;
+}
+
+html[data-theme='dark'] body.auth-body .auth-input-icon,
+html[data-theme='dark'] body.auth-body .password-toggle-btn {
+    color: rgb(var(--ed-ink-soft)) !important;
+}
+/* ── Event Poster Ambient Blur Backdrop ─────────────────────────────────── */
+body.vn-shell .event-detail-page .ve-poster-wrap,
+body.vn-shell .event-detail-page .ve-mobile-poster {
+    position: relative !important;
+    isolation: isolate !important;
+    overflow: hidden !important;
+}
+
+body.vn-shell .event-detail-page .ve-poster-wrap::before,
+body.vn-shell .event-detail-page .ve-mobile-poster::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -18px !important;
+    background-image: var(--ve-poster-bg) !important;
+    background-position: center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+    filter: blur(26px) saturate(1.2) !important;
+    opacity: 0.72 !important;
+    transform: scale(1.08) !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+
+body.vn-shell .event-detail-page .ve-poster-wrap::after,
+body.vn-shell .event-detail-page .ve-mobile-poster::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: rgb(var(--ed-card) / 0.16) !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+
+body.vn-shell .event-detail-page .ve-poster-img,
+body.vn-shell .event-detail-page .ve-mobile-poster img {
+    position: relative !important;
+    z-index: 1 !important;
+}
