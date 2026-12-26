@@ -1605,6 +1605,111 @@ if (!function_exists('email_logo_src')) {
     }
 }
 
+if (!function_exists('site_logo_trimmed_asset')) {
+    /**
+     * Auto-trim transparent padding around a raster logo image and cache the result.
+     * Ensures zero baked-in gap next to brand wordmark text, even if the logo is changed later.
+     * Never modifies the original uploaded file; falls back cleanly if GD is unavailable.
+     */
+    function site_logo_trimmed_asset(string $relativePath): string
+    {
+        $cleanRel = ltrim(str_replace('\\', '/', $relativePath), '/');
+        if ($cleanRel === '' || preg_match('#^https?://#i', $cleanRel)) {
+            return asset($relativePath);
+        }
+
+        $ext = strtolower(pathinfo($cleanRel, PATHINFO_EXTENSION));
+        if (!in_array($ext, ['png', 'webp', 'gif'], true) || !extension_loaded('gd')) {
+            return asset($relativePath);
+        }
+
+        $baseDir = dirname(__DIR__) . '/public/assets';
+        $srcPath = $baseDir . '/' . $cleanRel;
+        if (!is_file($srcPath)) {
+            return asset($relativePath);
+        }
+
+        $mtime = @filemtime($srcPath) ?: 0;
+        $hash = substr(md5($cleanRel . '|' . $mtime . '|v1'), 0, 16);
+        $cacheDir = $baseDir . '/img/branding/trimmed';
+        $cacheRel = 'img/branding/trimmed/' . $hash . '.png';
+        $cachePath = $cacheDir . '/' . $hash . '.png';
+
+        if (is_file($cachePath)) {
+            return asset($cacheRel);
+        }
+
+        $im = null;
+        if ($ext === 'png') {
+            $im = @imagecreatefrompng($srcPath);
+        } elseif ($ext === 'webp' && function_exists('imagecreatefromwebp')) {
+            $im = @imagecreatefromwebp($srcPath);
+        } elseif ($ext === 'gif') {
+            $im = @imagecreatefromgif($srcPath);
+        }
+
+        if (!$im) {
+            return asset($relativePath);
+        }
+
+        $w = imagesx($im);
+        $h = imagesy($im);
+        $minX = $w;
+        $maxX = -1;
+        $minY = $h;
+        $maxY = -1;
+
+        for ($y = 0; $y < $h; $y++) {
+            for ($x = 0; $x < $w; $x++) {
+                $alpha = (imagecolorat($im, $x, $y) >> 24) & 0x7F;
+                if ($alpha < 112) {
+                    if ($x < $minX) $minX = $x;
+                    if ($x > $maxX) $maxX = $x;
+                    if ($y < $minY) $minY = $y;
+                    if ($y > $maxY) $maxY = $y;
+                }
+            }
+        }
+
+        if ($maxX < $minX || $maxY < $minY) {
+            imagedestroy($im);
+            return asset($relativePath);
+        }
+
+        if ($minX <= 2 && $minY <= 2 && ($w - 1 - $maxX) <= 2 && ($h - 1 - $maxY) <= 2) {
+            imagedestroy($im);
+            return asset($relativePath);
+        }
+
+        $cropW = $maxX - $minX + 1;
+        $cropH = $maxY - $minY + 1;
+        $out = imagecreatetruecolor($cropW, $cropH);
+        if (!$out) {
+            imagedestroy($im);
+            return asset($relativePath);
+        }
+
+        imagealphablending($out, false);
+        imagesavealpha($out, true);
+        $transparent = imagecolorallocatealpha($out, 0, 0, 0, 127);
+        imagefilledrectangle($out, 0, 0, $cropW, $cropH, $transparent);
+        imagecopy($out, $im, 0, 0, $minX, $minY, $cropW, $cropH);
+        imagedestroy($im);
+
+        if (!is_dir($cacheDir)) {
+            @mkdir($cacheDir, 0755, true);
+        }
+
+        if (@imagepng($out, $cachePath, 6)) {
+            imagedestroy($out);
+            return asset($cacheRel);
+        }
+
+        imagedestroy($out);
+        return asset($relativePath);
+    }
+}
+
 if (!function_exists('site_logo_render')) {
     /**
      * Render the site brand logo with full support for light/dark variants,
@@ -1628,17 +1733,19 @@ if (!function_exists('site_logo_render')) {
         $backdropClass = 'logo-backdrop-' . $cleanBackdrop;
 
         $classes = trim("brand-logo-wrap {$backdropClass} context-{$context} {$customClass}");
+        $useTrim = $context === 'header';
 
         if (!empty($siteLogo) && !empty($siteLogoDark)) {
-            $lightUrl = e(asset($siteLogo));
-            $darkUrl  = e(asset($siteLogoDark));
+            $lightUrl = e($useTrim ? site_logo_trimmed_asset($siteLogo) : asset($siteLogo));
+            $darkUrl  = e($useTrim ? site_logo_trimmed_asset($siteLogoDark) : asset($siteLogoDark));
             $escapedAlt = e($altText);
             return '<span class="' . e($classes) . ' logo-has-variants">'
                 . '<img src="' . $lightUrl . '" alt="' . $escapedAlt . '" class="brand-logo-img brand-logo-light" loading="eager" />'
                 . '<img src="' . $darkUrl . '" alt="' . $escapedAlt . '" class="brand-logo-img brand-logo-dark" loading="eager" />'
                 . '</span>';
         } elseif (!empty($siteLogo) || !empty($siteLogoDark)) {
-            $logoUrl = e(asset(!empty($siteLogo) ? $siteLogo : $siteLogoDark));
+            $singleLogo = !empty($siteLogo) ? $siteLogo : $siteLogoDark;
+            $logoUrl = e($useTrim ? site_logo_trimmed_asset($singleLogo) : asset($singleLogo));
             $escapedAlt = e($altText);
             return '<span class="' . e($classes) . ' logo-single">'
                 . '<img src="' . $logoUrl . '" alt="' . $escapedAlt . '" class="brand-logo-img" loading="eager" />'

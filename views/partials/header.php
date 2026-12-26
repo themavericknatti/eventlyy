@@ -12,9 +12,16 @@
  */
 
 ?>
+<?php
+$headerSiteTitle = site_setting('site_title', 'Eventlyy');
+$headerSiteRest = mb_strlen($headerSiteTitle) > 1 ? mb_strtolower(mb_substr($headerSiteTitle, 1)) : '';
+?>
 <header class="top-nav" role="banner">
-    <a href="{{ route('/') }}" class="brand brand-custom-logo" aria-label="<?= e(site_setting('site_title', 'Eventlyy')) ?> home">
+    <a href="{{ route('/') }}" class="brand brand-custom-logo ed-brand-lockup" aria-label="<?= e($headerSiteTitle) ?> home">
         <?= site_logo_render('header') ?>
+        <?php if ($headerSiteRest !== ''): ?>
+            <span class="ed-brand-wordmark" aria-hidden="true"><?= e($headerSiteRest) ?></span>
+        <?php endif; ?>
     </a>
     <nav class="nav-desktop" role="navigation" aria-label="Top navigation">
         <a href="{{ route('/') }}" class="nav-link{{ app()->request->is('/') ? ' active' : '' }}" data-nav-index="0"

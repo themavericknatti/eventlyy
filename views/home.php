@@ -20,7 +20,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 @extends('layouts/main')
 
 @section('title')
-<?= e($title ?? ($siteTitle . ' — The Curated Journal of Live Experiences, Concerts & Admissions')) ?>
+<?= e($title ?? ($siteTitle . ' — Find Concerts, Parties & Live Events Near You')) ?>
 @endsection
 
 @section('style')
@@ -31,13 +31,7 @@ $siteTitle = site_setting('site_title', 'Eventlyy');
 @section('content')
 <div class="vn-wrapper">
 
-    <div class="ed-masthead" aria-hidden="true">
-        <span>Vol. 01 &middot; The Eventlyy Journal</span>
-        <span>Live Culture &amp; Admissions</span>
-        <span><?= date('l, F j, Y') ?></span>
-    </div>
-
-    <!-- ═══ 1. Split Editorial Hero ═══ -->
+    <!-- ═══ 1. Split Hero ═══ -->
     <?php
         $hasActiveFilters = !empty($search) || !empty($location) || (!empty($category) && strtolower($category) !== 'all');
         $featuredList = view_array($featuredEvents ?? []);

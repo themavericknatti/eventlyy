@@ -50,13 +50,13 @@ $isClientFooter = ($footerMode ?? null) === 'client';
 
     <?php if ($isClientFooter): ?>
     <div class="ed-footer-ticker" aria-hidden="true">
-        <span>Live culture &amp; admissions</span>
+        <span>Live events &amp; good times</span>
         <span class="ed-footer-ticker-dot">&#10022;</span>
-        <span>Verified QR passes</span>
+        <span>Instant QR tickets</span>
         <span class="ed-footer-ticker-dot">&#10022;</span>
-        <span>Layaway &amp; event credits</span>
+        <span>Flexible layaway &amp; credits</span>
         <span class="ed-footer-ticker-dot">&#10022;</span>
-        <span>Direct host payouts</span>
+        <span>Fast host payouts</span>
     </div>
     <?php endif; ?>
     <div class="footer-content">

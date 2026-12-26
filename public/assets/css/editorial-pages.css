@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Eventlyy — Editorial Broadsheet Client Theme (inner pages)
    About · Legal · Support · Profile · Auth · Passport · Layaway · Credits
    Activity hub · Feedback · Ticket pass · Payment redirect
@@ -15,8 +15,8 @@ body.vn-shell .vn-ab-hero {
     background-image: none !important;
     border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.25rem, 3.5vw, 3rem) !important;
 }
 
@@ -50,7 +50,7 @@ body.vn-shell .vn-ab-lead {
 body.vn-shell .vn-ab-seal {
     background: transparent !important;
     border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     box-shadow: none !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.62rem !important;
@@ -62,8 +62,8 @@ body.vn-shell .vn-ab-seal {
 
 body.vn-shell .vn-ab-frame {
     border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 3px !important;
-    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.12) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     overflow: hidden;
     background: rgb(var(--ed-card-2)) !important;
 }
@@ -83,9 +83,9 @@ body.vn-shell .vn-ab-cta-desc {
 
 body.vn-shell .vn-ab-ticket-card {
     border-top: var(--ed-fold) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     padding: clamp(1.1rem, 2.2vw, 1.75rem) !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
 }
 
 body.vn-shell .vn-ab-ticket-num {
@@ -108,21 +108,21 @@ body.vn-shell .vn-ab-ticket-icon,
 body.vn-shell .vn-ab-value-icon {
     background: rgb(var(--brand) / 0.1) !important;
     border: 1px solid rgb(var(--brand) / 0.35) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     color: rgb(var(--brand)) !important;
     box-shadow: none !important;
 }
 
 body.vn-shell .vn-ab-value-card {
     border-top: 1px solid rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     padding: clamp(1rem, 2vw, 1.5rem) !important;
 }
 
 body.vn-shell .vn-ab-ledger {
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.08) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
 }
 
 body.vn-shell .vn-ab-ledger-item {
@@ -147,8 +147,8 @@ body.vn-shell .vn-ab-ledger-val {
 body.vn-shell .vn-ab-cta-inner {
     background: rgb(var(--ed-ink-panel)) !important;
     background-image: none !important;
-    border-radius: 4px !important;
-    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.12) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.5rem, 4vw, 3rem) !important;
     color: rgb(var(--ed-ink-panel-text)) !important;
 }
@@ -172,7 +172,7 @@ body.vn-shell .vn-ab-cta .vn-btn-outline {
 
 body.vn-shell .vn-ab-cta .vn-btn-brass {
     border-color: rgb(var(--ed-ink-panel-text) / 0.95) !important;
-    box-shadow: 3px 3px 0 rgb(var(--ed-ink-panel-text) / 0.6) !important;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18) !important;
 }
 
 /* ── Legal / Guide / Policy pages ──────────────────────────────────────── */
@@ -187,8 +187,8 @@ body.vn-shell .vn-lg-hero {
     background-image: none !important;
     border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.25rem, 3.2vw, 2.5rem) !important;
 }
 
@@ -367,7 +367,7 @@ body.vn-shell .vn-lg-summary-head {
 
 body.vn-shell .vn-lg-summary-card {
     border-top: var(--ed-fold) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     padding: clamp(0.9rem, 1.8vw, 1.35rem) !important;
 }
 
@@ -390,8 +390,8 @@ body.vn-shell .vn-lg-layout {
 }
 
 body.vn-shell .vn-lg-toc {
-    border-radius: 3px !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     padding: 1rem 1.05rem !important;
 }
 
@@ -437,8 +437,8 @@ body.vn-shell .vn-lg-toc-count {
 }
 
 body.vn-shell .vn-lg-document {
-    border-radius: 3px !important;
-    box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.06) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     padding: clamp(1.15rem, 3vw, 2.5rem) !important;
 }
 
@@ -482,7 +482,7 @@ body.vn-shell .vn-lg-callout {
     background: rgb(var(--ed-card-2)) !important;
     border: 0 !important;
     border-left: 3px solid rgb(var(--brand)) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     box-shadow: none !important;
     color: rgb(var(--ed-ink)) !important;
     padding: 0.95rem 1.1rem !important;
@@ -496,7 +496,7 @@ body.vn-shell .vn-lg-callout--amber {
 body.vn-shell .vn-lg-contact {
     background: rgb(var(--ed-ink-panel)) !important;
     background-image: none !important;
-    border-radius: 4px !important;
+    border-radius: 16px !important;
     padding: clamp(1.15rem, 2.5vw, 1.85rem) !important;
     color: rgb(var(--ed-ink-panel-text)) !important;
 }
@@ -514,7 +514,7 @@ body.vn-shell .vn-lg-contact-info {
 
 body.vn-shell .vn-lg-contact-btn {
     border-color: rgb(var(--ed-ink-panel-text) / 0.95) !important;
-    box-shadow: 3px 3px 0 rgb(var(--ed-ink-panel-text) / 0.6) !important;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18) !important;
 }
 
 body.vn-shell .vn-lg-part-banner {
@@ -522,7 +522,7 @@ body.vn-shell .vn-lg-part-banner {
     background-image: none !important;
     border: 1px solid rgb(var(--ed-rule) / 0.2) !important;
     border-left: 3px solid rgb(var(--brand)) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
@@ -553,8 +553,8 @@ body.vn-shell .vn-sp-hero {
     background-image: none !important;
     border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.25rem, 3.2vw, 2.5rem) !important;
 }
 
@@ -594,9 +594,9 @@ body.vn-shell .vn-sp-section-lead {
 body.vn-shell .vn-sp-card,
 body.vn-shell .vn-sp-involve-card {
     border-top: var(--ed-fold) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     padding: clamp(1.05rem, 2.2vw, 1.6rem) !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
 }
 
 body.vn-shell .vn-sp-card-icon,
@@ -604,7 +604,7 @@ body.vn-shell .vn-sp-involve-icon,
 body.vn-shell .vn-sp-channel-icon {
     background: rgb(var(--brand) / 0.1) !important;
     border: 1px solid rgb(var(--brand) / 0.35) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     color: rgb(var(--brand)) !important;
     box-shadow: none !important;
 }
@@ -655,14 +655,14 @@ body.vn-shell .vn-sp-involve-tag {
     letter-spacing: 0.12em !important;
     text-transform: uppercase !important;
     border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     background: transparent !important;
     color: rgb(var(--ed-ink-soft)) !important;
     padding: 0.2rem 0.45rem !important;
 }
 
 body.vn-shell .vn-sp-involve-btn {
-    box-shadow: 2px 2px 0 rgb(var(--ed-ink) / 0.85) !important;
+    box-shadow: 0 3px 10px rgb(var(--brand) / 0.18) !important;
     padding: 0.5rem 0.85rem !important;
     font-size: 0.8rem !important;
 }
@@ -693,9 +693,9 @@ body.vn-shell .vn-sp-faq-body {
 
 body.vn-shell .vn-sp-form-card {
     border-top: var(--ed-fold) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     padding: clamp(1.1rem, 2.4vw, 1.75rem) !important;
-    box-shadow: 5px 5px 0 rgb(var(--ed-rule) / 0.07) !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
 }
 
 body.vn-shell .vn-sp-form-card :is(h3, h4, .vn-sp-section-title) {
@@ -713,8 +713,8 @@ body.vn-shell .pf-wrapper {
 
 body.vn-shell .pf-header {
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.15rem, 2.6vw, 2rem) !important;
     gap: 1.25rem !important;
 }
@@ -752,8 +752,8 @@ body.vn-shell .pf-avatar {
     background: rgb(var(--brand)) !important;
     color: #fff !important;
     border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-ink) / 0.85) !important;
-    border-radius: 3px !important;
+    box-shadow: 0 8px 20px rgb(var(--brand) / 0.22) !important;
+    border-radius: 12px !important;
     font-family: var(--ed-serif) !important;
     font-weight: 400 !important;
     font-size: 1.75rem !important;
@@ -789,7 +789,7 @@ body.vn-shell .pf-badge {
     font-size: 0.58rem !important;
     letter-spacing: 0.12em !important;
     text-transform: uppercase !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     box-shadow: none !important;
 }
 
@@ -866,7 +866,7 @@ body.vn-shell .pf-nav-badge {
     color: rgb(var(--brand)) !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.58rem !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.vn-shell .pf-panel {
@@ -874,8 +874,8 @@ body.vn-shell .pf-panel {
 }
 
 body.vn-shell .pf-card {
-    border-radius: 3px !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     padding: clamp(1rem, 2.2vw, 1.5rem) !important;
 }
 
@@ -888,7 +888,7 @@ body.vn-shell .pf-card-head {
 body.vn-shell .pf-card-head__icon {
     background: rgb(var(--brand) / 0.1) !important;
     border: 1px solid rgb(var(--brand) / 0.3) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     color: rgb(var(--brand)) !important;
 }
 
@@ -940,12 +940,12 @@ body.vn-shell .pf-divider svg {
 body.vn-shell .pf-alert--error {
     background: rgb(var(--ed-err) / 0.08) !important;
     border: 1px solid rgb(var(--ed-err) / 0.4) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     color: rgb(var(--ed-err)) !important;
 }
 
 body.vn-shell .pf-notice-box {
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     font-size: 0.86rem !important;
 }
@@ -965,7 +965,7 @@ body.vn-shell .pf-notice-box--warning {
 body.vn-shell .pf-empty {
     background: transparent !important;
     border: 1px dashed rgb(var(--ed-rule) / 0.35) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
@@ -981,24 +981,24 @@ body.vn-shell .pf-empty-desc {
 
 body.vn-shell .pf-progress-track {
     background: rgb(var(--ed-rule) / 0.14) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     overflow: hidden;
 }
 
 body.vn-shell .pf-progress-fill {
     background: rgb(var(--brand)) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.vn-shell .pf-event-item {
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     padding: 0.9rem 1rem !important;
 }
 
 body.vn-shell .pf-event-thumb {
     border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.vn-shell .pf-event-title {
@@ -1021,7 +1021,7 @@ body.vn-shell .pf-chip {
     font-size: 0.58rem !important;
     letter-spacing: 0.1em !important;
     text-transform: uppercase !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 /* Profile ticket stubs */
@@ -1032,8 +1032,8 @@ body.vn-shell .pf-tickets-list {
 body.vn-shell .pf-ticket-card {
     position: relative;
     overflow: visible !important;
-    border-radius: 4px !important;
-    box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.08) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
 }
 
 body.vn-shell .pf-ticket-card__header {
@@ -1072,7 +1072,7 @@ body.vn-shell .pf-ticket-qr-stub {
 body.vn-shell .pf-qr-box {
     background: #fff !important;
     border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     padding: 0.5rem !important;
 }
 
@@ -1087,7 +1087,7 @@ body.vn-shell .pf-qr-code-text {
 body.vn-shell .pf-ticket-avatar {
     background: rgb(var(--brand)) !important;
     color: #fff !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     font-family: var(--ed-mono) !important;
 }
 
@@ -1098,7 +1098,7 @@ body.vn-shell .pf-ticket-attendee-name {
 
 body.vn-shell .pf-page-btn {
     border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     background: transparent !important;
     color: rgb(var(--ed-ink)) !important;
     font-family: var(--ed-mono) !important;
@@ -1121,7 +1121,7 @@ body.vn-shell .pf-modal-overlay {
 body.vn-shell .pf-modal-summary {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px dashed rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.76rem !important;
 }
@@ -1183,7 +1183,7 @@ body.auth-body .auth-back-link:hover {
 
 body.auth-body .auth-theme-btn {
     border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     background: transparent !important;
     color: rgb(var(--ed-ink)) !important;
     box-shadow: none !important;
@@ -1194,8 +1194,8 @@ body.auth-body .auth-split {
     background-image: none !important;
     border: 1px solid rgb(var(--ed-rule) / 0.2) !important;
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 12px 12px 0 rgb(var(--ed-rule) / 0.08) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     overflow: hidden;
 }
 
@@ -1243,7 +1243,7 @@ body.auth-body .auth-showcase-hero {
 body.auth-body .showcase-pill {
     background: transparent !important;
     border: 1px solid rgb(var(--ed-ink-panel-text) / 0.32) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.6rem !important;
     letter-spacing: 0.14em !important;
@@ -1261,8 +1261,8 @@ body.auth-body .auth-ticket-preview {
     background: rgb(var(--ed-card)) !important;
     color: rgb(var(--ed-ink)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 3px !important;
-    box-shadow: 6px 6px 0 rgb(0 0 0 / 0.25) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 18px 36px rgb(0 0 0 / 0.24) !important;
     overflow: hidden;
 }
 
@@ -1299,7 +1299,7 @@ body.auth-body .perforation-line {
 body.auth-body .ticket-qr-box {
     background: #fff !important;
     border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.auth-body .auth-trust-strip {
@@ -1352,7 +1352,7 @@ body.auth-body .auth-label {
 body.auth-body .auth-input-wrapper {
     background: rgb(var(--ed-card)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
@@ -1397,8 +1397,8 @@ body.auth-body .auth-submit-btn {
     background-image: none !important;
     color: #fff !important;
     border: 1px solid rgb(var(--ed-ink) / 0.9) !important;
-    border-radius: 3px !important;
-    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 20px rgb(var(--brand) / 0.22) !important;
     font-weight: 700 !important;
     padding: 0.85rem 1.15rem !important;
     transition: transform 0.15s ease, box-shadow 0.15s ease !important;
@@ -1406,21 +1406,21 @@ body.auth-body .auth-submit-btn {
 
 body.auth-body .auth-submit-btn:hover {
     transform: translate(-1.5px, -1.5px) !important;
-    box-shadow: 4.5px 4.5px 0 rgb(var(--ed-ink) / 0.85) !important;
+    box-shadow: 0 8px 20px rgb(var(--brand) / 0.22) !important;
     filter: none !important;
 }
 
 body.auth-body .auth-submit-btn:active {
     transform: translate(1px, 1px) !important;
-    box-shadow: 1px 1px 0 rgb(var(--ed-ink) / 0.85) !important;
+    box-shadow: 0 3px 10px rgb(var(--brand) / 0.18) !important;
 }
 
 body.auth-body .auth-secondary-btn {
     background: rgb(var(--ed-card)) !important;
     color: rgb(var(--ed-ink)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.32) !important;
-    border-radius: 3px !important;
-    box-shadow: 3px 3px 0 rgb(var(--ed-rule) / 0.12) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 12px rgb(var(--ed-ink) / 0.06) !important;
     font-weight: 700 !important;
 }
 
@@ -1441,7 +1441,7 @@ body.auth-body .auth-social-divider span {
 body.auth-body .auth-social-button {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     color: rgb(var(--ed-ink)) !important;
     box-shadow: none !important;
     font-weight: 600 !important;
@@ -1483,7 +1483,7 @@ body.auth-body .auth-role-picker {
 body.auth-body .role-card-option {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.26) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
@@ -1497,7 +1497,7 @@ body.auth-body .role-card-option:has(input:checked) {
 body.auth-body .role-icon-box {
     background: rgb(var(--brand) / 0.1) !important;
     border: 1px solid rgb(var(--brand) / 0.35) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     color: rgb(var(--brand)) !important;
 }
 
@@ -1513,14 +1513,14 @@ body.auth-body .organizer-preview,
 body.auth-body .org-metric {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px dashed rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
 body.auth-body .org-pill {
     background: rgb(var(--brand)) !important;
     color: #fff !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.58rem !important;
     letter-spacing: 0.1em !important;
@@ -1541,7 +1541,7 @@ body.auth-body .metric-label {
 }
 
 body.auth-body :is(.pw-strength-container, .pw-strength-bars) {
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.auth-body .pw-strength-caption,
@@ -1553,7 +1553,7 @@ body.auth-body .pw-strength-text {
 }
 
 body.auth-body .auth-alert {
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     border: 1px solid rgb(var(--ed-rule) / 0.2) !important;
     border-left: 3px solid rgb(var(--brand)) !important;
     background: rgb(var(--ed-card)) !important;
@@ -1577,8 +1577,8 @@ body.vn-shell .p-hero-card {
     color: rgb(var(--ed-ink)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.15rem, 3vw, 2.25rem) !important;
 }
 
@@ -1605,7 +1605,7 @@ body.vn-shell .p-rank-label {
 body.vn-shell .p-emblem-wrap {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     text-align: center;
 }
@@ -1644,7 +1644,7 @@ body.vn-shell .p-prestige-card {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
     border-top: var(--ed-fold) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
 }
 
 body.vn-shell .p-prestige-card :is(.p-prestige-title, .p-prestige-desc) {
@@ -1659,8 +1659,8 @@ body.vn-shell .p-prestige-btn {
     background: rgb(var(--brand)) !important;
     color: #fff !important;
     border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
-    border-radius: 3px !important;
-    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 20px rgb(var(--brand) / 0.22) !important;
     font-weight: 700 !important;
 }
 
@@ -1672,7 +1672,7 @@ body.vn-shell .p-stats-row {
 body.vn-shell .p-stat-item {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     padding: 0.85rem 0.9rem !important;
 }
 
@@ -1705,7 +1705,7 @@ body.vn-shell .p-xp-card {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.18) !important;
     border-top: var(--ed-fold) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     padding: clamp(1rem, 2.2vw, 1.5rem) !important;
 }
@@ -1739,13 +1739,13 @@ body.vn-shell .p-xp-card .p-xp-track {
 
 body.vn-shell .p-xp-track {
     background: rgb(var(--ed-rule) / 0.14) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     overflow: hidden;
 }
 
 body.vn-shell .p-xp-fill {
     background: rgb(var(--brand)) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.vn-shell .p-xp-level-badge,
@@ -1755,7 +1755,7 @@ body.vn-shell .p-tag {
     font-size: 0.58rem !important;
     letter-spacing: 0.1em !important;
     text-transform: uppercase !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     box-shadow: none !important;
 }
 
@@ -1788,8 +1788,8 @@ body.vn-shell .p-section-desc {
 }
 
 body.vn-shell .p-badge-card {
-    border-radius: 3px !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     padding: 1rem !important;
 }
 
@@ -1827,7 +1827,7 @@ body.vn-shell .p-badge-counter {
 
 body.vn-shell .p-credits-banner {
     border-left: 3px solid rgb(var(--brand)) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     padding: clamp(1rem, 2vw, 1.4rem) !important;
 }
@@ -1851,8 +1851,8 @@ body.vn-shell .p-credits-text-wrap p {
 
 body.vn-shell .p-prestige-card {
     border-top: var(--ed-fold) !important;
-    border-radius: 3px !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
 }
 
 body.vn-shell .p-prestige-title {
@@ -1867,7 +1867,7 @@ body.vn-shell .p-checkin-text {
 }
 
 body.vn-shell .p-checkin-notice {
-    border-radius: 3px !important;
+    border-radius: 12px !important;
 }
 
 /* ── Layaway dashboard & credits ───────────────────────────────────────── */
@@ -1902,8 +1902,8 @@ body.vn-shell .credits-sub {
 }
 
 body.vn-shell .layaway-card {
-    border-radius: 3px !important;
-    box-shadow: 5px 5px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     padding: clamp(1.05rem, 2.2vw, 1.6rem) !important;
 }
 
@@ -1932,37 +1932,37 @@ body.vn-shell .layaway-badge {
     font-size: 0.58rem !important;
     letter-spacing: 0.12em !important;
     text-transform: uppercase !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.vn-shell .layaway-metrics {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px dashed rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
 body.vn-shell .progress-bar-track {
     background: rgb(var(--ed-rule) / 0.14) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     overflow: hidden;
 }
 
 body.vn-shell .progress-bar-fill {
     background: rgb(var(--brand)) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.vn-shell .layaway-action-box {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px dashed rgb(var(--ed-rule) / 0.34) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
 body.vn-shell .layaway-pay-btn,
 body.vn-shell .credits-btn {
-    box-shadow: 2px 2px 0 rgb(var(--ed-ink) / 0.85) !important;
+    box-shadow: 0 3px 10px rgb(var(--brand) / 0.18) !important;
     padding: 0.55rem 0.95rem !important;
     font-size: 0.82rem !important;
 }
@@ -1990,7 +1990,7 @@ body.vn-shell .history-table td {
 body.vn-shell .empty-state {
     background: rgb(var(--ed-card)) !important;
     border: 1px dashed rgb(var(--ed-rule) / 0.35) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     color: rgb(var(--ed-ink-soft)) !important;
 }
@@ -2000,8 +2000,8 @@ body.vn-shell .credits-hero {
     background-image: none !important;
     color: rgb(var(--ed-ink-panel-text)) !important;
     border: 1px solid rgb(var(--ed-ink-panel)) !important;
-    border-radius: 4px !important;
-    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.12) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.25rem, 3vw, 2.25rem) !important;
 }
 
@@ -2016,7 +2016,7 @@ body.vn-shell .credits-title {
 body.vn-shell .balance-card {
     background: rgb(var(--ed-card)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.2) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     padding: clamp(1rem, 2.2vw, 1.5rem) !important;
 }
@@ -2046,13 +2046,13 @@ body.vn-shell .balance-sub {
 
 body.vn-shell .credits-lookup-card,
 body.vn-shell .instructions-card {
-    border-radius: 3px !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     padding: clamp(1rem, 2.2vw, 1.5rem) !important;
 }
 
 body.vn-shell .credit-card {
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     padding: 0.9rem 1rem !important;
 }
@@ -2083,7 +2083,7 @@ body.vn-shell .step-num {
     color: rgb(var(--brand)) !important;
     font-size: 1.4rem !important;
     border: 1px solid rgb(var(--brand) / 0.5) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     width: 2rem;
     height: 2rem;
     display: inline-flex;
@@ -2104,8 +2104,8 @@ body.vn-shell .hub-hero {
     background-image: none !important;
     color: rgb(var(--ed-ink-panel-text)) !important;
     border: 1px solid rgb(var(--ed-ink-panel)) !important;
-    border-radius: 4px !important;
-    box-shadow: 10px 10px 0 rgb(var(--ed-rule) / 0.12) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.2rem, 3vw, 2.25rem) !important;
 }
 
@@ -2126,7 +2126,7 @@ body.vn-shell .hub-back-btn {
     background: transparent !important;
     border: 1px solid rgb(var(--ed-ink-panel-text) / 0.36) !important;
     color: rgb(var(--ed-ink-panel-text)) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     box-shadow: none !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.62rem !important;
@@ -2138,7 +2138,7 @@ body.vn-shell .hub-hero .hub-chip--glass {
     background: transparent !important;
     border: 1px solid rgb(var(--ed-ink-panel-text) / 0.3) !important;
     color: rgb(var(--ed-ink-panel-text)) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.6rem !important;
     letter-spacing: 0.1em !important;
@@ -2147,7 +2147,7 @@ body.vn-shell .hub-hero .hub-chip--glass {
 
 body.vn-shell .hub-live-pill,
 body.vn-shell .hub-badge-ticket {
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.6rem !important;
     letter-spacing: 0.12em !important;
@@ -2190,8 +2190,8 @@ body.vn-shell .hub-tab-btn.active {
 
 body.vn-shell .hub-card-item,
 body.vn-shell .hub-panel-card {
-    border-radius: 3px !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     padding: 1rem !important;
 }
 
@@ -2219,7 +2219,7 @@ body.vn-shell .hub-card-icon,
 body.vn-shell .hub-perk-icon {
     background: rgb(var(--brand) / 0.1) !important;
     border: 1px solid rgb(var(--brand) / 0.35) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     color: rgb(var(--brand)) !important;
 }
 
@@ -2238,14 +2238,14 @@ body.vn-shell .hub-pill-count {
 body.vn-shell .hub-poll-card,
 body.vn-shell .hub-trivia-card,
 body.vn-shell .hub-trivia-wrapper {
-    border-radius: 3px !important;
-    box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
 }
 
 body.vn-shell .hub-option-card {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
@@ -2256,13 +2256,13 @@ body.vn-shell .hub-option-card:hover {
 body.vn-shell .hub-option-bar-fill,
 body.vn-shell .hub-trivia-progress-fill {
     background: rgb(var(--brand)) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.vn-shell .hub-option-track,
 body.vn-shell .hub-trivia-progress-track {
     background: rgb(var(--ed-rule) / 0.14) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     overflow: hidden;
 }
 
@@ -2271,7 +2271,7 @@ body.vn-shell .hub-request-card,
 body.vn-shell .hub-request-details {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.2) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
@@ -2289,7 +2289,7 @@ body.vn-shell .hub-submit-btn,
 body.vn-shell .pv-pay-btn,
 body.vn-shell .pv-pack-btn,
 body.vn-shell .hub-pill-btn {
-    border-radius: 3px !important;
+    border-radius: 12px !important;
 }
 
 body.vn-shell .hub-pill-btn {
@@ -2297,7 +2297,7 @@ body.vn-shell .hub-pill-btn {
     border: 1px solid rgb(var(--ed-rule) / 0.26) !important;
     color: rgb(var(--ed-ink)) !important;
     font-weight: 600 !important;
-    box-shadow: 2px 2px 0 rgb(var(--ed-rule) / 0.1) !important;
+    box-shadow: 0 4px 12px rgb(var(--ed-ink) / 0.06) !important;
 }
 
 body.vn-shell .pv-pack,
@@ -2305,7 +2305,7 @@ body.vn-shell .pv-summary,
 body.vn-shell .hub-voucher-code-wrap {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.24) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
@@ -2337,7 +2337,7 @@ body.vn-shell .pv-summary-row {
 }
 
 body.vn-shell .pv-pack-badge {
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     font-family: var(--ed-mono) !important;
     font-size: 0.56rem !important;
     letter-spacing: 0.1em !important;
@@ -2353,8 +2353,8 @@ body.vn-shell .vn-fb-wrapper {
 
 body.vn-shell .vn-fb-card {
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.2rem, 3vw, 2.25rem) !important;
 }
 
@@ -2395,7 +2395,7 @@ body.vn-shell .vn-fb-hint {
 body.vn-shell .vn-fb-errors {
     background: rgb(var(--ed-err) / 0.08) !important;
     border: 1px solid rgb(var(--ed-err) / 0.4) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     color: rgb(var(--ed-err)) !important;
 }
 
@@ -2406,7 +2406,7 @@ body.vn-shell .vn-fb-stamp {
     text-transform: uppercase !important;
     color: rgb(var(--brand)) !important;
     border: 1px solid rgb(var(--brand) / 0.5) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     padding: 0.25rem 0.55rem !important;
     display: inline-block;
 }
@@ -2414,8 +2414,8 @@ body.vn-shell .vn-fb-stamp {
 body.vn-shell .vn-fb-success-seal {
     background: rgb(var(--brand)) !important;
     border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
-    border-radius: 3px !important;
-    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 20px rgb(var(--brand) / 0.22) !important;
     color: #fff !important;
 }
 
@@ -2442,8 +2442,8 @@ body.vn-shell .flyer-card {
     background-image: none !important;
     border: 1px solid rgb(var(--ed-rule) / 0.2) !important;
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.08) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
 }
 
 body.vn-shell .flyer-card::before,
@@ -2465,7 +2465,7 @@ body.vn-shell .flyer-layaway-card,
 body.vn-shell .flyer-seating-banner {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.22) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
 }
@@ -2478,7 +2478,7 @@ body.vn-shell .flyer-seat-chip {
     font-size: 0.6rem !important;
     letter-spacing: 0.1em !important;
     text-transform: uppercase !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
 }
 
 body.vn-shell .flyer-code-display {
@@ -2486,7 +2486,7 @@ body.vn-shell .flyer-code-display {
     letter-spacing: 0.14em !important;
     color: rgb(var(--ed-ink)) !important;
     border: 1px dashed rgb(var(--ed-rule) / 0.4) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
     background: rgb(var(--ed-card-2)) !important;
 }
 
@@ -2502,13 +2502,13 @@ body.vn-shell .flyer-qr-caption {
 body.vn-shell .flyer-qr-holder {
     background: #fff !important;
     border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
 }
 
 body.vn-shell .flyer-locked-card {
     background: rgb(var(--ed-card-2)) !important;
     border: 1px dashed rgb(var(--ed-rule) / 0.34) !important;
-    border-radius: 3px !important;
+    border-radius: 12px !important;
 }
 
 body.vn-shell .flyer-pin-input {
@@ -2520,14 +2520,14 @@ body.vn-shell .flyer-pin-input {
 body.vn-shell .flyer-pin-submit,
 body.vn-shell .btn-flyer-download,
 body.vn-shell .btn-flyer-whatsapp {
-    border-radius: 3px !important;
+    border-radius: 12px !important;
 }
 
 body.vn-shell .btn-flyer-download {
     background: rgb(var(--brand)) !important;
     color: #fff !important;
     border: 1px solid rgb(var(--ed-ink) / 0.85) !important;
-    box-shadow: 3px 3px 0 rgb(var(--ed-ink) / 0.85) !important;
+    box-shadow: 0 8px 20px rgb(var(--brand) / 0.22) !important;
     font-weight: 700 !important;
 }
 
@@ -2535,15 +2535,15 @@ body.vn-shell .btn-flyer-whatsapp {
     background: rgb(var(--ed-card-2)) !important;
     color: rgb(var(--ed-ink)) !important;
     border: 1px solid rgb(var(--ed-rule) / 0.3) !important;
-    box-shadow: 2px 2px 0 rgb(var(--ed-rule) / 0.1) !important;
+    box-shadow: 0 4px 12px rgb(var(--ed-ink) / 0.06) !important;
     font-weight: 700 !important;
 }
 
 /* ── Payment redirect ──────────────────────────────────────────────────── */
 body.vn-shell .redirect-card {
     border-top: var(--ed-fold) !important;
-    border-radius: 4px !important;
-    box-shadow: 8px 8px 0 rgb(var(--ed-rule) / 0.07) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgb(var(--ed-ink) / 0.08), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
     padding: clamp(1.25rem, 3vw, 2.25rem) !important;
     text-align: center;
 }
@@ -2558,7 +2558,7 @@ body.vn-shell .order-badge {
     letter-spacing: 0.12em !important;
     text-transform: uppercase !important;
     border: 1px solid rgb(var(--ed-rule) / 0.28) !important;
-    border-radius: 2px !important;
+    border-radius: 999px !important;
     background: transparent !important;
     color: rgb(var(--ed-ink-soft)) !important;
     padding: 0.25rem 0.55rem !important;
@@ -2575,14 +2575,14 @@ body.vn-shell .redirect-hint {
 /* ── Responsive refinements for inner pages ────────────────────────────── */
 @media (max-width: 1024px) {
     body.auth-body .auth-split {
-        box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.08) !important;
+        box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     }
 
     body.vn-shell .vn-ab-hero,
     body.vn-shell .vn-lg-hero,
     body.vn-shell .vn-sp-hero,
     body.vn-shell .pf-header {
-        box-shadow: 6px 6px 0 rgb(var(--ed-rule) / 0.07) !important;
+        box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     }
 }
 
@@ -2611,7 +2611,7 @@ body.vn-shell .redirect-hint {
 @media (max-width: 768px) {
     body.auth-body .auth-split {
         grid-template-columns: minmax(0, 1fr) !important;
-        box-shadow: 5px 5px 0 rgb(var(--ed-rule) / 0.08) !important;
+        box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     }
 
     body.auth-body .auth-showcase {
@@ -2627,19 +2627,19 @@ body.vn-shell .redirect-hint {
     body.vn-shell .p-hero-card,
     body.vn-shell .hub-hero,
     body.vn-shell .credits-hero {
-        box-shadow: 5px 5px 0 rgb(var(--ed-rule) / 0.12) !important;
+        box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
         padding: 1.25rem 1.05rem !important;
     }
 
     body.vn-shell .pf-ticket-card,
     body.vn-shell .suc-pass-card {
-        box-shadow: 3px 3px 0 rgb(var(--ed-rule) / 0.08) !important;
+        box-shadow: 0 4px 12px rgb(var(--ed-ink) / 0.06) !important;
     }
 
     body.vn-shell .vn-lg-document,
     body.vn-shell .vn-sp-form-card,
     body.vn-shell .vn-fb-card {
-        box-shadow: 3px 3px 0 rgb(var(--ed-rule) / 0.07) !important;
+        box-shadow: 0 4px 12px rgb(var(--ed-ink) / 0.06) !important;
         padding: 1.1rem 1rem !important;
     }
 }
@@ -2658,7 +2658,7 @@ body.vn-shell .redirect-hint {
     body.vn-shell .vn-sp-hero,
     body.vn-shell .pf-header {
         padding: 1.15rem 1rem !important;
-        box-shadow: 4px 4px 0 rgb(var(--ed-rule) / 0.08) !important;
+        box-shadow: 0 10px 26px rgb(var(--ed-ink) / 0.06) !important;
     }
 
     body.vn-shell .pf-header {
@@ -2711,3 +2711,915 @@ body.vn-shell .redirect-hint {
         padding: 1rem 0.85rem !important;
     }
 }
+
+/* ==========================================================================
+   Friendly & Playful Softening Layer (Client Pages)
+   Relaxes the strict broadsheet/newspaper feel into a warmer, lighter,
+   more inviting live-events look while keeping Admin -> Settings brand colors.
+   ========================================================================== */
+
+/* 0. Softer global tokens (overrides editorial.css defaults) */
+html body.vn-shell,
+html body.auth-body,
+html body.ed-standalone {
+    --ed-paper: 244 249 246;
+    --ed-card: 255 255 255;
+    --ed-card-2: 242 248 244;
+    --ed-ink: 24 38 31;
+    --ed-ink-soft: 90 112 100;
+    --ed-rule: 24 38 31;
+    --ed-ink-panel: 18 52 38;
+    --ed-ink-panel-text: 240 250 244;
+    --ed-footer-bg: 20 62 46;
+    --ed-footer-bg-2: 14 44 33;
+    --ed-footer-text: 238 248 242;
+    --ed-footer-soft: 170 204 185;
+    --ed-footer-hover: 176 236 204;
+    --ed-ok: 22 142 90;
+    --ed-warn: 180 105 18;
+    --ed-err: 200 52 52;
+    --ed-serif: var(--font-sans);
+    --ed-mono: var(--font-sans);
+    --ed-radius: 16px;
+    --ed-fold: 1px solid rgb(var(--ed-rule) / 0.12);
+    --ed-noise: none;
+    --ed-wash: radial-gradient(950px 520px at 8% -6%, rgb(var(--accent) / 0.14), transparent 68%),
+        radial-gradient(860px 440px at 96% 4%, rgb(var(--brand) / 0.11), transparent 70%),
+        radial-gradient(640px 380px at 50% 45%, rgb(var(--accent) / 0.05), transparent 72%);
+
+    --bg: 244 249 246;
+    --card: 255 255 255;
+    --text: 24 38 31;
+    --muted: 90 112 100;
+}
+
+html[data-theme='dark'] body.vn-shell,
+html[data-theme='dark'] body.auth-body,
+html[data-theme='dark'] body.ed-standalone {
+    --ed-noise: none;
+    --ed-wash: radial-gradient(950px 520px at 8% -6%, rgb(var(--accent) / 0.09), transparent 68%),
+        radial-gradient(860px 440px at 96% 4%, rgb(var(--brand) / 0.08), transparent 70%);
+}
+
+body.vn-shell main h1,
+body.vn-shell main h2,
+body.auth-body h1,
+body.auth-body h2 {
+    font-family: var(--font-sans) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+}
+
+/* 1. Soften global canvas & top navigation */
+html body.vn-shell,
+html body.auth-body,
+html body.ed-standalone {
+    background-image: var(--ed-wash) !important;
+    background-size: auto !important;
+}
+
+body.vn-shell .top-nav {
+    background: rgb(var(--ed-paper) / 0.86) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgb(var(--ed-rule) / 0.08) !important;
+}
+
+body.vn-shell .nav-desktop {
+    gap: 0.35rem !important;
+}
+
+body.vn-shell .nav-desktop .nav-link,
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link,
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link {
+    font-family: var(--font-sans) !important;
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    padding: 0.45rem 0.9rem !important;
+    border-radius: 999px !important;
+    background-image: none !important;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease !important;
+}
+
+body.vn-shell .nav-desktop .nav-link:hover,
+body.vn-shell .nav-desktop .nav-link:focus-visible,
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link:hover,
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link:focus-visible,
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link:hover,
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link:focus-visible {
+    background-color: rgb(var(--brand) / 0.09) !important;
+    color: rgb(var(--brand)) !important;
+    letter-spacing: 0 !important;
+}
+
+body.vn-shell .nav-desktop .nav-link.active,
+body.vn-shell .nav-desktop .nav-link[aria-current='true'],
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link.active,
+:root[data-theme='dark'] body.vn-shell .nav-desktop .nav-link[aria-current='true'],
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link.active,
+:root[data-bs-theme='dark'] body.vn-shell .nav-desktop .nav-link[aria-current='true'] {
+    background-color: rgb(var(--brand) / 0.12) !important;
+    color: rgb(var(--brand)) !important;
+    font-weight: 700 !important;
+}
+
+body.vn-shell #theme-toggle {
+    border-radius: 999px !important;
+    border-color: rgb(var(--ed-rule) / 0.14) !important;
+    background: rgb(var(--ed-card)) !important;
+    width: 36px !important;
+    height: 36px !important;
+    transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+}
+
+body.vn-shell #theme-toggle:hover {
+    transform: rotate(-12deg) scale(1.06) !important;
+}
+
+body.vn-shell .bottom-nav .nav-item {
+    font-family: var(--font-sans) !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
+}
+
+/* 2. Friendly, bouncy rounded buttons (no harsh black outlines or block shadows) */
+body.vn-shell :is(
+    .vn-btn-primary, .vn-btn-brass,
+    .pf-btn--primary, .co-submit-btn, .pay-action-btn, .ve-checkout-btn,
+    .ve-act-cta-btn, .vn-modal-submit-btn, .co-promo-btn, .suc-btn--primary,
+    .suc-btn-reveal-code, .vn-lg-contact-btn, .vn-sp-dispatch-btn,
+    .vn-sp-involve-btn, .vn-ab-cta .vn-btn-brass, .hub-submit-btn, .pv-pay-btn,
+    .pv-pack-btn, .layaway-pay-btn, .credits-btn, .p-credits-action-btn,
+    .checkout-btn, .vn-fb-btn, .vn-mloc-chip.active, .flyer-addon-item.active,
+    .ve-concluded-btn, .ve-hero-btn--primary, .btn-brand-gradient, .btn-duo-tone
+):not(:disabled):not([disabled]) {
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    box-shadow: 0 8px 20px rgb(var(--brand) / 0.24) !important;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease !important;
+}
+
+body.vn-shell :is(
+    .vn-btn-primary, .vn-btn-brass,
+    .pf-btn--primary, .co-submit-btn, .pay-action-btn, .ve-checkout-btn,
+    .ve-act-cta-btn, .vn-modal-submit-btn, .co-promo-btn, .suc-btn--primary,
+    .suc-btn-reveal-code, .vn-lg-contact-btn, .vn-sp-dispatch-btn,
+    .vn-sp-involve-btn, .vn-ab-cta .vn-btn-brass, .hub-submit-btn, .pv-pay-btn,
+    .pv-pack-btn, .layaway-pay-btn, .credits-btn, .p-credits-action-btn,
+    .checkout-btn, .vn-fb-btn, .ve-concluded-btn, .ve-hero-btn--primary,
+    .btn-brand-gradient, .btn-duo-tone
+):not(:disabled):not([disabled]):hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 12px 26px rgb(var(--brand) / 0.32) !important;
+    filter: brightness(1.04) !important;
+}
+
+body.vn-shell :is(
+    .vn-btn-primary, .vn-btn-brass,
+    .pf-btn--primary, .co-submit-btn, .pay-action-btn, .ve-checkout-btn,
+    .ve-act-cta-btn, .vn-modal-submit-btn, .co-promo-btn, .suc-btn--primary,
+    .suc-btn-reveal-code, .vn-lg-contact-btn, .vn-sp-dispatch-btn,
+    .vn-sp-involve-btn, .vn-ab-cta .vn-btn-brass, .hub-submit-btn, .pv-pay-btn,
+    .pv-pack-btn, .layaway-pay-btn, .credits-btn, .p-credits-action-btn,
+    .checkout-btn, .vn-fb-btn
+):not(:disabled):not([disabled]):active {
+    transform: translateY(0) scale(0.98) !important;
+    box-shadow: 0 4px 12px rgb(var(--brand) / 0.22) !important;
+}
+
+body.vn-shell :is(
+    .vn-btn-secondary, .vn-btn-outline,
+    .pf-btn--secondary, .suc-btn--secondary, .suc-btn-resend-pin,
+    .vn-modal-cancel-btn, .auth-secondary-btn, .suc-cal-btn, .vn-trigger-reset-pill,
+    .hub-back-btn, .layaway-back-link, .p-back-link, .co-back-link,
+    .vn-sp-card-link, .voucher-copy-btn
+):not(:disabled):not([disabled]) {
+    border: 1px solid rgb(var(--ed-rule) / 0.14) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 4px 12px rgb(var(--ed-ink) / 0.05) !important;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+}
+
+body.vn-shell :is(
+    .vn-btn-secondary, .vn-btn-outline,
+    .pf-btn--secondary, .suc-btn--secondary, .suc-btn-resend-pin,
+    .vn-modal-cancel-btn, .auth-secondary-btn, .suc-cal-btn, .vn-trigger-reset-pill,
+    .hub-back-btn, .layaway-back-link, .p-back-link, .co-back-link,
+    .vn-sp-card-link, .voucher-copy-btn
+):not(:disabled):not([disabled]):hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgb(var(--ed-ink) / 0.09) !important;
+}
+
+body.vn-shell :is(.pf-btn--danger, .pf-btn--danger-ghost) {
+    border-radius: 999px !important;
+}
+
+body.vn-shell :is(.checkout-btn, .co-submit-btn, .ve-checkout-btn, .pay-action-btn, .suc-btn--primary):disabled,
+body.vn-shell :is(.checkout-btn, .co-submit-btn, .ve-checkout-btn, .pay-action-btn, .suc-btn--primary)[disabled] {
+    border-radius: 999px !important;
+    border-style: solid !important;
+    border-color: rgb(var(--ed-rule) / 0.12) !important;
+}
+
+/* 3. Pill-shaped friendly chips, badges & tags */
+body.vn-shell :is(.vn-chip, .hub-chip, .hub-filter-pill) {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.12) !important;
+    border-radius: 999px !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    padding: 0.5rem 1rem !important;
+    box-shadow: 0 2px 8px rgb(var(--ed-ink) / 0.04) !important;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+body.vn-shell :is(.vn-chip, .hub-chip, .hub-filter-pill):hover {
+    transform: translateY(-1px) !important;
+}
+
+body.vn-shell :is(.vn-chip, .hub-chip, .hub-filter-pill).active {
+    background: rgb(var(--brand)) !important;
+    border-color: rgb(var(--brand)) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 16px rgb(var(--brand) / 0.25) !important;
+}
+
+body.vn-shell :is(.vn-tag, .vn-card-tag, .co-kind-badge, .suc-kind-pill, .ve-badge, .vn-lg-meta-item, .vn-active-pill) {
+    background: rgb(var(--brand) / 0.08) !important;
+    border: 1px solid rgb(var(--brand) / 0.16) !important;
+    border-radius: 999px !important;
+    color: rgb(var(--ed-ink)) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    padding: 0.26rem 0.7rem !important;
+}
+
+body.vn-shell :is(.vn-card-status-badge, .ve-tier-badge, .suc-status-badge-locked, .suc-status-badge-unlocked, .pf-badge, .pf-role-badge, .p-status-pill, .layaway-badge, .vn-hero-spotlight-pill) {
+    font-family: var(--font-sans) !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 0.75rem !important;
+}
+
+/* 4. Soft, airy cards, hero & spotlight (swap block print shadows for soft depth) */
+body.vn-shell .vn-hero,
+body.vn-shell .vn-ab-hero {
+    border: 1px solid rgb(var(--ed-rule) / 0.08) !important;
+    border-top: 1px solid rgb(var(--ed-rule) / 0.08) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 22px 52px rgb(var(--ed-ink) / 0.07), 0 4px 12px rgb(var(--ed-ink) / 0.03) !important;
+}
+
+body.vn-shell .vn-hero-eyebrow,
+body.vn-shell .ed-eyebrow {
+    font-family: var(--font-sans) !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+    text-transform: none !important;
+    background: rgb(var(--brand) / 0.1) !important;
+    border-radius: 999px !important;
+    padding: 0.32rem 0.85rem !important;
+}
+
+body.vn-shell .vn-hero-eyebrow::before,
+body.vn-shell .ed-eyebrow::before {
+    display: none !important;
+}
+
+body.vn-shell .vn-hero-title {
+    font-family: var(--font-sans) !important;
+    font-weight: 800 !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.035em !important;
+}
+
+body.vn-shell .vn-hero-title em,
+body.vn-shell .vn-ab-title em {
+    font-style: normal !important;
+    color: rgb(var(--brand)) !important;
+}
+
+body.vn-shell .vn-section-title,
+body.vn-shell .vn-ab-title,
+body.vn-shell .vn-ab-head-title,
+body.vn-shell .vn-ab-chapter,
+body.vn-shell .vn-hero-spotlight-title,
+body.vn-shell .vn-modal-heading,
+body.vn-shell .vn-modal-head,
+body.vn-shell .pf-modal-title {
+    font-family: var(--font-sans) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+}
+
+body.vn-shell .vn-hero-spotlight {
+    border: 1px solid rgb(var(--ed-rule) / 0.09) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 18px 40px rgb(var(--ed-ink) / 0.1) !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease !important;
+}
+
+body.vn-shell .vn-hero-spotlight:hover {
+    transform: translateY(-4px) rotate(-0.4deg) !important;
+    box-shadow: 0 26px 52px rgb(var(--ed-ink) / 0.14) !important;
+}
+
+body.vn-shell .vn-hero-spotlight-date,
+body.vn-shell .vn-hero-spotlight-loc,
+body.vn-shell .vn-hero-spotlight-foot,
+body.vn-shell .vn-hero-spotlight-cta {
+    font-family: var(--font-sans) !important;
+    font-size: 0.82rem !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.vn-shell .vn-hero-spotlight-cta {
+    font-weight: 700 !important;
+}
+
+body.vn-shell .vn-search-trigger {
+    background: rgb(var(--ed-card)) !important;
+    border: 1px solid rgb(var(--ed-rule) / 0.14) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 8px 24px rgb(var(--ed-ink) / 0.06) !important;
+    padding: 0.6rem 0.65rem 0.6rem 1.15rem !important;
+}
+
+body.vn-shell .vn-search-trigger:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 12px 30px rgb(var(--ed-ink) / 0.09) !important;
+}
+
+body.vn-shell .vn-trigger-loc-tag {
+    font-family: var(--font-sans) !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.vn-shell .vn-trigger-filter-cta {
+    border-radius: 999px !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    padding: 0.5rem 0.95rem !important;
+}
+
+body.vn-shell .vn-kbd-hint {
+    border-radius: 999px !important;
+    padding: 0.05rem 0.4rem !important;
+}
+
+body.vn-shell :is(
+    .vn-step-card, .vn-ticket-card, .vn-featured-stub,
+    .ve-desk-card, .ve-act-card, .ve-narrative-card, .ve-meta-card,
+    .ve-receipt-card, .ve-guests-section, .ve-series-card,
+    .co-card, .co-trust-card, .co-summary-card, .co-attendee-card,
+    .suc-receipt, .suc-pass-card, .suc-calendar, .suc-story-banner,
+    .suc-whatsapp-banner, .suc-seating-banner,
+    .pf-card, .pf-header, .pf-ticket-card, .pf-event-item,
+    .vn-ab-ticket-card, .vn-ab-value-card, .vn-ab-ledger,
+    .vn-lg-summary-card, .vn-lg-document, .vn-lg-toc,
+    .vn-sp-card, .vn-sp-involve-card, .vn-sp-form-card,
+    .vn-fb-card, .layaway-card, .credit-card, .credits-lookup-card,
+    .instructions-card, .balance-card,
+    .p-hero-card, .p-xp-card, .p-badge-card, .p-prestige-card, .p-credits-banner,
+    .hub-card-item, .hub-panel-card, .hub-poll-card, .hub-trivia-card,
+    .redirect-card, .payments-card, .vn-studio-card
+) {
+    border: 1px solid rgb(var(--ed-rule) / 0.09) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 24px rgb(var(--ed-ink) / 0.05) !important;
+}
+
+body.vn-shell .vn-ticket-card {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+}
+
+body.vn-shell .vn-ticket-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 18px 36px rgb(var(--ed-ink) / 0.09) !important;
+}
+
+body.vn-shell :is(.vn-modal-card, .pf-modal-card) {
+    border: 1px solid rgb(var(--ed-rule) / 0.1) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 28px 70px rgb(0 0 0 / 0.22) !important;
+}
+
+/* 5. Softer form inputs & labels */
+body.vn-shell main.container :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']):not([type='submit']):not([type='button']),
+    select,
+    textarea
+),
+body.auth-body :is(.auth-input, input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea) {
+    border-radius: 12px !important;
+    border-color: rgb(var(--ed-rule) / 0.16) !important;
+}
+
+body.vn-shell :is(.co-label, .pf-label, .vn-fb-label, .hub-label, .layaway-label, .credits-label, .auth-label, .vn-mlabel) {
+    font-family: var(--font-sans) !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.vn-shell .co-promo-input {
+    border-radius: 999px 0 0 999px !important;
+}
+
+/* 6. Lighter section headers & alerts */
+body.vn-shell .vn-section-head {
+    border-top: 1px solid rgb(var(--ed-rule) / 0.1) !important;
+}
+
+body.vn-shell main.container > .alert {
+    border-radius: 14px !important;
+    box-shadow: 0 6px 18px rgb(var(--ed-ink) / 0.05) !important;
+}
+
+body.vn-shell .scroll-to-top-btn {
+    border-radius: 999px !important;
+    border-color: rgb(var(--ed-rule) / 0.14) !important;
+    box-shadow: 0 8px 20px rgb(var(--ed-ink) / 0.12) !important;
+}
+
+/* 7. Friendlier footer (remove rigid numbered broadsheet feel) */
+body.vn-shell .footer .footer-section h4 {
+    font-family: var(--font-sans) !important;
+    font-size: 0.86rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    color: rgb(var(--ed-footer-text)) !important;
+}
+
+body.vn-shell .footer.ed-footer .footer-section h4::before {
+    display: none !important;
+}
+
+body.vn-shell .footer .footer-socials a {
+    border-radius: 999px !important;
+}
+
+body.vn-shell .ed-footer-ticker {
+    font-family: var(--font-sans) !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
+}
+
+body.vn-shell .footer .footer-bottom,
+body.vn-shell .ed-footer-top {
+    font-family: var(--font-sans) !important;
+    font-size: 0.78rem !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.vn-shell .footer .footer-brand-name,
+body.vn-shell .ed-footer-plate {
+    font-family: var(--font-sans) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.04em !important;
+}
+
+body.vn-shell .vn-ab-seal {
+    border-radius: 999px !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.vn-shell .vn-ab-frame {
+    border: 1px solid rgb(var(--ed-rule) / 0.1) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 18px 40px rgb(var(--ed-ink) / 0.1) !important;
+}
+
+/* 8. Inner client pages: Event, About, Activities, Terms/Privacy/Guide, Support, Profile, Passport, Layaway, Credits */
+body.vn-shell :is(
+    .ve-title, .ve-section-title, .ve-card-title, .ve-act-title,
+    .vn-lg-title, .vn-lg-section-title, .vn-lg-doc h2, .vn-lg-doc h3,
+    .vn-sp-title, .vn-sp-section-title, .vn-sp-card-title,
+    .hub-title, .hub-section-title, .hub-card-title,
+    .pf-title, .pf-section-title, .pf-name,
+    .p-hero-name, .p-section-title,
+    .layaway-title, .credits-title,
+    .co-title, .suc-title
+) {
+    font-family: var(--font-sans) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+}
+
+body.vn-shell :is(
+    .ve-hero-main, .vn-lg-hero, .vn-sp-hero, .hub-hero,
+    .credits-hero, .p-hero-card, .suc-hero, .pf-header
+) {
+    border: 1px solid rgb(var(--ed-rule) / 0.08) !important;
+    border-top: 1px solid rgb(var(--ed-rule) / 0.08) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 18px 44px rgb(var(--ed-ink) / 0.07), 0 3px 10px rgb(var(--ed-ink) / 0.03) !important;
+}
+
+body.vn-shell :is(
+    .vn-lg-pre, .vn-lg-breadcrumb, .vn-lg-toc-title, .vn-lg-toc-count,
+    .vn-lg-summary-head, .vn-lg-tab, .vn-sp-eyebrow, .hub-eyebrow,
+    .hub-tab-btn, .pf-nav-btn, .ve-eyebrow, .ve-tab, .ve-hero-activity-link
+) {
+    font-family: var(--font-sans) !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.vn-shell :is(.vn-lg-pre, .vn-sp-eyebrow, .hub-eyebrow, .ve-eyebrow) {
+    display: inline-flex;
+    align-items: center;
+    background: rgb(var(--brand) / 0.1) !important;
+    color: rgb(var(--brand)) !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 0.85rem !important;
+}
+
+body.vn-shell :is(.vn-lg-tab, .hub-tab-btn, .pf-nav-btn, .ve-tab) {
+    border-radius: 999px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+}
+
+body.vn-shell :is(.vn-lg-tab.active, .hub-tab-btn.active, .pf-nav-btn.active, .ve-tab.active) {
+    box-shadow: 0 6px 16px rgb(var(--brand) / 0.22) !important;
+}
+
+body.vn-shell .vn-lg-toc-link {
+    font-family: var(--font-sans) !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    border-radius: 10px !important;
+}
+
+body.vn-shell .vn-ab-ticket-num {
+    font-family: var(--font-sans) !important;
+    font-style: normal !important;
+    font-weight: 800 !important;
+}
+
+body.vn-shell .vn-ab-ledger-label {
+    font-family: var(--font-sans) !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.vn-shell .vn-ab-ledger-val {
+    font-family: var(--font-sans) !important;
+    font-weight: 800 !important;
+}
+
+body.vn-shell .vn-ab-cta-inner {
+    border-radius: 24px !important;
+    box-shadow: 0 20px 48px rgb(var(--ed-ink) / 0.14) !important;
+}
+
+/* 9. Auth pages: softer styling + proper centering on tablet & desktop */
+html body.auth-body {
+    background-image: var(--ed-wash) !important;
+    min-height: 100dvh;
+}
+
+body.auth-body .auth-container {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 1180px !important;
+    min-height: 100dvh !important;
+    margin-inline: auto !important;
+    padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 3.5vw, 2rem) !important;
+    box-sizing: border-box !important;
+}
+
+body.auth-body .auth-top-bar,
+body.auth-body .auth-flash-wrapper,
+body.auth-body .auth-split {
+    width: 100% !important;
+    margin-inline: auto !important;
+}
+
+body.auth-body .auth-split {
+    border: 1px solid rgb(var(--ed-rule) / 0.08) !important;
+    border-top: 1px solid rgb(var(--ed-rule) / 0.08) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 22px 54px rgb(var(--ed-ink) / 0.09), 0 4px 14px rgb(var(--ed-ink) / 0.03) !important;
+    overflow: hidden;
+}
+
+body.auth-body .auth-top-brand,
+body.auth-body .auth-top-brand .brand-title,
+body.auth-body .auth-card-header h1,
+body.auth-body .auth-card-header h2,
+body.auth-body .auth-card-header .brand-title,
+body.auth-body .ticket-event-title {
+    font-family: var(--font-sans) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+}
+
+body.auth-body .auth-back-link,
+body.auth-body .showcase-pill,
+body.auth-body .ticket-eyebrow,
+body.auth-body .ticket-type-tag,
+body.auth-body .ticket-footer-strip,
+body.auth-body .auth-social-divider span,
+body.auth-body .auth-card-divider span {
+    font-family: var(--font-sans) !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.auth-body .auth-theme-btn {
+    border-radius: 999px !important;
+    border-color: rgb(var(--ed-rule) / 0.14) !important;
+    background: rgb(var(--ed-card)) !important;
+}
+
+body.auth-body .auth-submit-btn {
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    box-shadow: 0 10px 24px rgb(var(--brand) / 0.25) !important;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease !important;
+}
+
+body.auth-body .auth-submit-btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 14px 28px rgb(var(--brand) / 0.32) !important;
+    filter: brightness(1.04) !important;
+}
+
+body.auth-body .auth-submit-btn:active {
+    transform: translateY(0) scale(0.98) !important;
+}
+
+body.auth-body .auth-secondary-btn,
+body.auth-body .auth-social-button {
+    border-radius: 999px !important;
+    border-color: rgb(var(--ed-rule) / 0.14) !important;
+    box-shadow: 0 4px 12px rgb(var(--ed-ink) / 0.05) !important;
+}
+
+body.auth-body .role-card-option {
+    border-radius: 16px !important;
+}
+
+@media (max-width: 1024px) {
+    body.auth-body .auth-container {
+        justify-content: center !important;
+        padding: clamp(1.25rem, 3.5vw, 2.25rem) clamp(1rem, 4vw, 2rem) !important;
+    }
+
+    body.auth-body .auth-top-bar,
+    body.auth-body .auth-flash-wrapper,
+    body.auth-body .auth-split {
+        max-width: 560px !important;
+        width: 100% !important;
+        margin-inline: auto !important;
+    }
+
+    body.auth-body .auth-split {
+        grid-template-columns: minmax(0, 1fr) !important;
+        border-radius: 22px !important;
+    }
+
+    body.auth-body .auth-card {
+        order: 1 !important;
+    }
+
+    body.auth-body .auth-showcase,
+    body.auth-body .auth-panel {
+        order: 2 !important;
+    }
+}
+
+/* 10. Search trigger hover icon visibility (Home page) */
+body.vn-shell .vn-search-trigger:hover .vn-trigger-icon,
+body.vn-shell .vn-search-trigger:focus-visible .vn-trigger-icon {
+    background: rgb(var(--brand)) !important;
+    border-color: rgb(var(--brand)) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgb(var(--brand) / 0.28) !important;
+}
+
+body.vn-shell .vn-search-trigger:hover .vn-trigger-icon svg,
+body.vn-shell .vn-search-trigger:focus-visible .vn-trigger-icon svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+/* 11. Brand lockup: "e" icon + "ventlyy" wordmark (mobile, tablet & desktop) */
+body.vn-shell .top-nav .brand.ed-brand-lockup {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+    text-decoration: none !important;
+    flex-shrink: 0 !important;
+    min-width: 0;
+}
+
+body.vn-shell .top-nav .brand.ed-brand-lockup .brand-logo-wrap {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.vn-shell .top-nav .brand.ed-brand-lockup img {
+    height: 30px !important;
+    max-height: 30px !important;
+    width: auto !important;
+    display: block !important;
+    border-radius: 0 !important;
+}
+
+body.vn-shell .ed-brand-wordmark {
+    font-family: var(--font-sans) !important;
+    font-size: clamp(1.3rem, 2.3vw, 1.55rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.04em !important;
+    line-height: 1 !important;
+    color: rgb(var(--ed-ink)) !important;
+    margin-left: 1px !important;
+    padding: 0 !important;
+    transform: translateY(1px);
+    white-space: nowrap !important;
+    transition: color 0.18s ease;
+}
+
+body.vn-shell .top-nav .brand.ed-brand-lockup:hover .ed-brand-wordmark {
+    color: rgb(var(--brand)) !important;
+}
+
+@media (max-width: 480px) {
+    body.vn-shell .top-nav .brand.ed-brand-lockup img {
+        height: 26px !important;
+        max-height: 26px !important;
+    }
+
+    body.vn-shell .ed-brand-wordmark {
+        font-size: 1.24rem !important;
+    }
+}
+
+/* 12. Event detail page: larger focal event image & full responsiveness */
+body.vn-shell .event-detail-page .ve-wrapper {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+body.vn-shell .event-detail-page .ve-hero-stage {
+    grid-template-columns: minmax(0, 1.06fr) minmax(380px, 0.94fr) !important;
+    gap: clamp(1.25rem, 2.5vw, 2rem) !important;
+    align-items: stretch !important;
+}
+
+body.vn-shell .event-detail-page .ve-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    border-radius: 22px !important;
+    overflow: hidden !important;
+}
+
+body.vn-shell .event-detail-page .ve-poster-wrap {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 300px !important;
+    aspect-ratio: 4 / 3 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+}
+
+body.vn-shell .event-detail-page .ve-poster-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+body.vn-shell .event-detail-page .ve-poster-wrap:hover .ve-poster-img {
+    transform: scale(1.03) !important;
+}
+
+body.vn-shell .event-detail-page .ve-sidebar-body {
+    padding: clamp(1.1rem, 2vw, 1.5rem) !important;
+    gap: 1rem !important;
+}
+
+@media (max-width: 1100px) {
+    body.vn-shell .event-detail-page .ve-hero-stage {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 1.15rem !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-mobile-poster {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        max-height: 500px !important;
+        aspect-ratio: 16 / 10 !important;
+        border-radius: 18px !important;
+        overflow: hidden !important;
+        margin: 0 0 1.25rem !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-mobile-poster img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center !important;
+    }
+}
+
+@media (max-width: 640px) {
+    body.vn-shell .event-detail-page .ve-hero-main {
+        padding: 1rem !important;
+        border-radius: 20px !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-mobile-poster {
+        aspect-ratio: 4 / 3 !important;
+        max-height: 360px !important;
+        border-radius: 16px !important;
+        margin: 0 0 1rem !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-title {
+        font-size: clamp(1.75rem, 7.5vw, 2.4rem) !important;
+        line-height: 1.08 !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.6rem !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-meta-card--venue {
+        grid-column: 1 / -1 !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-act-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-sidebar-body {
+        padding: 1rem !important;
+    }
+}
+
+@media (max-width: 400px) {
+    body.vn-shell .event-detail-page .ve-meta-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+
+
