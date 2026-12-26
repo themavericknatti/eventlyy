@@ -121,12 +121,13 @@ class AutoPayoutService
                 continue;
             }
 
-            // B. Check existing payouts for this event (pending, processed, or completed)
+            // B. Check existing payouts for this event (include flagged/frozen 'failed' holds
+            // so flagging a payout never triggers a duplicate pending payout loop).
             $payoutStmt = $db->prepare("
                 SELECT COALESCE(SUM(amount), 0)
                 FROM payouts
                 WHERE event_id = :event_id 
-                  AND status IN ('pending', 'processed', 'completed')
+                  AND status IN ('pending', 'processed', 'completed', 'failed')
             ");
             $payoutStmt->execute(['event_id' => $event['id']]);
             $existingPayoutsForEvent = (float)($payoutStmt->fetchColumn() ?: 0.00);

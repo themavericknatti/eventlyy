@@ -153,15 +153,19 @@ class HostService
         $stmt->execute(['organizer_id' => $hostId]);
         $pendingPayouts = (float)($stmt->fetchColumn() ?: 0.00);
 
-        $totalPayoutsDeduction = $disbursedPayouts + $pendingPayouts;
+        $stmt = $db->prepare("SELECT SUM(amount) FROM payouts WHERE organizer_id = :organizer_id AND status = 'failed'");
+        $stmt->execute(['organizer_id' => $hostId]);
+        $heldPayouts = (float)($stmt->fetchColumn() ?: 0.00);
 
-        // Payouts specifically tied to completed events
+        $totalPayoutsDeduction = $disbursedPayouts + $pendingPayouts + $heldPayouts;
+
+        // Payouts specifically tied to completed events (includes flagged/on-hold payouts so frozen funds stay reserved)
         $stmt = $db->prepare("
             SELECT COALESCE(SUM(p.amount), 0)
             FROM payouts p
             INNER JOIN events e ON p.event_id = e.id
             WHERE p.organizer_id = :organizer_id
-              AND p.status IN ('processed', 'completed', 'pending')
+              AND p.status IN ('processed', 'completed', 'pending', 'failed')
               AND (e.status IN ('completed', 'past') OR (e.status = 'published' AND e.date < NOW() - INTERVAL " . event_completion_hours() . " HOUR))
         ");
         $stmt->execute(['organizer_id' => $hostId]);
@@ -173,7 +177,7 @@ class HostService
             FROM payouts p
             INNER JOIN events e ON p.event_id = e.id
             WHERE p.organizer_id = :organizer_id
-              AND p.status IN ('processed', 'completed', 'pending')
+              AND p.status IN ('processed', 'completed', 'pending', 'failed')
               AND e.status = 'published' AND e.date >= NOW() - INTERVAL " . event_completion_hours() . " HOUR
         ");
         $stmt->execute(['organizer_id' => $hostId]);
