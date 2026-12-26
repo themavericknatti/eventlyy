@@ -1614,6 +1614,9 @@ if (!function_exists('site_logo_trimmed_asset')) {
     function site_logo_trimmed_asset(string $relativePath): string
     {
         $cleanRel = ltrim(str_replace('\\', '/', $relativePath), '/');
+        if (str_starts_with($cleanRel, 'assets/')) {
+            $cleanRel = substr($cleanRel, 7);
+        }
         if ($cleanRel === '' || preg_match('#^https?://#i', $cleanRel)) {
             return asset($relativePath);
         }
@@ -1623,9 +1626,27 @@ if (!function_exists('site_logo_trimmed_asset')) {
             return asset($relativePath);
         }
 
-        $baseDir = dirname(__DIR__) . '/public/assets';
-        $srcPath = $baseDir . '/' . $cleanRel;
-        if (!is_file($srcPath)) {
+        $candidates = [
+            dirname(__DIR__) . '/public/assets',
+            dirname(__DIR__) . '/assets',
+        ];
+        if (!empty($_SERVER['DOCUMENT_ROOT'])) {
+            $docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']), '/');
+            $candidates[] = $docRoot . '/assets';
+            $candidates[] = $docRoot . '/public/assets';
+        }
+
+        $baseDir = null;
+        $srcPath = null;
+        foreach (array_unique($candidates) as $dir) {
+            $try = $dir . '/' . $cleanRel;
+            if (is_file($try)) {
+                $baseDir = $dir;
+                $srcPath = $try;
+                break;
+            }
+        }
+        if ($baseDir === null || $srcPath === null) {
             return asset($relativePath);
         }
 
