@@ -3933,6 +3933,18 @@ body.vn-shell .event-detail-page .ve-sidebar-body {
 }
 
 @media (max-width: 640px) {
+    body.vn-shell main.container.event-detail-page {
+        padding-inline: 0.75rem !important;
+        overflow-x: clip !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-wrapper,
+    body.vn-shell .event-detail-page .ve-wrapper > * {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
     body.vn-shell .event-detail-page .ve-hero-main {
         padding: 1rem !important;
         border-radius: 20px !important;
@@ -3965,6 +3977,94 @@ body.vn-shell .event-detail-page .ve-sidebar-body {
 
     body.vn-shell .event-detail-page .ve-sidebar-body {
         padding: 1rem !important;
+    }
+
+    /* Prevent horizontal overflow from ticket options (box office) down */
+    body.vn-shell .event-detail-page :is(
+        .ve-box-office, .ve-desk-card, .ve-tier-list, .ve-tier-stub,
+        .ve-tier-card, .ve-receipt-card, .ve-narrative-card,
+        .ve-guests-section, .ve-series-card, .ve-activity-showcase,
+        .ve-completed-box
+    ) {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-box-office {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 1rem !important;
+    }
+
+    body.vn-shell .event-detail-page :is(.ve-desk-card, .ve-receipt-card, .ve-narrative-card, .ve-guests-section, .ve-series-card, .ve-activity-showcase) {
+        padding: 1rem !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-tier-stub {
+        padding: 0.9rem !important;
+        gap: 0.75rem !important;
+        overflow: hidden !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-tier-title-row,
+    body.vn-shell .event-detail-page .ve-tier-badges,
+    body.vn-shell .event-detail-page .ve-desk-header,
+    body.vn-shell .event-detail-page .ve-act-cta-bar {
+        flex-wrap: wrap !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-tier-bottom-row {
+        flex-wrap: wrap !important;
+        gap: 0.75rem !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-tier-price-box {
+        min-width: 0 !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-stepper {
+        max-width: 100% !important;
+        flex-shrink: 0 !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-stepper-btn {
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 38px !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-stepper-val {
+        min-width: 30px !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-receipt-row {
+        gap: 0.5rem !important;
+        min-width: 0 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-guests-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-checkout-btn,
+    body.vn-shell .event-detail-page .ve-act-cta-btn {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    body.vn-shell .event-detail-page .ve-narrative-body,
+    body.vn-shell .event-detail-page .ve-narrative-body * {
+        max-width: 100% !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
     }
 }
 
