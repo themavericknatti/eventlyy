@@ -1697,15 +1697,30 @@ if (!function_exists('site_logo_trimmed_asset')) {
         imagedestroy($im);
 
         if (!is_dir($cacheDir)) {
-            @mkdir($cacheDir, 0755, true);
+            $oldUmask = @umask(0);
+            @mkdir($cacheDir, 0775, true);
+            @umask($oldUmask);
         }
 
-        if (@imagepng($out, $cachePath, 6)) {
+        if (is_dir($cacheDir) && !is_writable($cacheDir)) {
+            @chmod($cacheDir, 0775);
+        }
+
+        if (is_dir($cacheDir) && is_writable($cacheDir) && @imagepng($out, $cachePath, 6)) {
+            @chmod($cachePath, 0644);
             imagedestroy($out);
             return asset($cacheRel);
         }
 
+        // Fallback if cache folder is not writable in production: return inline trimmed PNG
+        ob_start();
+        $ok = @imagepng($out, null, 6);
+        $pngBytes = ob_get_clean();
         imagedestroy($out);
+        if ($ok && is_string($pngBytes) && $pngBytes !== '') {
+            return 'data:image/png;base64,' . base64_encode($pngBytes);
+        }
+
         return asset($relativePath);
     }
 }
