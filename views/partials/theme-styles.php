@@ -129,13 +129,13 @@ ob_start();
   /* Core brand tokens */
   --brand: <?= $primaryRgb ?>;
   --accent: <?= $secondaryRgb ?>;
-  --accent-soft: rgba(<?= $secondaryRgb ?>, 0.14);
-  --brand-soft: rgba(<?= $primaryRgb ?>, 0.14);
+  --accent-soft: rgb(<?= $secondaryRgb ?> / 0.14);
+  --brand-soft: rgb(<?= $primaryRgb ?> / 0.14);
   --gradient-brand: linear-gradient(135deg, <?= $primaryHex ?> 0%, <?= $secondaryHex ?> 100%);
   --gradient-brand-h: linear-gradient(90deg, <?= $primaryHex ?> 0%, <?= $secondaryHex ?> 100%);
   --gradient-brand-hover: linear-gradient(135deg, <?= $secondaryHex ?> 0%, <?= $primaryHex ?> 100%);
-  --shadow-brand: 0 12px 36px rgba(<?= $primaryRgb ?>, 0.25);
-  --shadow-duo: 0 10px 25px rgba(<?= $primaryRgb ?>, 0.28), 0 4px 12px rgba(<?= $secondaryRgb ?>, 0.2);
+  --shadow-brand: 0 12px 36px rgb(<?= $primaryRgb ?> / 0.25);
+  --shadow-duo: 0 10px 25px rgb(<?= $primaryRgb ?> / 0.28), 0 4px 12px rgb(<?= $secondaryRgb ?> / 0.2);
   --brand-hex: <?= $primaryHex ?>;
   --accent-hex: <?= $secondaryHex ?>;
   --primary: <?= $primaryHex ?>;
@@ -153,18 +153,18 @@ ob_start();
   --bs-primary-rgb: <?= $primaryRgb ?> !important;
   --bs-link-color: <?= $primaryHex ?> !important;
   --bs-link-hover-color: <?= $secondaryHex ?> !important;
-  --bs-primary-border-subtle: rgba(<?= $primaryRgb ?>, 0.25) !important;
-  --bs-primary-bg-subtle: rgba(<?= $primaryRgb ?>, 0.1) !important;
+  --bs-primary-border-subtle: rgb(<?= $primaryRgb ?> / 0.25) !important;
+  --bs-primary-bg-subtle: rgb(<?= $primaryRgb ?> / 0.1) !important;
 
   /* Vintage & Heritage master component tokens (Balanced Duo-Tone) */
   --vn-brass: <?= $secondaryHex ?> !important;
   --vn-brass-light: <?= $secondaryHex ?> !important;
-  --vn-brass-glow: rgba(<?= $secondaryRgb ?>, 0.22) !important;
+  --vn-brass-glow: rgb(<?= $secondaryRgb ?> / 0.22) !important;
   --vn-forest: <?= $primaryHex ?> !important;
-  --vn-forest-tint: rgba(<?= $primaryRgb ?>, 0.08) !important;
+  --vn-forest-tint: rgb(<?= $primaryRgb ?> / 0.08) !important;
   --ve-brass: <?= $secondaryHex ?> !important;
   --ve-brass-light: <?= $secondaryHex ?> !important;
-  --ve-brass-glow: rgba(<?= $secondaryRgb ?>, 0.22) !important;
+  --ve-brass-glow: rgb(<?= $secondaryRgb ?> / 0.22) !important;
   --ve-forest: <?= $primaryHex ?> !important;
 }
 
@@ -173,13 +173,13 @@ ob_start();
   /* Core brand tokens (calibrated for dark contrast) */
   --brand: <?= $darkPrimaryRgb ?>;
   --accent: <?= $darkSecondaryRgb ?>;
-  --accent-soft: rgba(<?= $darkSecondaryRgb ?>, 0.18);
-  --brand-soft: rgba(<?= $darkPrimaryRgb ?>, 0.18);
+  --accent-soft: rgb(<?= $darkSecondaryRgb ?> / 0.18);
+  --brand-soft: rgb(<?= $darkPrimaryRgb ?> / 0.18);
   --gradient-brand: linear-gradient(135deg, <?= $darkPrimaryHex ?> 0%, <?= $darkSecondaryHex ?> 100%);
   --gradient-brand-h: linear-gradient(90deg, <?= $darkPrimaryHex ?> 0%, <?= $darkSecondaryHex ?> 100%);
   --gradient-brand-hover: linear-gradient(135deg, <?= $darkSecondaryHex ?> 0%, <?= $darkPrimaryHex ?> 100%);
-  --shadow-brand: 0 12px 36px rgba(<?= $darkPrimaryRgb ?>, 0.35);
-  --shadow-duo: 0 10px 25px rgba(<?= $darkPrimaryRgb ?>, 0.35), 0 4px 12px rgba(<?= $darkSecondaryRgb ?>, 0.25);
+  --shadow-brand: 0 12px 36px rgb(<?= $darkPrimaryRgb ?> / 0.35);
+  --shadow-duo: 0 10px 25px rgb(<?= $darkPrimaryRgb ?> / 0.35), 0 4px 12px rgb(<?= $darkSecondaryRgb ?> / 0.25);
   --brand-hex: <?= $darkPrimaryHex ?>;
   --accent-hex: <?= $darkSecondaryHex ?>;
   --primary: <?= $darkPrimaryHex ?>;
@@ -197,18 +197,18 @@ ob_start();
   --bs-primary-rgb: <?= $darkPrimaryRgb ?> !important;
   --bs-link-color: <?= $darkPrimaryHex ?> !important;
   --bs-link-hover-color: <?= $darkSecondaryHex ?> !important;
-  --bs-primary-border-subtle: rgba(<?= $darkPrimaryRgb ?>, 0.35) !important;
-  --bs-primary-bg-subtle: rgba(<?= $darkPrimaryRgb ?>, 0.15) !important;
+  --bs-primary-border-subtle: rgb(<?= $darkPrimaryRgb ?> / 0.35) !important;
+  --bs-primary-bg-subtle: rgb(<?= $darkPrimaryRgb ?> / 0.15) !important;
 
   /* Vintage & Heritage master component tokens in dark mode */
   --vn-brass: <?= $darkSecondaryHex ?> !important;
   --vn-brass-light: <?= $darkSecondaryHex ?> !important;
-  --vn-brass-glow: rgba(<?= $darkSecondaryRgb ?>, 0.28) !important;
+  --vn-brass-glow: rgb(<?= $darkSecondaryRgb ?> / 0.28) !important;
   --vn-forest: <?= $darkPrimaryHex ?> !important;
-  --vn-forest-tint: rgba(<?= $darkPrimaryRgb ?>, 0.14) !important;
+  --vn-forest-tint: rgb(<?= $darkPrimaryRgb ?> / 0.14) !important;
   --ve-brass: <?= $darkSecondaryHex ?> !important;
   --ve-brass-light: <?= $darkSecondaryHex ?> !important;
-  --ve-brass-glow: rgba(<?= $darkSecondaryRgb ?>, 0.28) !important;
+  --ve-brass-glow: rgb(<?= $darkSecondaryRgb ?> / 0.28) !important;
   --ve-forest: <?= $darkPrimaryHex ?> !important;
 }
 
@@ -271,7 +271,7 @@ ob_start();
 .vn-shell .top-nav .nav-link:hover,
 .nav-desktop .nav-link:hover {
   color: <?= $primaryHex ?> !important;
-  background: rgba(<?= $primaryRgb ?>, 0.1) !important;
+  background: rgb(<?= $primaryRgb ?> / 0.1) !important;
   transform: translateY(-1px);
 }
 
@@ -282,7 +282,7 @@ ob_start();
 [data-bs-theme='dark'] .top-nav .nav-link:hover,
 [data-bs-theme='dark'] .nav-desktop .nav-link:hover {
   color: <?= $darkPrimaryHex ?> !important;
-  background: rgba(<?= $darkPrimaryRgb ?>, 0.16) !important;
+  background: rgb(<?= $darkPrimaryRgb ?> / 0.16) !important;
 }
 
 /* Active state: solid primary pill with calibrated high-contrast text */
@@ -294,7 +294,7 @@ ob_start();
 .nav-desktop .nav-link[aria-current="true"] {
   background: <?= $primaryHex ?> !important;
   color: <?= $onPrimaryColor ?> !important;
-  box-shadow: 0 2px 8px rgba(<?= $primaryRgb ?>, 0.32) !important;
+  box-shadow: 0 2px 8px rgb(<?= $primaryRgb ?> / 0.32) !important;
   font-weight: 700 !important;
 }
 
@@ -309,7 +309,7 @@ ob_start();
 [data-bs-theme='dark'] .nav-desktop .nav-link[aria-current="true"] {
   background: <?= $darkPrimaryHex ?> !important;
   color: <?= $onDarkPrimaryColor ?> !important;
-  box-shadow: 0 2px 10px rgba(<?= $darkPrimaryRgb ?>, 0.4) !important;
+  box-shadow: 0 2px 10px rgb(<?= $darkPrimaryRgb ?> / 0.4) !important;
   font-weight: 700 !important;
 }
 
@@ -337,12 +337,12 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(<?= $primaryRgb ?>, 0.06) !important;
+  background: rgb(<?= $primaryRgb ?> / 0.06) !important;
 }
 
 :root[data-theme='dark'] ::-webkit-scrollbar-track,
 [data-bs-theme='dark'] ::-webkit-scrollbar-track {
-  background: rgba(<?= $darkPrimaryRgb ?>, 0.08) !important;
+  background: rgb(<?= $darkPrimaryRgb ?> / 0.08) !important;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -357,7 +357,7 @@ html {
 :root[data-theme='dark'] ::-webkit-scrollbar-thumb,
 [data-bs-theme='dark'] ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, <?= $darkPrimaryHex ?> 0%, <?= $darkSecondaryHex ?> 100%) !important;
-  box-shadow: 0 0 10px rgba(<?= $darkPrimaryRgb ?>, 0.35) !important;
+  box-shadow: 0 0 10px rgb(<?= $darkPrimaryRgb ?> / 0.35) !important;
 }
 
 :root[data-theme='dark'] ::-webkit-scrollbar-thumb:hover,
@@ -407,7 +407,7 @@ html {
   background: <?= $secondaryHex ?> !important;
   border-color: <?= $secondaryHex ?> !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(<?= $secondaryRgb ?>, 0.35) !important;
+  box-shadow: 0 4px 14px rgb(<?= $secondaryRgb ?> / 0.35) !important;
 }
 
 :root[data-theme='dark'] .footer::before,
@@ -442,7 +442,7 @@ html {
   background: linear-gradient(135deg, <?= $primaryHex ?> 0%, <?= $secondaryHex ?> 100%) !important;
   border: none !important;
   color: <?= $onPrimaryColor ?> !important;
-  box-shadow: 0 4px 18px rgba(<?= $primaryRgb ?>, 0.28), 0 2px 8px rgba(<?= $secondaryRgb ?>, 0.18) !important;
+  box-shadow: 0 4px 18px rgb(<?= $primaryRgb ?> / 0.28), 0 2px 8px rgb(<?= $secondaryRgb ?> / 0.18) !important;
   transition: all 0.22s ease-out !important;
 }
 
@@ -452,7 +452,7 @@ html {
 .btn-brand-gradient:hover,
 .btn-duo-tone:hover {
   background: linear-gradient(135deg, <?= $secondaryHex ?> 0%, <?= $primaryHex ?> 100%) !important;
-  box-shadow: 0 6px 24px rgba(<?= $primaryRgb ?>, 0.35), 0 3px 12px rgba(<?= $secondaryRgb ?>, 0.26) !important;
+  box-shadow: 0 6px 24px rgb(<?= $primaryRgb ?> / 0.35), 0 3px 12px rgb(<?= $secondaryRgb ?> / 0.26) !important;
   transform: translateY(-2px) !important;
   color: <?= $onSecondaryColor ?> !important;
 }
@@ -464,7 +464,7 @@ html {
 :root[data-theme='dark'] .btn-duo-tone {
   background: linear-gradient(135deg, <?= $darkPrimaryHex ?> 0%, <?= $darkSecondaryHex ?> 100%) !important;
   color: <?= $onDarkPrimaryColor ?> !important;
-  box-shadow: 0 4px 20px rgba(<?= $darkPrimaryRgb ?>, 0.35), 0 2px 10px rgba(<?= $darkSecondaryRgb ?>, 0.22) !important;
+  box-shadow: 0 4px 20px rgb(<?= $darkPrimaryRgb ?> / 0.35), 0 2px 10px rgb(<?= $darkSecondaryRgb ?> / 0.22) !important;
 }
 
 :root[data-theme='dark'] .hero-btn--primary:hover,
@@ -489,7 +489,7 @@ html {
   background: <?= $primaryHex ?> !important;
   border-color: <?= $primaryHex ?> !important;
   color: <?= $onPrimaryColor ?> !important;
-  box-shadow: 0 4px 14px rgba(<?= $primaryRgb ?>, 0.28) !important;
+  box-shadow: 0 4px 14px rgb(<?= $primaryRgb ?> / 0.28) !important;
 }
 
 .btn-primary:hover,
@@ -505,7 +505,7 @@ html {
   background: <?= $secondaryHex ?> !important;
   border-color: <?= $secondaryHex ?> !important;
   color: <?= $onSecondaryColor ?> !important;
-  box-shadow: 0 6px 20px rgba(<?= $secondaryRgb ?>, 0.38) !important;
+  box-shadow: 0 6px 20px rgb(<?= $secondaryRgb ?> / 0.38) !important;
 }
 
 :root[data-theme='dark'] .btn-primary,
@@ -519,7 +519,7 @@ html {
   background: <?= $darkPrimaryHex ?> !important;
   border-color: <?= $darkPrimaryHex ?> !important;
   color: <?= $onDarkPrimaryColor ?> !important;
-  box-shadow: 0 4px 16px rgba(<?= $darkPrimaryRgb ?>, 0.35) !important;
+  box-shadow: 0 4px 16px rgb(<?= $darkPrimaryRgb ?> / 0.35) !important;
 }
 
 :root[data-theme='dark'] .btn-primary:hover,
@@ -533,7 +533,7 @@ html {
   background: <?= $darkSecondaryHex ?> !important;
   border-color: <?= $darkSecondaryHex ?> !important;
   color: <?= $onDarkSecondaryColor ?> !important;
-  box-shadow: 0 6px 22px rgba(<?= $darkSecondaryRgb ?>, 0.45) !important;
+  box-shadow: 0 6px 22px rgb(<?= $darkSecondaryRgb ?> / 0.45) !important;
 }
 
 /* ── Secondary / Accent Action Buttons (Distinct Visual Role) ─────────────── */
@@ -547,7 +547,7 @@ html {
   background: <?= $secondaryHex ?> !important;
   border-color: <?= $secondaryHex ?> !important;
   color: <?= $onSecondaryColor ?> !important;
-  box-shadow: 0 4px 14px rgba(<?= $secondaryRgb ?>, 0.28) !important;
+  box-shadow: 0 4px 14px rgb(<?= $secondaryRgb ?> / 0.28) !important;
 }
 
 .btn-secondary:hover,
@@ -560,7 +560,7 @@ html {
   background: <?= $primaryHex ?> !important;
   border-color: <?= $primaryHex ?> !important;
   color: <?= $onPrimaryColor ?> !important;
-  box-shadow: 0 6px 20px rgba(<?= $primaryRgb ?>, 0.38) !important;
+  box-shadow: 0 6px 20px rgb(<?= $primaryRgb ?> / 0.38) !important;
 }
 
 :root[data-theme='dark'] .btn-secondary,
@@ -605,14 +605,14 @@ html {
 .ed-pill--brand,
 .badge-brand,
 .badge-primary {
-  background: rgba(<?= $primaryRgb ?>, 0.14) !important;
+  background: rgb(<?= $primaryRgb ?> / 0.14) !important;
   color: <?= $primaryHex ?> !important;
-  border: 1px solid rgba(<?= $primaryRgb ?>, 0.28) !important;
+  border: 1px solid rgb(<?= $primaryRgb ?> / 0.28) !important;
 }
 :root[data-theme='dark'] .ed-pill--brand,
 :root[data-theme='dark'] .badge-brand,
 :root[data-theme='dark'] .badge-primary {
-  background: rgba(<?= $darkPrimaryRgb ?>, 0.22) !important;
+  background: rgb(<?= $darkPrimaryRgb ?> / 0.22) !important;
   color: <?= $darkPrimaryHex ?> !important;
 }
 .ed-pill--accent,
@@ -622,7 +622,7 @@ html {
   background: <?= $secondaryHex ?> !important;
   color: <?= $onSecondaryColor ?> !important;
   font-weight: 800 !important;
-  box-shadow: 0 2px 6px rgba(<?= $secondaryRgb ?>, 0.3) !important;
+  box-shadow: 0 2px 6px rgb(<?= $secondaryRgb ?> / 0.3) !important;
 }
 :root[data-theme='dark'] .ed-pill--accent,
 :root[data-theme='dark'] .badge-accent,
@@ -633,18 +633,18 @@ html {
 }
 .ed-btn-outline {
   color: <?= $primaryHex ?> !important;
-  border-color: rgba(<?= $primaryRgb ?>, 0.3) !important;
+  border-color: rgb(<?= $primaryRgb ?> / 0.3) !important;
 }
 .ed-btn-outline:hover {
-  background: rgba(<?= $primaryRgb ?>, 0.1) !important;
+  background: rgb(<?= $primaryRgb ?> / 0.1) !important;
   border-color: <?= $primaryHex ?> !important;
 }
 :root[data-theme='dark'] .ed-btn-outline {
   color: <?= $darkPrimaryHex ?> !important;
-  border-color: rgba(<?= $darkPrimaryRgb ?>, 0.35) !important;
+  border-color: rgb(<?= $darkPrimaryRgb ?> / 0.35) !important;
 }
 :root[data-theme='dark'] .ed-btn-outline:hover {
-  background: rgba(<?= $darkPrimaryRgb ?>, 0.16) !important;
+  background: rgb(<?= $darkPrimaryRgb ?> / 0.16) !important;
   border-color: <?= $darkPrimaryHex ?> !important;
 }
 
@@ -723,7 +723,7 @@ textarea:focus,
 .form-control:focus,
 .form-select:focus {
   border-color: <?= $primaryHex ?> !important;
-  box-shadow: 0 0 0 3px rgba(<?= $primaryRgb ?>, 0.2) !important;
+  box-shadow: 0 0 0 3px rgb(<?= $primaryRgb ?> / 0.2) !important;
 }
 
 :root[data-theme='dark'] input:focus,
@@ -732,17 +732,17 @@ textarea:focus,
 :root[data-theme='dark'] .form-control:focus,
 :root[data-theme='dark'] .form-select:focus {
   border-color: <?= $darkPrimaryHex ?> !important;
-  box-shadow: 0 0 0 3px rgba(<?= $darkPrimaryRgb ?>, 0.25) !important;
+  box-shadow: 0 0 0 3px rgb(<?= $darkPrimaryRgb ?> / 0.25) !important;
 }
 
 /* ── Global Selection Highlights ──────────────────────────────────────────── */
 ::selection {
-  background: rgba(<?= $primaryRgb ?>, 0.28);
+  background: rgb(<?= $primaryRgb ?> / 0.28);
   color: inherit;
 }
 
 :root[data-theme='dark'] ::selection {
-  background: rgba(<?= $darkPrimaryRgb ?>, 0.35);
+  background: rgb(<?= $darkPrimaryRgb ?> / 0.35);
   color: inherit;
 }
 
@@ -767,7 +767,7 @@ textarea:focus,
 .vn-action-badge {
   background: linear-gradient(135deg, <?= $primaryHex ?> 0%, <?= $secondaryHex ?> 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(<?= $primaryRgb ?>, 0.3) !important;
+  box-shadow: 0 4px 12px rgb(<?= $primaryRgb ?> / 0.3) !important;
 }
 .vn-action-badge:hover {
   background: linear-gradient(135deg, <?= $secondaryHex ?> 0%, <?= $primaryHex ?> 100%) !important;
@@ -781,7 +781,7 @@ textarea:focus,
 }
 .vn-carousel-dot.active {
   background: <?= $primaryHex ?> !important;
-  box-shadow: 0 0 10px rgba(<?= $primaryRgb ?>, 0.45) !important;
+  box-shadow: 0 0 10px rgb(<?= $primaryRgb ?> / 0.45) !important;
 }
 
 /* ── 2. Event Details Page ── */
@@ -828,7 +828,7 @@ textarea:focus,
   background: linear-gradient(135deg, <?= $primaryHex ?> 0%, <?= $secondaryHex ?> 100%) !important;
   border: none !important;
   color: #ffffff !important;
-  box-shadow: 0 10px 25px rgba(<?= $primaryRgb ?>, 0.3), 0 4px 10px rgba(<?= $secondaryRgb ?>, 0.2) !important;
+  box-shadow: 0 10px 25px rgb(<?= $primaryRgb ?> / 0.3), 0 4px 10px rgb(<?= $secondaryRgb ?> / 0.2) !important;
 }
 .co-submit-btn:hover:not(:disabled),
 .checkout-btn:hover:not(:disabled) {
@@ -836,14 +836,14 @@ textarea:focus,
   transform: translateY(-2px) !important;
 }
 .co-admits-pill {
-  background: rgba(<?= $secondaryRgb ?>, 0.14) !important;
+  background: rgb(<?= $secondaryRgb ?> / 0.14) !important;
   color: <?= $secondaryHex ?> !important;
-  border: 1px solid rgba(<?= $secondaryRgb ?>, 0.28) !important;
+  border: 1px solid rgb(<?= $secondaryRgb ?> / 0.28) !important;
 }
 
 /* ── 4. Success & Confirmation Receipt Page ── */
 .suc-check-ring {
-  background: rgba(<?= $secondaryRgb ?>, 0.15) !important;
+  background: rgb(<?= $secondaryRgb ?> / 0.15) !important;
   color: <?= $secondaryHex ?> !important;
   border: 2px solid <?= $secondaryHex ?> !important;
 }
@@ -859,17 +859,17 @@ textarea:focus,
   background: linear-gradient(135deg, <?= $secondaryHex ?> 0%, <?= $primaryHex ?> 100%) !important;
 }
 .suc-btn--secondary {
-  border-color: rgba(<?= $primaryRgb ?>, 0.32) !important;
+  border-color: rgb(<?= $primaryRgb ?> / 0.32) !important;
   color: <?= $primaryHex ?> !important;
 }
 .suc-btn--secondary:hover {
-  background: rgba(<?= $primaryRgb ?>, 0.08) !important;
+  background: rgb(<?= $primaryRgb ?> / 0.08) !important;
   border-color: <?= $primaryHex ?> !important;
 }
 .suc-receipt__status-badge {
-  background: rgba(<?= $secondaryRgb ?>, 0.15) !important;
+  background: rgb(<?= $secondaryRgb ?> / 0.15) !important;
   color: <?= $secondaryHex ?> !important;
-  border: 1px solid rgba(<?= $secondaryRgb ?>, 0.32) !important;
+  border: 1px solid rgb(<?= $secondaryRgb ?> / 0.32) !important;
 }
 .suc-receipt__val--amount {
   color: <?= $secondaryHex ?> !important;
@@ -918,7 +918,7 @@ textarea:focus,
   color: <?= $darkSecondaryHex ?> !important;
 }
 :root[data-theme='dark'] .suc-check-ring {
-  background: rgba(<?= $darkSecondaryRgb ?>, 0.22) !important;
+  background: rgb(<?= $darkSecondaryRgb ?> / 0.22) !important;
   color: <?= $darkSecondaryHex ?> !important;
   border-color: <?= $darkSecondaryHex ?> !important;
 }
@@ -973,7 +973,7 @@ textarea:focus,
   height: 48vw;
   max-width: 680px;
   max-height: 680px;
-  background: radial-gradient(circle, rgba(<?= $primaryRgb ?>, 0.16) 0%, rgba(<?= $primaryRgb ?>, 0.04) 50%, transparent 70%);
+  background: radial-gradient(circle, rgb(<?= $primaryRgb ?> / 0.16) 0%, rgb(<?= $primaryRgb ?> / 0.04) 50%, transparent 70%);
   filter: blur(55px);
   animation: authOrbPulse 14s ease-in-out infinite alternate;
 }
@@ -985,7 +985,7 @@ textarea:focus,
   height: 52vw;
   max-width: 720px;
   max-height: 720px;
-  background: radial-gradient(circle, rgba(<?= $secondaryRgb ?>, 0.14) 0%, rgba(<?= $secondaryRgb ?>, 0.03) 50%, transparent 70%);
+  background: radial-gradient(circle, rgb(<?= $secondaryRgb ?> / 0.14) 0%, rgb(<?= $secondaryRgb ?> / 0.03) 50%, transparent 70%);
   filter: blur(65px);
   animation: authOrbPulse 18s ease-in-out infinite alternate-reverse;
 }
@@ -1159,7 +1159,7 @@ textarea:focus,
   border-color: <?= $primaryHex ?> !important;
   color: <?= $primaryHex ?> !important;
   transform: translateX(-3px);
-  box-shadow: 0 4px 14px rgba(<?= $primaryRgb ?>, 0.15);
+  box-shadow: 0 4px 14px rgb(<?= $primaryRgb ?> / 0.15);
 }
 
 .auth-back-link:hover svg {
@@ -1222,7 +1222,7 @@ textarea:focus,
 .auth-theme-btn:hover {
   transform: scale(1.08) rotate(15deg);
   border-color: <?= $secondaryHex ?> !important;
-  box-shadow: 0 4px 14px rgba(<?= $secondaryRgb ?>, 0.25);
+  box-shadow: 0 4px 14px rgb(<?= $secondaryRgb ?> / 0.25);
 }
 
 /* 2-Column Split Grid */
@@ -1247,9 +1247,9 @@ textarea:focus,
   justify-content: space-between;
   padding: 2.75rem 2.5rem;
   border-radius: 28px;
-  background: linear-gradient(160deg, rgba(<?= $primaryRgb ?>, 0.06) 0%, rgba(<?= $secondaryRgb ?>, 0.03) 40%, rgba(var(--card), 0.9) 100%);
+  background: linear-gradient(160deg, rgb(<?= $primaryRgb ?> / 0.06) 0%, rgb(<?= $secondaryRgb ?> / 0.03) 40%, rgba(var(--card), 0.9) 100%);
   border: 1px solid var(--border-color);
-  box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(<?= $primaryRgb ?>, 0.05);
+  box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.06), 0 0 0 1px rgb(<?= $primaryRgb ?> / 0.05);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   overflow: hidden;
@@ -1257,7 +1257,7 @@ textarea:focus,
 }
 
 :root[data-theme='dark'] .auth-showcase {
-  background: linear-gradient(160deg, rgba(<?= $darkPrimaryRgb ?>, 0.12) 0%, rgba(<?= $darkSecondaryRgb ?>, 0.07) 40%, rgba(20, 24, 33, 0.94) 100%);
+  background: linear-gradient(160deg, rgb(<?= $darkPrimaryRgb ?> / 0.12) 0%, rgb(<?= $darkSecondaryRgb ?> / 0.07) 40%, rgba(20, 24, 33, 0.94) 100%);
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 25px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
@@ -1295,7 +1295,7 @@ textarea:focus,
   color: <?= $onPrimaryColor ?>;
   font-weight: 900;
   font-size: 1.2rem;
-  box-shadow: 0 6px 16px rgba(<?= $primaryRgb ?>, 0.35);
+  box-shadow: 0 6px 16px rgb(<?= $primaryRgb ?> / 0.35);
 }
 
 .auth-brand-badge .brand-title {
@@ -1319,9 +1319,9 @@ textarea:focus,
   letter-spacing: 0.08em;
   padding: 0.38rem 0.85rem;
   border-radius: 999px;
-  background: rgba(<?= $primaryRgb ?>, 0.09);
+  background: rgb(<?= $primaryRgb ?> / 0.09);
   color: <?= $primaryHex ?>;
-  border: 1px solid rgba(<?= $primaryRgb ?>, 0.22);
+  border: 1px solid rgb(<?= $primaryRgb ?> / 0.22);
   margin-bottom: 0.85rem;
 }
 
@@ -1349,7 +1349,7 @@ textarea:focus,
   border: 1px solid var(--border-color);
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(<?= $primaryRgb ?>, 0.08);
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgb(<?= $primaryRgb ?> / 0.08);
   margin-bottom: 2rem;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -1362,7 +1362,7 @@ textarea:focus,
 
 .auth-ticket-preview:hover {
   transform: translateY(-3px);
-  box-shadow: 0 22px 45px -12px rgba(<?= $primaryRgb ?>, 0.16);
+  box-shadow: 0 22px 45px -12px rgb(<?= $primaryRgb ?> / 0.16);
 }
 
 .ticket-header-strip {
@@ -1564,9 +1564,9 @@ textarea:focus,
   font-weight: 600;
   padding: 0.25rem 0.6rem;
   border-radius: 999px;
-  background: rgba(<?= $primaryRgb ?>, 0.08);
+  background: rgb(<?= $primaryRgb ?> / 0.08);
   color: rgb(var(--text));
-  border: 1px solid rgba(<?= $primaryRgb ?>, 0.16);
+  border: 1px solid rgb(<?= $primaryRgb ?> / 0.16);
 }
 
 /* Trust Metrics Strip */
@@ -1711,7 +1711,7 @@ textarea:focus,
   outline: none !important;
   background: rgb(var(--card)) !important;
   border-color: <?= $primaryHex ?> !important;
-  box-shadow: 0 0 0 4px rgba(<?= $primaryRgb ?>, 0.16), 0 4px 16px rgba(<?= $primaryRgb ?>, 0.08) !important;
+  box-shadow: 0 0 0 4px rgb(<?= $primaryRgb ?> / 0.16), 0 4px 16px rgb(<?= $primaryRgb ?> / 0.08) !important;
 }
 
 :root[data-theme='dark'] .auth-input {
@@ -1722,7 +1722,7 @@ textarea:focus,
 :root[data-theme='dark'] .auth-input:focus {
   background: rgba(18, 23, 33, 0.95) !important;
   border-color: <?= $darkPrimaryHex ?> !important;
-  box-shadow: 0 0 0 4px rgba(<?= $darkPrimaryRgb ?>, 0.28) !important;
+  box-shadow: 0 0 0 4px rgb(<?= $darkPrimaryRgb ?> / 0.28) !important;
 }
 
 .auth-input-wrapper:focus-within .auth-input-icon {
@@ -1790,7 +1790,7 @@ textarea:focus,
 }
 
 .role-card-option:hover {
-  border-color: rgba(<?= $primaryRgb ?>, 0.45);
+  border-color: rgb(<?= $primaryRgb ?> / 0.45);
   background: rgba(var(--card), 0.9);
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
@@ -1798,8 +1798,8 @@ textarea:focus,
 
 .role-card-option.active {
   border-color: <?= $primaryHex ?> !important;
-  background: rgba(<?= $primaryRgb ?>, 0.06) !important;
-  box-shadow: 0 0 0 1px <?= $primaryHex ?>, 0 8px 22px -6px rgba(<?= $primaryRgb ?>, 0.3) !important;
+  background: rgb(<?= $primaryRgb ?> / 0.06) !important;
+  box-shadow: 0 0 0 1px <?= $primaryHex ?>, 0 8px 22px -6px rgb(<?= $primaryRgb ?> / 0.3) !important;
 }
 
 :root[data-theme='dark'] .role-card-option {
@@ -1808,7 +1808,7 @@ textarea:focus,
 }
 
 :root[data-theme='dark'] .role-card-option.active {
-  background: rgba(<?= $darkPrimaryRgb ?>, 0.12) !important;
+  background: rgb(<?= $darkPrimaryRgb ?> / 0.12) !important;
   border-color: <?= $darkPrimaryHex ?> !important;
 }
 
@@ -1851,7 +1851,7 @@ textarea:focus,
 .role-card-option.active .role-check-indicator {
   background: linear-gradient(135deg, <?= $primaryHex ?> 0%, <?= $secondaryHex ?> 100%) !important;
   color: <?= $onPrimaryColor ?> !important;
-  box-shadow: 0 2px 8px rgba(<?= $primaryRgb ?>, 0.35);
+  box-shadow: 0 2px 8px rgb(<?= $primaryRgb ?> / 0.35);
   transform: scale(1.05);
 }
 
@@ -2016,7 +2016,7 @@ textarea:focus,
   align-items: center !important;
   justify-content: center !important;
   gap: 0.65rem !important;
-  box-shadow: 0 10px 24px -5px rgba(<?= $primaryRgb ?>, 0.38), 0 4px 10px -2px rgba(<?= $secondaryRgb ?>, 0.22) !important;
+  box-shadow: 0 10px 24px -5px rgb(<?= $primaryRgb ?> / 0.38), 0 4px 10px -2px rgb(<?= $secondaryRgb ?> / 0.22) !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
   position: relative !important;
   overflow: hidden !important;
@@ -2028,7 +2028,7 @@ textarea:focus,
 
 .auth-submit-btn:hover {
   transform: translateY(-2px) !important;
-  box-shadow: 0 14px 30px -5px rgba(<?= $primaryRgb ?>, 0.48), 0 6px 14px -2px rgba(<?= $secondaryRgb ?>, 0.35) !important;
+  box-shadow: 0 14px 30px -5px rgb(<?= $primaryRgb ?> / 0.48), 0 6px 14px -2px rgb(<?= $secondaryRgb ?> / 0.35) !important;
 }
 
 .auth-submit-btn:hover svg {
@@ -2114,7 +2114,7 @@ textarea:focus,
 .auth-secondary-btn:hover {
   border-color: <?= $primaryHex ?> !important;
   color: <?= $primaryHex ?> !important;
-  background: rgba(<?= $primaryRgb ?>, 0.06) !important;
+  background: rgb(<?= $primaryRgb ?> / 0.06) !important;
   transform: translateY(-1px);
 }
 
@@ -2337,8 +2337,8 @@ textarea:focus,
 }
 .logo-backdrop-capsule:hover {
   background: rgba(var(--card), 0.95) !important;
-  border-color: rgba(<?= $primaryRgb ?>, 0.35) !important;
-  box-shadow: 0 6px 18px rgba(<?= $primaryRgb ?>, 0.12) !important;
+  border-color: rgb(<?= $primaryRgb ?> / 0.35) !important;
+  box-shadow: 0 6px 18px rgb(<?= $primaryRgb ?> / 0.12) !important;
 }
 :root[data-theme='dark'] .logo-backdrop-capsule {
   background: rgba(22, 27, 38, 0.85) !important;
@@ -2521,15 +2521,15 @@ textarea:focus,
 }
 
 .as-radio-pill-card:hover {
-  border-color: rgba(<?= $primaryRgb ?>, 0.4);
+  border-color: rgb(<?= $primaryRgb ?> / 0.4);
   background: rgb(var(--card));
   transform: translateY(-1px);
 }
 
 .as-radio-pill-card.active {
   border-color: <?= $primaryHex ?> !important;
-  background: rgba(<?= $primaryRgb ?>, 0.06) !important;
-  box-shadow: 0 0 0 1px <?= $primaryHex ?>, 0 4px 12px rgba(<?= $primaryRgb ?>, 0.15) !important;
+  background: rgb(<?= $primaryRgb ?> / 0.06) !important;
+  box-shadow: 0 0 0 1px <?= $primaryHex ?>, 0 4px 12px rgb(<?= $primaryRgb ?> / 0.15) !important;
 }
 
 .as-radio-pill-icon {
